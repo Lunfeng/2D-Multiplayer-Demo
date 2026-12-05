@@ -11,6 +11,7 @@ namespace Game.Client
         [SerializeField] private InputField roomNumberInput;
         [SerializeField] private Text balanceText;
         [SerializeField] private Button create, join, openJoin, closeJoin, back, quit;
+        [SerializeField] private Text createLabel, joinLabel;
         public event Action CreateRequested;
         public event Action<string> JoinRequested;
         public event Action BackRequested;
@@ -72,6 +73,10 @@ namespace Game.Client
         {
             create.interactable = openJoin.interactable = back.interactable = !busy && !_joinDialogOpen;
             join.interactable = closeJoin.interactable = !busy;
+            if (createLabel != null)
+                createLabel.color = CompetitionTheme.PrimaryLabelColor(create.interactable);
+            if (joinLabel != null)
+                joinLabel.color = CompetitionTheme.PrimaryLabelColor(join.interactable);
         }
 
         /// <summary>显示服务器余额和本次请求是否仍在等待。</summary>

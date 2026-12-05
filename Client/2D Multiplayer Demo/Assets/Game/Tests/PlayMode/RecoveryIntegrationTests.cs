@@ -17,40 +17,50 @@ using UnityEngine.UI;
 
 namespace Game.Tests
 {
+    /// <summary>通过 KCP 和 Play Mode 验证重连、快照恢复、道具输入和会话换绑。</summary>
     public sealed class RecoveryIntegrationTests
     {
+        /// <summary>验证重连快照先于 RPC 回包到达时只加载一次地图。</summary>
         [UnityTest]
         public IEnumerator ResumeSnapshotBeforeReply()
             => Await(ResumeOrder(true));
 
+        /// <summary>验证重连回包先于快照到达时仍按同一请求配对。</summary>
         [UnityTest]
         public IEnumerator ResumeReplyBeforeSnapshot()
             => Await(ResumeOrder(false));
 
+        /// <summary>验证确认帧出现缺口后发起在线恢复。</summary>
         [UnityTest]
         public IEnumerator MissingFrameResyncsAfterOneSecond()
             => Await(OnlineRecovery("gap"));
 
+        /// <summary>验证在线恢复拒绝覆盖不到丢弃上限的快照。</summary>
         [UnityTest]
         public IEnumerator BufferOverflowRejectsSnapshotBelowDiscardedFrame()
             => Await(OnlineRecovery("overflow"));
 
+        /// <summary>验证哈希首错触发恢复，第二次连续失配结束同步。</summary>
         [UnityTest]
         public IEnumerator HashMismatchRecoversOnceAndReportsASecondMismatch()
             => Await(OnlineRecovery("hash"));
 
+        /// <summary>验证不兼容的快照产生专用版本提示。</summary>
         [UnityTest]
         public IEnumerator IncompatibleSnapshotReportsTheVersionError()
             => Await(OnlineRecovery("version"));
 
+        /// <summary>验证恢复后的道具显示和一次按下只提交一次指令。</summary>
         [UnityTest]
         public IEnumerator ResumeRestoresHeldPickupAndAppliesOneEPress()
             => Await(PickupRecovery(false));
 
+        /// <summary>验证恢复后属性满值时一次按键不会消耗道具。</summary>
         [UnityTest]
         public IEnumerator ResumeAtFullValueKeepsTheHeldPickup()
             => Await(PickupRecovery(true));
 
+        /// <summary>在 Unity 测试协程中等待异步验收，超时后报告失败。</summary>
         private static IEnumerator Await(Task test)
         {
             double deadline = Time.realtimeSinceStartupAsDouble + 35;
@@ -60,6 +70,7 @@ namespace Game.Tests
             test.GetAwaiter().GetResult();
         }
 
+        /// <summary>建立两个真实 KCP 会话并分队开局，返回来宾身份。</summary>
         private static async Task<(long Match, long Player, string Account)> Start(GameConnection host, GameConnection guest)
         {
             const string endpoint = "127.0.0.1:20000";
@@ -78,10 +89,12 @@ namespace Game.Tests
             return (started.Value.Match, player, tag + "b");
         }
 
+        /// <summary>复制快照并替换请求 ID，构造不属于当前操作的消息。</summary>
         private static BattleSnapshot Copy(BattleSnapshot snapshot, ulong request)
             => new BattleSnapshot(snapshot.MatchId, snapshot.CompletedFrame, snapshot.StateHash, snapshot.Purpose,
                 request, snapshot.LocalSeat, snapshot.StateBytes.Span);
 
+        /// <summary>构造只篡改确认帧哈希的网络事件。</summary>
         private static ClientNetEvent CorruptHash(ClientNetEvent item)
         {
             var frame = (ConfirmedFrame)item.Payload;
@@ -89,6 +102,7 @@ namespace Game.Tests
                 new ConfirmedFrame(frame.MatchId, frame.Commands, frame.StateHash ^ 1));
         }
 
+        /// <summary>等待指定条件，期间按需要推进网络事件和战斗。</summary>
         private static async Task Until(Func<bool> test, string failure, Action pump = null, int timeout = 5000)
         {
             double deadline = Time.realtimeSinceStartupAsDouble + timeout / 1000d;
@@ -100,6 +114,7 @@ namespace Game.Tests
             Assert.That(test(), Is.True, failure);
         }
 
+        /// <summary>按指定顺序交付补发快照与重连回包，核对进场和连续确认。</summary>
         private static async Task ResumeOrder(bool snapshotFirst)
         {
             using var host = new GameConnection();
@@ -196,6 +211,7 @@ namespace Game.Tests
             }
         }
 
+        /// <summary>注入指定故障，核对请求身份、恢复结果与同步失败语义。</summary>
         private static async Task OnlineRecovery(string fault)
         {
             using var host = new GameConnection();
@@ -339,6 +355,7 @@ namespace Game.Tests
             }
         }
 
+        /// <summary>恢复携带道具的来宾，核对道具槽、按键提示和服务器实际采用的输入。</summary>
         private static async Task PickupRecovery(bool full)
         {
             using var host = new GameConnection();
@@ -371,9 +388,16 @@ namespace Game.Tests
             var login = await guest.Login(match.Account);
             var flow = new BattleConnection(guest);
             flow.SetRoom(login.Value.Room, match.Player, true);
-            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var settings = InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditorInput = settings.editorInputBehaviorInPlayMode;
+            Keyboard keyboard = null;
             try
             {
+                // 注入键盘只用于测试，编辑器焦点不应影响按键是否交付。退出时恢复原设置。
+                settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                keyboard = InputSystem.AddDevice<Keyboard>();
                 Assert.That(flow.Runner, Is.Null);
                 Assert.That(await flow.Resume(114), Is.EqualTo(GameError.None));
                 int snapshotFrame = 0;
@@ -401,7 +425,12 @@ namespace Game.Tests
                     .Select(root => root.GetComponentInChildren<BattleSceneView>()).First(value => value != null);
                 var slot = (Text)typeof(BattleSceneView).GetField("held", BindingFlags.Instance | BindingFlags.NonPublic)
                     .GetValue(view);
-                Assert.That(slot.text, Does.Contain(held == PickupKind.Health ? "生命道具" : "积分道具"));
+                var pickupKey = (Text)typeof(BattleSceneView).GetField("pickupKey", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(view);
+                string pickupName = held == PickupKind.Health ? "生命道具" : "积分道具";
+                Assert.That(slot.text, Is.EqualTo(pickupName));
+                Assert.That(pickupKey.gameObject.activeInHierarchy, Is.True);
+                Assert.That(pickupKey.text, Is.EqualTo("E"));
                 int start = flow.Runner.Verified.CompletedFrame;
                 stopAt = start + 18;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
@@ -426,17 +455,22 @@ namespace Game.Tests
                 Assert.That(pressed, Is.EqualTo(1));
                 Assert.That(used, Is.EqualTo(full ? 0 : 1));
                 Assert.That(flow.Runner.Verified.GetPlayer(3).HeldPickup, Is.EqualTo(full ? held : PickupKind.None));
-                Assert.That(slot.text, Does.Contain(full ? "[E]" : "空"));
+                Assert.That(slot.text, Is.EqualTo(full ? pickupName : "空"));
+                Assert.That(pickupKey.gameObject.activeInHierarchy, Is.EqualTo(full));
                 Debug.Log($"RECOVER-03 match={match.Match} full={full} before={lastBefore} snapshot={snapshotFrame} pickup={held} useInputs={pressed} usedEvents={used} usedFrame={usedFrame} HUD={slot.text} end={end} hash={BattleStateCodec.ComputeHash(flow.Runner.Verified):x16}");
             }
             finally
             {
-                InputSystem.RemoveDevice(keyboard);
+                if (keyboard != null)
+                    InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditorInput;
                 flow.Clear();
                 await Until(() => !SceneManager.GetSceneByName("DemoArena").isLoaded, "Arena still loaded after clear.");
             }
         }
 
+        /// <summary>验证顶号和断线后恢复原房间座位及输入授权。</summary>
         [UnityTest]
         public IEnumerator ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat()
         {
@@ -448,6 +482,7 @@ namespace Game.Tests
             task.GetAwaiter().GetResult();
         }
 
+        /// <summary>执行会话换绑、旧输入排除与退场的完整联机流程。</summary>
         private static async Task Run()
         {
             using var host = new GameConnection();
@@ -528,6 +563,7 @@ namespace Game.Tests
             Debug.Log($"RECOVER-01 regained original room={room.Id} and seat=3; re-login followed by exit sent one retirement. RECOVER-04 routed snapshot frame={resync.CompletedFrame} verified from N+1.");
         }
 
+        /// <summary>在当前连接的队列中等待匹配用途及请求 ID 的快照。</summary>
         private static async Task<BattleSnapshot> Snapshot(GameConnection client, SnapshotPurpose purpose, ulong request)
         {
             double end = Time.realtimeSinceStartupAsDouble + 5;
@@ -542,6 +578,7 @@ namespace Game.Tests
             throw new TimeoutException($"Missing {purpose} snapshot.");
         }
 
+        /// <summary>用验收配置和对应本地座位创建帧执行器并校验初始快照。</summary>
         private static BattleFrameRunner Runner(BattleSnapshot snapshot)
         {
             var runner = new BattleFrameRunner(BattleRelease.Load(out _), snapshot.LocalSeat);
@@ -549,6 +586,7 @@ namespace Game.Tests
             return runner;
         }
 
+        /// <summary>按顺序核验确认帧并返回指定目标帧。</summary>
         private static async Task<ConfirmedFrame> Frame(GameConnection client, BattleFrameRunner runner, int target,
             int rejected = -1, int alsoRejected = -1)
         {

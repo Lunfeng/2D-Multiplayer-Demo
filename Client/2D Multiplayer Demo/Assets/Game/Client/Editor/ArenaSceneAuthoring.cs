@@ -7,8 +7,10 @@ using UnityEngine.UI;
 
 namespace Game.Client
 {
+    /// <summary>通过 Unity 场景 API 构建竞技场的角色、相机与战斗 HUD。</summary>
     public static class ArenaSceneAuthoring
     {
+        /// <summary>生成竞技场视图和表现资源，再应用深色主题。</summary>
         [MenuItem("Multiplayer Demo/Set Up Battle View")]
         public static void BuildView()
         {
@@ -49,7 +51,7 @@ namespace Game.Client
                 var scaler = canvas.GetComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(960, 540);
-                var score = Label(canvas.transform, "Score", new Vector2(.5f, 1), 0, -26, 480, 32, 22, "上队  300     300  下队");
+                var score = Label(canvas.transform, "Score", new Vector2(.5f, 1), 0, -26, 480, 32, 22, "300");
                 var timer = Label(canvas.transform, "Time", new Vector2(.5f, 1), 0, -57, 420, 27, 19, "准备");
                 var status = Label(canvas.transform, "Life", new Vector2(0, 0), 82, 30, 145, 37, 19, "生命  10");
                 var held = Label(canvas.transform, "Held Pickup", new Vector2(.5f, 0), 0, 30, 245, 37, 19, "道具槽  空");
@@ -65,12 +67,14 @@ namespace Game.Client
                 Set(bindings, "score", score); Set(bindings, "time", timer); Set(bindings, "status", status); Set(bindings, "held", held);
                 Set(bindings, "leave", leave);
                 bindings.ApplyModifiedPropertiesWithoutUndo();
+                CompetitionUiAuthoring.StyleArena(scene);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }
 
+        /// <summary>生成带透明背景的表现精灵，并保存为场景可引用的 Prefab。</summary>
         private static SpriteRenderer MakeSpritePrefab(string folder, string name, int width, int height, bool capsule)
         {
             string imagePath = $"{folder}/{name}.png";
@@ -104,6 +108,7 @@ namespace Game.Client
             return saved.GetComponent<SpriteRenderer>();
         }
 
+        /// <summary>绘制一条竞技场网格参考线。</summary>
         private static void Line(Transform parent, float x, float y, float width, float height)
         {
             var line = Child(parent, "Grid");
@@ -118,6 +123,7 @@ namespace Game.Client
             renderer.SetPosition(1, width > height ? Vector3.right * width / 2 : Vector3.up * height / 2);
         }
 
+        /// <summary>创建保持父节点局部坐标的子节点。</summary>
         private static GameObject Child(Transform parent, string name)
         {
             var child = new GameObject(name);
@@ -125,6 +131,7 @@ namespace Game.Client
             return child;
         }
 
+        /// <summary>按参考画布锚点和尺寸创建一个控件节点。</summary>
         private static RectTransform Rect(Transform parent, string name, Vector2 anchor,
             float x, float y, float width, float height)
         {
@@ -136,6 +143,7 @@ namespace Game.Client
             return rect;
         }
 
+        /// <summary>创建一个用于战斗 HUD 的文本组件。</summary>
         private static Text Label(Transform parent, string name, Vector2 anchor,
             float x, float y, float width, float height, int size, string value)
         {
@@ -149,6 +157,7 @@ namespace Game.Client
             return text;
         }
 
+        /// <summary>写入现有视图的 Inspector 引用。</summary>
         private static void Set(SerializedObject target, string name, Object value)
             => target.FindProperty(name).objectReferenceValue = value;
     }

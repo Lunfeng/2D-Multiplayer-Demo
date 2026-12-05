@@ -8,8 +8,9 @@ namespace Game.Client
     /// <summary>显示 Gate 下发的战果与奖励，并上报结算关闭意图。</summary>
     public sealed class SettlementPageView : MonoBehaviour
     {
-        [SerializeField] private Text settlementText;
+        [SerializeField] private Text settlementText, localTeam, blueScore, redScore, reward, coinBalance;
         [SerializeField] private Button closeSettlement;
+        [SerializeField] private Text returnLabel;
         public event Action CloseRequested;
 
         /// <summary>进入结算时绑定当前页面的关闭按钮。</summary>
@@ -22,13 +23,32 @@ namespace Game.Client
         private void RaiseClose() => CloseRequested?.Invoke();
 
         /// <summary>只绘制已通过业务校验的结算数据，余额采用最新账号投影。</summary>
-        public void Render(SettlementData settlement, long balance, bool busy)
+        public void Render(SettlementData settlement, long balance, bool busy, int localSeat)
         {
             if (settlement == null)
                 return;
             closeSettlement.interactable = !busy;
+            if (returnLabel != null)
+                returnLabel.color = CompetitionTheme.PrimaryLabelColor(!busy);
             string result = settlement.Outcome == 1 ? "胜利" : settlement.Outcome == 2 ? "失败" : "平局";
-            settlementText.text = $"{result}\n\n上队  {settlement.UpperScore}    {settlement.LowerScore}  下队\n\n奖励  +{settlement.Reward}\n金币  {balance}";
+            if (blueScore == null)
+            {
+                settlementText.text = $"{result}\n\n蓝队  {settlement.UpperScore}    {settlement.LowerScore}  红队\n\n奖励  +{settlement.Reward}\n金币  {balance}";
+                return;
+            }
+
+            settlementText.text = result;
+            localTeam.gameObject.SetActive(localSeat >= 0);
+            if (localSeat >= 0)
+            {
+                localTeam.text = $"你的队伍 · {CompetitionTheme.TeamName(localSeat)}";
+                localTeam.color = CompetitionTheme.TeamColor(localSeat);
+            }
+
+            blueScore.text = settlement.UpperScore.ToString();
+            redScore.text = settlement.LowerScore.ToString();
+            reward.text = $"本局奖励  +{settlement.Reward}";
+            coinBalance.text = $"金币余额  {balance}";
         }
     }
 }

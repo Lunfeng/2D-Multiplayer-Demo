@@ -20,10 +20,11 @@ namespace Game.Client
         public readonly RoomPrimaryAction Action;
         public readonly string Label;
         public readonly bool Enabled;
+        public readonly string Hint;
 
         /// <summary>保存房间控制器按同一份投影计算的按钮状态。</summary>
-        public RoomPrimaryButton(RoomPrimaryAction action, string label, bool enabled)
-            => (Action, Label, Enabled) = (action, label, enabled);
+        public RoomPrimaryButton(RoomPrimaryAction action, string label, bool enabled, string hint)
+            => (Action, Label, Enabled, Hint) = (action, label, enabled, hint);
     }
 
     /// <summary>根据当前房间和会话状态决定选座、准备、开局及重连的可用条件。</summary>
@@ -68,26 +69,41 @@ namespace Game.Client
             if (member == null)
                 return default;
 
-            bool canAct = !busy && member.Seat >= 0;
+            string wait = busy ? "正在处理请求…" : member.Seat < 0 ? "请选择一个空座" : null;
             if (manualReconnect && room.MatchId != 0)
-                return new RoomPrimaryButton(RoomPrimaryAction.Reconnect, "重连对局", canAct);
+                return new RoomPrimaryButton(RoomPrimaryAction.Reconnect, "重连对局", wait == null, wait ?? "对局正在进行");
             if (retryStart && room.Host == player)
-                return new RoomPrimaryButton(RoomPrimaryAction.StartMatch, "重试开局", canAct);
+                return new RoomPrimaryButton(RoomPrimaryAction.StartMatch, "重试开局", wait == null, wait ?? "继续上一次开局请求");
             if (room.Phase != RoomPhase.Waiting)
-                return new RoomPrimaryButton(RoomPrimaryAction.None, "开局中", false);
+                return new RoomPrimaryButton(RoomPrimaryAction.None, "开局中", false, "正在等待对局启动");
 
             if (room.Host == player)
-                return new RoomPrimaryButton(RoomPrimaryAction.StartMatch, "开始游戏", canAct && CanStart(room));
+            {
+                string reason = wait ?? GetStartBlockReason(room);
+                return new RoomPrimaryButton(RoomPrimaryAction.StartMatch, "开始游戏", reason == null,
+                    reason ?? "双方就绪，可以开局");
+            }
 
+            if (member.PendingSettlementMatchId != 0)
+                wait ??= "请先关闭上一局结算";
             return new RoomPrimaryButton(RoomPrimaryAction.ToggleReady, member.Ready ? "取消准备" : "准备",
-                canAct && member.PendingSettlementMatchId == 0);
+                wait == null, wait ?? (member.Ready ? "已准备，等待房主开局" : "点击准备后等待房主开局"));
         }
 
-        /// <summary>按 Gate 开局条件读取投影，所有成员须入座、结清结算且非房主均已准备。</summary>
-        private static bool CanStart(RoomData room)
-            => room.Seats.Take(3).Any(id => id != 0) && room.Seats.Skip(3).Any(id => id != 0)
-                && room.Members.All(member => member.Seat >= 0 && member.PendingSettlementMatchId == 0 &&
-                    (member.PlayerId == room.Host || member.Ready));
+        /// <summary>按 Gate 的同一组开局条件生成首个阻塞原因。返回 null 表示双方均满足开局条件。</summary>
+        private static string GetStartBlockReason(RoomData room)
+        {
+            if (!room.Seats.Take(3).Any(id => id != 0))
+                return "等待蓝队入座";
+            if (!room.Seats.Skip(3).Any(id => id != 0))
+                return "等待红队入座";
+            if (room.Members.Any(member => member.Seat < 0))
+                return "等待所有玩家入座";
+            if (room.Members.Any(member => member.PendingSettlementMatchId != 0))
+                return "等待玩家关闭上一局结算";
+            return room.Members.Any(member => member.PlayerId != room.Host && !member.Ready)
+                ? "等待其他玩家准备" : null;
+        }
 
         /// <summary>等待阶段可以选择空座或自己的座位。Gate 提交时仍会核对版本和占有者。</summary>
         public bool CanSelectSeat(long player, int seat)

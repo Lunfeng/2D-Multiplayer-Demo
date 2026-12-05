@@ -429,7 +429,7 @@ namespace Game.Client
 
             loginView.Render(_busy);
             lobbyView.Render(_balance, _busy);
-            settlementView.Render(_settlement, _balance, _busy);
+            settlementView.Render(_settlement, _balance, _busy, _room?.Find(_player)?.Seat ?? -1);
             roomView.Render(_room, _player, GetRoomPrimaryButton(), !_busy,
                 !_busy && Page == ClientPage.Room && _room?.Phase == RoomPhase.Waiting);
         }

@@ -12,7 +12,8 @@ namespace Game.Client
         [SerializeField] private Camera mapCamera;
         [SerializeField] private Transform actorRoot;
         [SerializeField] private SpriteRenderer characterPrefab, bulletPrefab, pickupPrefab;
-        [SerializeField] private Text score, time, status, held;
+        [SerializeField] private Text score, redScore, time, status, held, pickupKey, syncStatus;
+        [SerializeField] private Image healthFill;
         [SerializeField] private Button leave;
         [SerializeField] private AudioSource fireAudio;
         private readonly SpriteRenderer[] _players = new SpriteRenderer[6];
@@ -72,7 +73,18 @@ namespace Game.Client
         /// <summary>按退房等待状态设置战斗 HUD 的退出按钮。</summary>
         public void SetLeaveEnabled(bool enabled) => leave.interactable = enabled;
         /// <summary>在等待恢复或同步失败时显示状态消息。</summary>
-        public void SetSyncStatus(string message) { if (message != null) time.text = message; }
+        public void SetSyncStatus(string message)
+        {
+            if (message == null)
+                return;
+            if (syncStatus == null)
+            {
+                time.text = message;
+                return;
+            }
+            syncStatus.text = message;
+            syncStatus.transform.parent.gameObject.SetActive(true);
+        }
 
         /// <summary>按核验态、预测态和表现事件依次更新地图及 HUD。</summary>
         public void Render(BattleFrameRunner runner, byte seat, IReadOnlyList<BattleEvent> events)
@@ -97,7 +109,7 @@ namespace Game.Client
                     (verified.RetiredMask & (1 << index)) == 0 && player.Health > 0;
                 if (!visible && _players[index] == null)
                     continue;
-                var instance = _players[index] ??= Instantiate(characterPrefab, actorRoot);
+                var instance = _players[index] ??= CreatePlayerSprite(index, index == seat);
                 instance.gameObject.SetActive(visible);
                 if (!visible)
                     continue;
@@ -105,8 +117,26 @@ namespace Game.Client
                 if (index == seat && instance.transform.position != Vector3.zero)
                     position = Vector3.Lerp(instance.transform.position, position, .65f);
                 instance.transform.position = position;
-                instance.color = index < 3 ? new Color(.21f, .77f, 1) : new Color(1, .50f, .35f);
             }
+        }
+
+        /// <summary>创建对应队色的角色，并为本机角色添加随角色移动的白色轮廓。</summary>
+        private SpriteRenderer CreatePlayerSprite(int seat, bool local)
+        {
+            var instance = Instantiate(characterPrefab, actorRoot);
+            instance.color = CompetitionTheme.TeamColor(seat);
+            if (local)
+            {
+                var outline = new GameObject("Local Player Outline").AddComponent<SpriteRenderer>();
+                outline.transform.SetParent(instance.transform, false);
+                outline.transform.localScale = new Vector3(1.16f, 1.1f, 1);
+                outline.sprite = instance.sprite;
+                outline.sharedMaterial = instance.sharedMaterial;
+                outline.sortingLayerID = instance.sortingLayerID;
+                outline.sortingOrder = instance.sortingOrder - 1;
+                outline.color = CompetitionTheme.Text;
+            }
+            return instance;
         }
 
         /// <summary>播放确认开火事件，并将可复用的本地预览弹交给确认弹体集合。</summary>
@@ -178,7 +208,15 @@ namespace Game.Client
         /// <summary>只绘制帧执行器提供的权威 HUD 数值。</summary>
         private void RenderHud(in BattleHudState hud)
         {
-            score.text = $"上队  {hud.UpperScore}     {hud.LowerScore}  下队";
+            if (redScore == null)
+                score.text = $"蓝队  {hud.UpperScore}     {hud.LowerScore}  红队";
+            else
+            {
+                score.text = hud.UpperScore.ToString();
+                redScore.text = hud.LowerScore.ToString();
+            }
+            if (syncStatus != null && syncStatus.transform.parent.gameObject.activeSelf)
+                syncStatus.transform.parent.gameObject.SetActive(false);
             int remaining = hud.RemainingFrames;
             time.text = hud.Phase switch
             {
@@ -186,9 +224,28 @@ namespace Game.Client
                 BattlePhase.Finished => "对局结束，等待结算",
                 _ => $"{(remaining + 29) / 1800:00}:{(remaining + 29) / 30 % 60:00}"
             };
-            status.text = hud.RespawnFrames > 0 ? $"复活  {(hud.RespawnFrames + 29) / 30}" : $"生命  {hud.Health}";
-            held.text = hud.HeldPickup == PickupKind.Health ? "生命道具  [E]" :
-                hud.HeldPickup == PickupKind.Score ? "积分道具  [E]" : "道具槽  空";
+            if (hud.Phase == BattlePhase.Finished && syncStatus != null)
+            {
+                time.text = "00:00";
+                SetSyncStatus("对局结束，等待结算");
+            }
+            status.text = hud.RespawnFrames > 0 ? $"复活  {(hud.RespawnFrames + 29) / 30}s" : $"{hud.Health} / {hud.MaxHealth}";
+            if (healthFill != null)
+            {
+                float fraction = hud.MaxHealth > 0 ? Mathf.Clamp01((float)hud.Health / hud.MaxHealth) : 0;
+                healthFill.rectTransform.anchorMax = new Vector2(fraction, 1);
+                healthFill.color = hud.Health <= 2 ? CompetitionTheme.Red : CompetitionTheme.Accent;
+            }
+
+            string pickup = hud.HeldPickup == PickupKind.Health ? "生命道具" :
+                hud.HeldPickup == PickupKind.Score ? "积分道具" : null;
+            if (pickupKey != null)
+            {
+                pickupKey.transform.parent.gameObject.SetActive(pickup != null);
+                held.text = pickup ?? "空";
+            }
+            else
+                held.text = pickup == null ? "道具槽  空" : $"{pickup}  [E]";
         }
 
         /// <summary>把共享模拟的定点坐标换算成 Unity 世界坐标。</summary>

@@ -10,9 +10,11 @@ namespace Game.Client
     public sealed class RoomPageView : MonoBehaviour
     {
         [SerializeField] private Text roomTitle, roomStatus, primaryLabel;
+        [SerializeField] private Text occupancy, blueOccupancy, redOccupancy;
         [SerializeField] private Button leave, primary;
         [SerializeField] private Button[] seats;
-        [SerializeField] private Text[] seatLabels;
+        [SerializeField] private Text[] seatLabels, seatDetails, seatMarks;
+        [SerializeField] private Image[] seatBorders, seatHighlights;
         private UnityAction[] _seatListeners;
         public event Action PrimaryRequested;
         public event Action LeaveRequested;
@@ -55,24 +57,60 @@ namespace Game.Client
         {
             if (room == null)
                 return;
-            var member = room.Find(player);
-            roomTitle.text = $"房间  {room.Number}";
-            roomStatus.text = room.Host == player ? "你是房主" : member?.Ready == true ? "已准备" : "未准备";
+            roomTitle.text = $"#{room.Number}";
+            roomStatus.text = state.Hint;
             primaryLabel.text = state.Label;
+            primaryLabel.color = CompetitionTheme.PrimaryLabelColor(state.Enabled);
             primary.interactable = state.Enabled;
             leave.interactable = canLeave;
+            int blueCount = 0;
+            int redCount = 0;
             for (int index = 0; index < seats.Length; index++)
             {
                 long owner = room.Seats[index];
-                var occupant = room.Find(owner);
-                string label = occupant?.AccountName ?? "";
-                if (owner == room.Host)
-                    label += "  房主";
-                else if (occupant?.Ready == true)
-                    label += "  已准备";
-                seatLabels[index].text = label;
-                seats[index].interactable = canSelectSeat && (owner == 0 || owner == player);
+                if (owner != 0)
+                {
+                    if (index < 3)
+                        blueCount++;
+                    else
+                        redCount++;
+                }
+                RenderSeat(index, room.Find(owner), owner == player && owner != 0, owner == room.Host,
+                    canSelectSeat && (owner == 0 || owner == player));
             }
+
+            if (occupancy != null)
+                occupancy.text = $"{blueCount + redCount:00} / 06";
+            if (blueOccupancy != null)
+                blueOccupancy.text = $"{blueCount} / 3";
+            if (redOccupancy != null)
+                redOccupancy.text = $"{redCount} / 3";
+        }
+
+        /// <summary>用队色、形状、本人高亮和独立状态行标识一个座位。</summary>
+        private void RenderSeat(int index, MemberData occupant, bool local, bool host, bool selectable)
+        {
+            seats[index].interactable = selectable;
+            var label = seatLabels[index];
+            label.text = occupant?.AccountName ?? "空座";
+            label.color = occupant == null ? CompetitionTheme.Muted : CompetitionTheme.Text;
+            if (seatDetails == null || index >= seatDetails.Length)
+                return;
+
+            var detail = seatDetails[index];
+            detail.text = occupant == null ? "" : host ? (local ? "你 · 房主" : "房主")
+                : occupant.Ready ? (local ? "你 · 已准备" : "✓ 已准备") : local ? "你 · 未准备" : "未准备";
+            detail.color = occupant?.Ready == true ? CompetitionTheme.Accent : CompetitionTheme.Muted;
+            seatMarks[index].text = occupant == null ? "+" : index < 3 ? "●" : "◆";
+            var teamColor = CompetitionTheme.TeamColor(index);
+            seatMarks[index].color = teamColor;
+            seatBorders[index].color = local ? teamColor : CompetitionTheme.Border;
+            seatHighlights[index].enabled = local;
+            label.rectTransform.anchoredPosition = new Vector2(label.rectTransform.anchoredPosition.x, occupant == null ? 0 : 8);
+            var background = seats[index].colors;
+            background.normalColor = occupant == null ? CompetitionTheme.Inset : CompetitionTheme.Panel;
+            if (background.normalColor != seats[index].colors.normalColor)
+                seats[index].colors = background;
         }
     }
 }

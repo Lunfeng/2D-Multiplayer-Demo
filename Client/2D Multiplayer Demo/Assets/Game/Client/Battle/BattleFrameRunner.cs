@@ -15,12 +15,12 @@ namespace Game.Client
         /// <summary>已核验的当前帧、阶段剩余帧和距离复活的帧数。</summary>
         public readonly int Frame, RemainingFrames, RespawnFrames;
         /// <summary>上队积分、下队积分和本地生命。</summary>
-        public readonly int UpperScore, LowerScore, Health;
+        public readonly int UpperScore, LowerScore, Health, MaxHealth;
         /// <summary>本地持有的权威道具。</summary>
         public readonly PickupKind HeldPickup;
 
         /// <summary>从核验状态生成 HUD，预测状态的临时变化不应影响界面上的权威数值。</summary>
-        internal BattleHudState(BattleState verified, byte seat)
+        internal BattleHudState(BattleState verified, byte seat, int maxHealth)
         {
             var player = verified.GetPlayer(seat);
             Phase = verified.Phase;
@@ -30,6 +30,7 @@ namespace Game.Client
             UpperScore = verified.UpperScore;
             LowerScore = verified.LowerScore;
             Health = player.Health;
+            MaxHealth = maxHealth;
             HeldPickup = player.HeldPickup;
         }
     }
@@ -56,7 +57,7 @@ namespace Game.Client
         public int Corrections { get; private set; }
 
         /// <summary>读取最新的比分、生命和道具槽，供 HUD 绘制。</summary>
-        public BattleHudState GetHudState() => new BattleHudState(Verified, _seat);
+        public BattleHudState GetHudState() => new BattleHudState(Verified, _seat, _config.Rules.MaxHealth);
 
         /// <summary>从已校验配置和本地座位创建本局帧执行器。</summary>
         public BattleFrameRunner(BattleConfig config, byte seat)

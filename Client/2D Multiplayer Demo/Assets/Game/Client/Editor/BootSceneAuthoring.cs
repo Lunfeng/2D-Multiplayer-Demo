@@ -124,6 +124,7 @@ namespace Game.Client
                 lobbyPage.SetActive(false);
                 roomPage.SetActive(false);
                 joinDialog.SetActive(false);
+                CompetitionUiAuthoring.StyleBoot(scene);
                 if (!EditorSceneManager.SaveScene(scene, BootPath))
                     throw new IOException("Boot scene could not be saved.");
                 EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootPath, true), new EditorBuildSettingsScene(ArenaPath, true) };
@@ -150,6 +151,7 @@ namespace Game.Client
                 var app = new SerializedObject(root.GetComponent<AppFlowController>());
                 BindSettlement(app, canvas.transform);
                 app.ApplyModifiedPropertiesWithoutUndo();
+                CompetitionUiAuthoring.StyleSettlement(canvas.transform.Find("Settlement"));
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }

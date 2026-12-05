@@ -9,6 +9,7 @@ namespace Game.Client
     {
         [SerializeField] private InputField accountInput;
         [SerializeField] private Button login, quit;
+        [SerializeField] private Text loginLabel;
         public event Action<string> LoginRequested;
 
         /// <summary>显示时监听登录按钮、回车和退出按钮。</summary>
@@ -38,6 +39,11 @@ namespace Game.Client
         }
 
         /// <summary>等待中禁用登录按钮。</summary>
-        public void Render(bool busy) => login.interactable = !busy;
+        public void Render(bool busy)
+        {
+            login.interactable = !busy;
+            if (loginLabel != null)
+                loginLabel.color = CompetitionTheme.PrimaryLabelColor(!busy);
+        }
     }
 }
