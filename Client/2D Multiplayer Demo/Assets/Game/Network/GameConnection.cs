@@ -34,51 +34,85 @@ namespace Game.Network
         /// <summary>按接收次序读取下一条已复制的网络事件。</summary>
         public bool TryDequeue(out ClientNetEvent item) => _events.TryDequeue(out item);
 
-        /// <summary>替换旧会话并等待 KCP 连接结果，超时只释放本次连接。</summary>
+        /// <summary>每次进入 Play Mode 都清除上一轮的初始化任务和场景登记。</summary>
+        /// <remarks>禁用域重载时静态字段会保留，但 Fantasy 的更新组件已随上一轮 Play Mode 销毁。</remarks>
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlaySession()
+        {
+            _initialization = null;
+            Connections.Clear();
+        }
+
+        /// <summary>替换旧会话，在同一期限内等待 Fantasy 初始化、场景创建和 KCP 握手。</summary>
         public async Task<bool> Connect(string endpoint)
         {
             InvalidateSession();
             ulong generation = Generation;
-            await (_initialization ??= Initialize());
-            var scene = await Scene.Create();
-            if (generation != Generation)
-            {
-                scene.Dispose();
-                return false;
-            }
-
-            _scene = scene;
-            Connections.Add(scene, this);
-            var completion = _connecting = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _session = scene.Connect(endpoint, NetworkProtocolType.KCP, MarkConnected, MarkConnectFailed,
-                MarkDisconnected, false);
             using var timer = new CancellationTokenSource();
             var deadline = Task.Delay(ReplyDeadline, timer.Token);
-            bool connected = await Task.WhenAny(completion.Task, deadline) == completion.Task && await completion.Task;
+            var attempt = EstablishSession(endpoint, generation);
+            bool connected = await Task.WhenAny(attempt, deadline) == attempt && await attempt;
             timer.Cancel();
-            if (connected && generation == Generation && _session != null && !_session.IsDisposed)
-                _session.AddComponent<SessionHeartbeatComponent>().Start(2000, 8000);
+
             if (!connected && generation == Generation)
                 InvalidateSession();
             return connected && IsCurrentSession(generation);
+        }
 
-            // 连接回调可能在切换账号后到达，只允许它确认自己创建的连接。
-            void MarkConnected()
+        /// <summary>建立本代连接，过期初始化或场景结果只清理自己创建的资源。</summary>
+        private async Task<bool> EstablishSession(string endpoint, ulong generation)
+        {
+            try
             {
+                if (_initialization == null || _initialization.IsFaulted || _initialization.IsCanceled)
+                    _initialization = Initialize();
+                await _initialization;
                 if (generation != Generation)
-                    return;
-                _connected = true;
-                completion.TrySetResult(true);
+                    return false;
+
+                var scene = await Scene.Create();
+                if (generation != Generation)
+                {
+                    scene.Dispose();
+                    return false;
+                }
+
+                _scene = scene;
+                Connections.Add(scene, this);
+                var completion = _connecting = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                _session = scene.Connect(endpoint, NetworkProtocolType.KCP, MarkConnected, MarkConnectFailed,
+                    MarkDisconnected, false);
+                if (!await completion.Task || !IsCurrentSession(generation) || _session == null || _session.IsDisposed)
+                    return false;
+
+                _session.AddComponent<SessionHeartbeatComponent>().Start(2000, 8000);
+                return true;
+
+                // 切换账号或超时后，旧回调不能重新标记连接成功。
+                void MarkConnected()
+                {
+                    if (generation != Generation)
+                        return;
+                    _connected = true;
+                    completion.TrySetResult(true);
+                }
+
+                // 失败回调只结束自己的连接等待。
+                void MarkConnectFailed() => completion.TrySetResult(false);
+
+                // 断开通知只能来自正在使用的连接代数。
+                void MarkDisconnected()
+                {
+                    if (generation == Generation)
+                        OnDisconnected();
+                }
             }
-
-            // 失败回调只结束自己的连接等待。
-            void MarkConnectFailed() => completion.TrySetResult(false);
-
-            // 断开消息只能来自正在使用的连接代数。
-            void MarkDisconnected()
+            catch (Exception error)
             {
+                // 即使页面已经超时，仍消费异步异常。只报告当前尝试的失败。
                 if (generation == Generation)
-                    OnDisconnected();
+                    UnityEngine.Debug.LogException(error);
+                return false;
             }
         }
 

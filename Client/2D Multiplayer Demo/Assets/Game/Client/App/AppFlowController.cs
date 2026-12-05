@@ -360,8 +360,8 @@ namespace Game.Client
             _roomController.InvalidateRequests();
             _battle.Clear();
             Page = ClientPage.Lobby;
-            if (outcome == LeaveRoomOutcome.QuitPlayer)
-                Application.Quit();
+            //if (outcome == LeaveRoomOutcome.QuitPlayer)
+            //    Application.Quit();
         }
 
         /// <summary>处理房间 RPC 的反馈，采用响应中通过版本校验的房间投影。</summary>
