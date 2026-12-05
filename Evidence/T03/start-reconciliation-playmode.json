@@ -1,0 +1,65 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "3009e99c3a2e4365a10ede3ec2347e56",
+      "status": "succeeded",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796412231554,
+      "finished_unix_ms": 1796412238964,
+      "last_update_unix_ms": 1796412238964,
+      "progress": {
+        "completed": 2,
+        "total": 2,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.RoomIntegrationTests.ConcurrentLoginCapacityContentionAndLateRequests",
+        "last_finished_unix_ms": 1796412238922,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 6.2469028,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "TwoSessionsReceiveSnapshotBeforeFramesAndVerifyHashes",
+            "fullName": "Game.Tests.BattleIntegrationTests.TwoSessionsReceiveSnapshotBeforeFramesAndVerifyHashes",
+            "state": "Passed",
+            "durationSeconds": 4.4391066,
+            "message": null,
+            "stackTrace": null,
+            "output": "Battle run connecting.\r\n<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nBattle run connected.\r\nBattle run starting room=385.\r\nmatch=385 seat=0 hash=5808603dd28158ba F+3=108 use=True corrected=True\r\nmatch=385 seat=3 hash=5808603dd28158ba F+3=108 use=True corrected=False\r\nTwo KCP sessions matched 0..112 match=385 hash0=819441b1f2748e18 hash1=6bbd92a4b7ebc486 hash90=68954a0492a1e45e\r\n"
+          },
+          {
+            "name": "ConcurrentLoginCapacityContentionAndLateRequests",
+            "fullName": "Game.Tests.RoomIntegrationTests.ConcurrentLoginCapacityContentionAndLateRequests",
+            "state": "Passed",
+            "durationSeconds": 1.767349,
+            "message": null,
+            "stackTrace": null,
+            "output": "ROOM-01 account=room-f5c0302be91f playerId=387 roomId=386 roomNo=100002 revision=2\r\nROOM-01 account=room-f5c0302be91f playerId=387 roomId=386 roomNo=100002 revision=2\r\nROOM-02 revision=6->7 winner=390 occupied=5 capacity=RoomFull seats=390,387,389,391,392,393\r\nROOM-03 account=room-f5c0302be91f oldJoinOrder=2 newJoinOrder=7 staleRevision=14 successor=389 closedRoomNo=100002\r\n"
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "528c077463fd41dfb4ad36460bc83d33",
+      "status": "succeeded",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796413438464,
+      "finished_unix_ms": 1796413467114,
+      "last_update_unix_ms": 1796413467114,
+      "progress": {
+        "completed": 1,
+        "total": 1,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.SettlementIntegrationTests.FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+        "last_finished_unix_ms": 1796413467066,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 27.6282719,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+            "fullName": "Game.Tests.SettlementIntegrationTests.FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+            "state": "Passed",
+            "durationSeconds": 27.5964465,
+            "message": null,
+            "stackTrace": null,
+            "output": "<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nSettlement case pay-91f5c66daf match=641, roster=641,642,643,644\r\nSETTLE-01/02/03 first=641 second=642 room=641; left=643, disconnected=644, reward=5 and balance version=1.\r\n"
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

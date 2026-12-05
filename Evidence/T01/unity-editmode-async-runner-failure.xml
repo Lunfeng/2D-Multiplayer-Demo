@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Failed(Child)" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.07498">
+  <test-suite type="TestSuite" id="1019" name="2D Multiplayer Demo" fullname="2D Multiplayer Demo" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.074980" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1030" name="Game.Core.Tests.dll" fullname="D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Library/ScriptAssemblies/Game.Core.Tests.dll" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.065326" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="54908" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1031" name="Game" fullname="Game" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.064745" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1032" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.064370" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1020" name="CoreAcceptanceTests" fullname="Game.Tests.CoreAcceptanceTests" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.063743" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1029" name="GeneratedProtocolRoundTrips" fullname="Game.Tests.CoreAcceptanceTests.GeneratedProtocolRoundTrips" methodname="GeneratedProtocolRoundTrips" classname="Game.Tests.CoreAcceptanceTests" runstate="NotRunnable" seed="1446110552" result="Failed" label="Invalid" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.000785" asserts="0">
+              <properties>
+                <property name="_SKIPREASON" value="Method has non-void return value, but no result is expected" />
+              </properties>
+              <failure>
+                <message><![CDATA[Method has non-void return value, but no result is expected]]></message>
+              </failure>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1025" name="GoldenShortReplay" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.041632" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1021" name="GoldenShortReplay(&quot;use-then-collect&quot;,12668792562551383954UL,7050482928566057336UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;use-then-collect&quot;,12668792562551383954UL,7050482928566057336UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="2004729752" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.031834" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1022" name="GoldenShortReplay(&quot;pickup-tie&quot;,18363409473568227908UL,11361488948734029607UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;pickup-tie&quot;,18363409473568227908UL,11361488948734029607UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="2007619121" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.001337" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1023" name="GoldenShortReplay(&quot;range-endpoint&quot;,15582532849270222992UL,15342115778356920544UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;range-endpoint&quot;,15582532849270222992UL,15342115778356920544UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="873080718" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.002864" asserts="0">
+                <properties />
+              </test-case>
+              <test-case id="1024" name="GoldenShortReplay(&quot;simultaneous-zero&quot;,3264796313685951989UL,16727644086512381084UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;simultaneous-zero&quot;,3264796313685951989UL,16727644086512381084UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="162996421" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.003540" asserts="0">
+                <properties />
+              </test-case>
+            </test-suite>
+            <test-case id="1027" name="PreparationMovementAndRandomRules" fullname="Game.Tests.CoreAcceptanceTests.PreparationMovementAndRandomRules" methodname="PreparationMovementAndRandomRules" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="1333800667" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.004719" asserts="0">
+              <properties />
+            </test-case>
+            <test-case id="1028" name="ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" fullname="Game.Tests.CoreAcceptanceTests.ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" methodname="ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="323754005" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.001750" asserts="0">
+              <properties />
+            </test-case>
+            <test-case id="1026" name="ShortReplayVariants" fullname="Game.Tests.CoreAcceptanceTests.ShortReplayVariants" methodname="ShortReplayVariants" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="1042518322" result="Passed" start-time="2026-12-04 17:45:03Z" end-time="2026-12-04 17:45:03Z" duration="0.004408" asserts="0">
+              <properties />
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

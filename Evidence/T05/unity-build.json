@@ -1,0 +1,9 @@
+{
+  "editor": "2022.3.58f1",
+  "target": "StandaloneWindows64",
+  "backend": "Mono",
+  "result": "Succeeded",
+  "warnings": 0,
+  "errors": 0,
+  "player": "Windows/ReplayPlayer.exe"
+}

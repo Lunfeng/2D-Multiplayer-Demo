@@ -1,0 +1,10 @@
+{
+  "editor": "2022.3.58f1",
+  "backend": "Mono",
+  "development": false,
+  "result": "succeeded",
+  "platform": "StandaloneWindows64",
+  "output_path": "Build/Windows/2D Multiplayer Demo.exe",
+  "errors": 0,
+  "warnings": 0
+}

@@ -1,0 +1,2 @@
+{"frame":9089,"stateHash":"bdf97010965da1d8","events":[],"stateOffset":0,"stateLength":355}
+{"frame":9090,"stateHash":"2da807641dae2c67","events":[{"kind":"MatchEnded","frame":9090,"seat":255,"targetSeat":255,"objectId":0,"pointId":0,"pickup":"None","amount":0,"health":0,"upper":300,"lower":300,"outcome":"Draw"}],"stateOffset":355,"stateLength":355}

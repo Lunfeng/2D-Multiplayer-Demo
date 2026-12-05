@@ -1,0 +1,143 @@
+syntax = "proto3";
+package Fantasy.Network.Message;
+
+message RoomMemberView
+{
+    int64 PlayerId = 1;
+    string AccountName = 2;
+    int32 Seat = 3;
+    bool Ready = 4;
+    uint32 JoinOrder = 5;
+    int64 PendingSettlementMatchId = 6;
+}
+message RoomView
+{
+    int64 RoomId = 1;
+    int32 RoomNo = 2;
+    uint64 Revision = 3;
+    uint32 Phase = 4;
+    int64 HostPlayerId = 5;
+    int64 ActiveMatchId = 6;
+    repeated int64 SeatOwners = 7;
+    repeated RoomMemberView Members = 8;
+}
+message SettlementView
+{
+    int64 RoomId = 1;
+    int64 MatchId = 2;
+    int32 FinalFrame = 3;
+    uint32 UpperScore = 4;
+    uint32 LowerScore = 5;
+    uint32 PlayerOutcome = 6;
+    int32 RewardCoins = 7;
+    int64 Balance = 8;
+    int64 BalanceVersion = 9;
+}
+message C2G_LoginRequest // IRequest,G2C_LoginResponse
+{
+    string AccountName = 1;
+}
+message G2C_LoginResponse // IResponse
+{
+    int64 PlayerId = 1;
+    int64 Balance = 2;
+    uint32 EntryPage = 3;
+    RoomView Room = 4;
+    SettlementView Settlement = 5;
+    int64 BalanceVersion = 6;
+}
+message C2G_CreateRoomRequest // IRequest,G2C_CreateRoomResponse
+{
+    uint64 RequestId = 1;
+}
+message G2C_CreateRoomResponse // IResponse
+{
+    RoomView Room = 1;
+}
+message C2G_JoinRoomRequest // IRequest,G2C_JoinRoomResponse
+{
+    uint64 RequestId = 1;
+    int32 RoomNo = 2;
+}
+message G2C_JoinRoomResponse // IResponse
+{
+    RoomView Room = 1;
+}
+message C2G_SelectSeatRequest // IRequest,G2C_SelectSeatResponse
+{
+    int64 RoomId = 1;
+    uint64 RequestId = 2;
+    int32 Seat = 3;
+    uint32 JoinOrder = 4;
+    uint64 ExpectedRevision = 5;
+}
+message G2C_SelectSeatResponse // IResponse
+{
+    RoomView Room = 1;
+}
+message C2G_SetReadyRequest // IRequest,G2C_SetReadyResponse
+{
+    int64 RoomId = 1;
+    uint64 RequestId = 2;
+    bool Ready = 3;
+    uint32 JoinOrder = 4;
+    uint64 ExpectedRevision = 5;
+}
+message G2C_SetReadyResponse // IResponse
+{
+    RoomView Room = 1;
+}
+message C2G_StartMatchRequest // IRequest,G2C_StartMatchResponse
+{
+    int64 RoomId = 1;
+    uint64 RequestId = 2;
+    uint64 ExpectedRevision = 3;
+}
+message G2C_StartMatchResponse // IResponse
+{
+    int64 MatchId = 1;
+    uint64 RoomRevision = 2;
+    uint32 StartStatus = 3;
+}
+message C2G_LeaveRoomRequest // IRequest,G2C_LeaveRoomResponse
+{
+    int64 RoomId = 1;
+    int64 MatchId = 2;
+    uint32 JoinOrder = 3;
+    uint64 RequestId = 4;
+}
+message G2C_LeaveRoomResponse // IResponse
+{
+    int64 RoomId = 1;
+    int64 MatchId = 2;
+}
+message C2G_CloseSettlementRequest // IRequest,G2C_CloseSettlementResponse
+{
+    int64 RoomId = 1;
+    int64 MatchId = 2;
+    uint64 RequestId = 3;
+}
+message G2C_CloseSettlementResponse // IResponse
+{
+    int64 MatchId = 1;
+    RoomView Room = 2;
+}
+message G2C_RoomStateChanged // IMessage
+{
+    RoomView Room = 1;
+}
+message G2C_MatchFinished // IMessage
+{
+    SettlementView Settlement = 1;
+}
+message G2C_SessionReplaced // IMessage
+{
+    uint32 Reason = 1;
+}
+message G2C_AccountBalanceChanged // IMessage
+{
+    int64 PlayerId = 1;
+    int64 Balance = 2;
+    int64 BalanceVersion = 3;
+}
+

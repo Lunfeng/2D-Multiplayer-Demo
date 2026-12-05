@@ -1,0 +1,8 @@
+System.InvalidOperationException: Scene 1002: SceneType 'Battle' is not defined.
+   at Fantasy.Platform.Net.ConfigValidator.ValidateScenes(List`1 scenes, Dictionary`2 processMachines, Dictionary`2 processNamespaces, Dictionary`2 worldNamespaces, IdFactoryType idFactoryType)
+   at Fantasy.Platform.Net.ConfigValidator.Validate(List`1 machines, List`1 processes, List`1 worlds, List`1 scenes)
+   at Fantasy.ConfigLoader.ValidateAndInitialize(List`1 machines, List`1 processes, List`1 worlds, List`1 scenes)
+   at Fantasy.ConfigLoader.InitializeFromXml(String configPath)
+   at Fantasy.Platform.Net.Entry.Initialize(ILog log)
+   at Fantasy.Platform.Net.Entry.Start(ILog log)
+   at Program.<Main>$(String[] args) in D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Main\Program.cs:line 14

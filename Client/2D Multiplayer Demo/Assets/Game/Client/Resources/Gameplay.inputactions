@@ -1,0 +1,102 @@
+{
+  "name": "Gameplay",
+  "maps": [
+    {
+      "name": "Gameplay",
+      "id": "d03d307b-f107-4bef-8d18-7c935f17e0c0",
+      "actions": [
+        {
+          "name": "Move",
+          "type": "Value",
+          "id": "d03d307b-f107-4bef-8d18-d7a39f30412a",
+          "expectedControlType": "Vector2"
+        },
+        {
+          "name": "Aim",
+          "type": "PassThrough",
+          "id": "d03d307b-f107-4bef-8d18-dbb0ae8e6c9a",
+          "expectedControlType": "Vector2"
+        },
+        {
+          "name": "Fire",
+          "type": "Button",
+          "id": "d03d307b-f107-4bef-8d18-abedbe096c93",
+          "expectedControlType": "Button"
+        },
+        {
+          "name": "UsePickup",
+          "type": "Button",
+          "id": "d03d307b-f107-4bef-8d18-a10b7287e21e",
+          "expectedControlType": "Button"
+        }
+      ],
+      "bindings": [
+        {
+          "name": "",
+          "id": "d03d307b-f107-4bef-8d18-18506a7c3126",
+          "path": "2DVector",
+          "action": "Move",
+          "isComposite": true,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "up",
+          "id": "d03d307b-f107-4bef-8d18-6b33ddfc6658",
+          "path": "<Keyboard>/w",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": true
+        },
+        {
+          "name": "down",
+          "id": "d03d307b-f107-4bef-8d18-8b5aa656f581",
+          "path": "<Keyboard>/s",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": true
+        },
+        {
+          "name": "left",
+          "id": "d03d307b-f107-4bef-8d18-1875ac0aec6b",
+          "path": "<Keyboard>/a",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": true
+        },
+        {
+          "name": "right",
+          "id": "d03d307b-f107-4bef-8d18-d89424c0f9fb",
+          "path": "<Keyboard>/d",
+          "action": "Move",
+          "isComposite": false,
+          "isPartOfComposite": true
+        },
+        {
+          "name": "",
+          "id": "d03d307b-f107-4bef-8d18-b5a037ca0dce",
+          "path": "<Mouse>/position",
+          "action": "Aim",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "d03d307b-f107-4bef-8d18-fb90f65d71f4",
+          "path": "<Mouse>/leftButton",
+          "action": "Fire",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "d03d307b-f107-4bef-8d18-48ebad920075",
+          "path": "<Keyboard>/e",
+          "action": "UsePickup",
+          "isComposite": false,
+          "isPartOfComposite": false
+        }
+      ]
+    }
+  ],
+  "controlSchemes": []
+}

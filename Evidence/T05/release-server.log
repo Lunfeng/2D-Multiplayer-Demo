@@ -1,0 +1,130 @@
+
+
+==========================================================================
+ 
+  ¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨[   ¨€¨€¨[¨€¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨[   ¨€¨€¨[
+  ¨€¨€¨X¨T¨T¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨€¨€¨[  ¨€¨€¨U¨^¨T¨T¨€¨€¨X¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨X¨T¨T¨T¨T¨a ¨^¨€¨€¨[ ¨€¨€¨X¨a
+  ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨€¨U¨€¨€¨X¨€¨€¨[ ¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨€¨€¨€¨€¨€¨U¨^¨€¨€¨€¨€¨€¨[   ¨^¨€¨€¨€¨€¨X¨a 
+  ¨€¨€¨X¨T¨T¨a  ¨€¨€¨X¨T¨T¨€¨€¨U¨€¨€¨U¨^¨€¨€¨[¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨X¨T¨T¨€¨€¨U¨^¨T¨T¨T¨T¨€¨€¨U   ¨^¨€¨€¨X¨a  
+  ¨€¨€¨U     ¨€¨€¨U  ¨€¨€¨U¨€¨€¨U ¨^¨€¨€¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨U  ¨€¨€¨U¨€¨€¨€¨€¨€¨€¨X¨a    ¨€¨€¨U   
+  ¨^¨T¨a     ¨^¨T¨a  ¨^¨T¨a¨^¨T¨a  ¨^¨T¨T¨T¨a   ¨^¨T¨a   ¨^¨T¨a  ¨^¨T¨a¨^¨T¨T¨T¨T¨T¨a     ¨^¨T¨a   
+                                                            
+ Version : Fantasy 2026.1.2005 Official version
+==========================================================================
+
+Current inner network protocol:TCP
+Max Message Size(byte):1048560
+Current session idle timeout:8000
+Session-check interval:5000 
+Runtime configuration loaded from local Fantasy.config.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1001 networkTarget = Inner TCPServer Listen 127.0.0.1:11001
+SceneConfigId = 1001 networkTarget = Outer KCPServer Listen 127.0.0.1:20000
+Demo root ready. SceneId=1001 Address=16793993216
+Gate account and room services are ready.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1002 networkTarget = Inner TCPServer Listen 127.0.0.1:11002
+Demo root ready. SceneId=1002 Address=16810770432
+Process:1 Startup Complete SceneCount:2
+Demo root ready. SceneId=1002 Address=-7928844412895887360
+Battle created match=1153 address=-7928844412895887360 roster=09
+Battle activated match=1153 frame=0 hash=2cc9dc52b1bbea66
+Demo root ready. SceneId=1002 Address=-7928838915337748480
+Battle created match=1154 address=-7928838915337748480 roster=09
+Battle activated match=1154 frame=0 hash=c47ada0a9713464d
+Demo root ready. SceneId=1002 Address=-7928833417779609600
+Battle created match=1155 address=-7928833417779609600 roster=09
+Battle activated match=1155 frame=0 hash=4beed4b6ede3bc0d
+Demo root ready. SceneId=1002 Address=-7928833417779609593
+Battle created match=1156 address=-7928833417779609593 roster=09
+Battle activated match=1156 frame=0 hash=3fa5036e4f8c05a7
+Demo root ready. SceneId=1002 Address=-7928832318267981823
+Battle created match=1157 address=-7928832318267981823 roster=09
+Battle activated match=1157 frame=0 hash=431179653c73c150
+Demo root ready. SceneId=1002 Address=-7928829019733098496
+Battle created match=1158 address=-7928829019733098496 roster=09
+Battle activated match=1158 frame=0 hash=609ccd5e75cbb0d2
+Demo root ready. SceneId=1002 Address=-7928823522174959616
+Battle created match=1159 address=-7928823522174959616 roster=09
+Battle activated match=1159 frame=0 hash=0d13381b7376cc05
+Demo root ready. SceneId=1002 Address=-7928812527058681856
+Battle created match=1160 address=-7928812527058681856 roster=09
+Battle activated match=1160 frame=0 hash=80280059a5534a3d
+Demo root ready. SceneId=1002 Address=-7928811427547054080
+Battle created match=1161 address=-7928811427547054080 roster=09
+Battle activated match=1161 frame=0 hash=11930f09c82c5485
+Demo root ready. SceneId=1002 Address=-7928800432430776320
+Battle created match=1162 address=-7928800432430776320 roster=09
+Battle activated match=1162 frame=0 hash=d9835fed72fb7395
+Battle finished match=1153 frame=9090 hash=f811a1600c55bd18
+Settlement persisted and projected match=1153 rewards=2
+Battle closed match=1153 address=-7928844412895887360 frame=9090.
+Battle finished match=1154 frame=9090 hash=aa67b3936ad0cbc2
+Settlement persisted and projected match=1154 rewards=2
+Battle closed match=1154 address=-7928838915337748480 frame=9090.
+Battle finished match=1155 frame=9090 hash=087818973dd07b4c
+Settlement persisted and projected match=1155 rewards=2
+Battle closed match=1155 address=-7928833417779609600 frame=9090.
+Battle finished match=1156 frame=9090 hash=cb7e83354c023ae2
+Settlement persisted and projected match=1156 rewards=2
+Battle closed match=1156 address=-7928833417779609593 frame=9090.
+Battle finished match=1157 frame=9090 hash=19fe88b84942ec62
+Settlement persisted and projected match=1157 rewards=2
+Battle closed match=1157 address=-7928832318267981823 frame=9090.
+Battle finished match=1158 frame=9090 hash=3b90ae27e6645c9c
+Settlement persisted and projected match=1158 rewards=2
+Battle closed match=1158 address=-7928829019733098496 frame=9090.
+Battle finished match=1159 frame=9090 hash=e7d1c18d0bb4ebb3
+Settlement persisted and projected match=1159 rewards=2
+Battle closed match=1159 address=-7928823522174959616 frame=9090.
+Battle finished match=1160 frame=9090 hash=8fd5009d1b27adaf
+Settlement persisted and projected match=1160 rewards=2
+Battle closed match=1160 address=-7928812527058681856 frame=9090.
+Battle finished match=1161 frame=9090 hash=1eecc41e807bf4fb
+Settlement persisted and projected match=1161 rewards=2
+Battle closed match=1161 address=-7928811427547054080 frame=9090.
+Battle finished match=1162 frame=9090 hash=5c9fbcf1f307353a
+Settlement persisted and projected match=1162 rewards=2
+Battle closed match=1162 address=-7928800432430776320 frame=9090.
+Demo root ready. SceneId=1002 Address=-7893025622597828608
+Battle created match=1163 address=-7893025622597828608 roster=1b
+Battle activated match=1163 frame=0 hash=29f10f8d3405af91
+Demo root ready. SceneId=1002 Address=-7892943159225745408
+Battle created match=1164 address=-7892943159225745408 roster=09
+Battle activated match=1164 frame=0 hash=6b8068348015b7f2
+Battle finished match=1163 frame=9090 hash=90da071c61fac657
+Settlement persisted and projected match=1163 rewards=4
+Battle closed match=1163 address=-7893025622597828608 frame=9090.
+Battle finished match=1164 frame=9090 hash=26e6b770a1ce0f07
+Settlement persisted and projected match=1164 rewards=2
+Battle closed match=1164 address=-7892943159225745408 frame=9090.
+Demo root ready. SceneId=1002 Address=-7892564927225790464
+Battle created match=1165 address=-7892564927225790464 roster=09
+Battle activated match=1165 frame=0 hash=1d5028b83b805a8a
+Demo root ready. SceneId=1002 Address=-7892239471783968768
+Battle created match=1166 address=-7892239471783968768 roster=09
+Battle activated match=1166 frame=0 hash=23638c8b54d4d7eb
+Battle finished match=1165 frame=9090 hash=a087a0c7ceed8691
+Settlement persisted and projected match=1165 rewards=2
+Battle closed match=1165 address=-7892564927225790464 frame=9090.
+Demo root ready. SceneId=1002 Address=-7892069047481663488
+Battle created match=1167 address=-7892069047481663488 roster=09
+Battle activated match=1167 frame=0 hash=e1a95c766c4c58ef
+Demo root ready. SceneId=1002 Address=-7891995380202602496
+Battle created match=1168 address=-7891995380202602496 roster=09
+Battle activated match=1168 frame=0 hash=3a5a0e781e524d90
+Battle finished match=1166 frame=9090 hash=1b769caa8e5acef8
+Settlement persisted and projected match=1166 rewards=2
+Battle closed match=1166 address=-7892239471783968768 frame=9090.
+Demo root ready. SceneId=1002 Address=-7891830453458436096
+Battle created match=1169 address=-7891830453458436096 roster=09
+Battle activated match=1169 frame=0 hash=1771f6c26b88567d
+Battle finished match=1167 frame=9090 hash=21d34a069b1febda
+Settlement persisted and projected match=1167 rewards=2
+Battle closed match=1167 address=-7892069047481663488 frame=9090.
+Battle finished match=1168 frame=9090 hash=15daee7405a700d1
+Settlement persisted and projected match=1168 rewards=2
+Battle closed match=1168 address=-7891995380202602496 frame=9090.
+Battle finished match=1169 frame=9090 hash=c253ce63c197d600
+Settlement persisted and projected match=1169 rewards=2
+Battle closed match=1169 address=-7891830453458436096 frame=9090.

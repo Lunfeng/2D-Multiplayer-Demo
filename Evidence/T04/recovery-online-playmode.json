@@ -1,0 +1,110 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "478a68025c8d43ada3357a9471c58bce",
+      "status": "succeeded",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796413971404,
+      "finished_unix_ms": 1796413989910,
+      "last_update_unix_ms": 1796413989910,
+      "progress": {
+        "completed": 7,
+        "total": 7,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.RecoveryIntegrationTests.ResumeSnapshotBeforeReply",
+        "last_finished_unix_ms": 1796413989866,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 17.4013396,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "BufferOverflowRejectsSnapshotBelowDiscardedFrame",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.BufferOverflowRejectsSnapshotBelowDiscardedFrame",
+            "state": "Passed",
+            "durationSeconds": 5.0405858,
+            "message": null,
+            "stackTrace": null,
+            "output": "<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nBattle map loaded match=772 seat=3 buffered=1\r\nResync accepted match=772 seat=3 completed=133\r\nResync confirmed match=772 frame=134 hash=a177ff73577d8bf6\r\nRECOVER-04 fault=overflow match=772 lastVerified=12 droppedThrough=133 request=5544682033454408015 N=133 N+1=134 failed=False\r\n"
+          },
+          {
+            "name": "HashMismatchRecoversOnceAndReportsASecondMismatch",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.HashMismatchRecoversOnceAndReportsASecondMismatch",
+            "state": "Passed",
+            "durationSeconds": 0.9060487,
+            "message": null,
+            "stackTrace": null,
+            "output": "Battle map loaded match=773 seat=3 buffered=1\r\nhash mismatch frame=13 config=1/1/1 expected=c35d46b0432a8d2f actual=c35d46b0432a8d2e\r\nResync accepted match=773 seat=3 completed=13\r\nBattle sync failed match=773 hash mismatch frame=14 config=1/1/1 expected=798b38b9f3039f11 actual=798b38b9f3039f10\r\nRECOVER-04 fault=hash match=773 lastVerified=12 droppedThrough=0 request=5328003398834560177 N=13 N+1=14 failed=True\r\n"
+          },
+          {
+            "name": "IncompatibleSnapshotReportsTheVersionError",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.IncompatibleSnapshotReportsTheVersionError",
+            "state": "Passed",
+            "durationSeconds": 0.92016,
+            "message": null,
+            "stackTrace": null,
+            "output": "Battle map loaded match=774 seat=3 buffered=0\r\nhash mismatch frame=13 config=1/1/1 expected=fb8d3a96b38d4a65 actual=fb8d3a96b38d4a64\r\nBattle sync failed match=774 snapshot match=774 frame=13 error=VersionMismatch\r\nRECOVER-04 fault=version match=774 request=4796004410469277531 N=13 status=对局版本不兼容，请更新客户端。\r\n"
+          },
+          {
+            "name": "MissingFrameResyncsAfterOneSecond",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.MissingFrameResyncsAfterOneSecond",
+            "state": "Passed",
+            "durationSeconds": 1.8596214,
+            "message": null,
+            "stackTrace": null,
+            "output": "Battle map loaded match=775 seat=3 buffered=1\r\nResync accepted match=775 seat=3 completed=42\r\nResync confirmed match=775 frame=43 hash=8abbdd7906099f5c\r\nRECOVER-04 fault=gap match=775 lastVerified=12 droppedThrough=0 request=5178335179435651643 N=42 N+1=43 failed=False\r\n"
+          },
+          {
+            "name": "ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+            "state": "Passed",
+            "durationSeconds": 6.0538534,
+            "message": null,
+            "stackTrace": null,
+            "output": "SESSION-01 old target=105 scrubbed, new target=117, match=776 shared hash=d0d013f7c0fa4bfe\r\nRECOVER-01 regained original room=776 and seat=3; re-login followed by exit sent one retirement. RECOVER-04 routed snapshot frame=117 verified from N+1.\r\n"
+          },
+          {
+            "name": "ResumeReplyBeforeSnapshot",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ResumeReplyBeforeSnapshot",
+            "state": "Passed",
+            "durationSeconds": 1.2893545,
+            "message": null,
+            "stackTrace": null,
+            "output": "RECOVER-02 match=777 generation=3 old=1 request=110 first=RPC N=5 loads=0\r\nBattle map loaded match=777 seat=3 buffered=3\r\nRECOVER-02 match=777 verified N+1..N+3 from frame 6; old generation and wrong request rejected; one load\r\n"
+          },
+          {
+            "name": "ResumeSnapshotBeforeReply",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ResumeSnapshotBeforeReply",
+            "state": "Passed",
+            "durationSeconds": 1.2949298,
+            "message": null,
+            "stackTrace": null,
+            "output": "RECOVER-02 match=778 generation=3 old=1 request=110 first=snapshot N=4 loads=0\r\nBattle map loaded match=778 seat=3 buffered=3\r\nRECOVER-02 match=778 verified N+1..N+3 from frame 5; old generation and wrong request rejected; one load\r\n"
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

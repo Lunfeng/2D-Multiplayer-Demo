@@ -1,0 +1,6 @@
+{
+  "name": "Game.Replay",
+  "references": [
+    "Battle.Core"
+  ]
+}

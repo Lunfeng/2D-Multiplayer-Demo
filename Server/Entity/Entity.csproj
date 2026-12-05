@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>Server.Entity</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <FantasyConfigAutoDiscoveryEnabled>false</FantasyConfigAutoDiscoveryEnabled>
+    <FantasyConfigCopyTemplateEnabled>false</FantasyConfigCopyTemplateEnabled>
+    <DefineConstants>$(DefineConstants);FANTASY_NET</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/com.game.battle-core/Battle.Core.csproj" />
+    <PackageReference Include="Fantasy-Net" Version="2026.1.2005" />
+    <Compile Include="../../Client/2D Multiplayer Demo/Assets/Game/Network/GameError.cs" Link="Protocol/GameError.cs" />
+    <Compile Include="../../Client/2D Multiplayer Demo/Assets/Game/Network/BattleWire.cs" Link="Protocol/BattleWire.cs" />
+    <AdditionalFiles Include="../Main/Fantasy.config" SourceItemGroup="FantasyConfig" />
+  </ItemGroup>
+</Project>

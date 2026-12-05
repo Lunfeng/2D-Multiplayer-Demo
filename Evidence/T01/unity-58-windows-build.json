@@ -1,0 +1,11 @@
+{
+  "editor": "2022.3.58f1",
+  "backend": "Mono2x",
+  "job": "build-e159b40ac2",
+  "result": "succeeded",
+  "platform": "StandaloneWindows64",
+  "durationSeconds": 25.3846306,
+  "errors": 0,
+  "warnings": 0,
+  "output": "Evidence/T01/Windows/MultiplayerDemo.exe"
+}

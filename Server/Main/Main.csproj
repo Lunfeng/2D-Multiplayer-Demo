@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>Server.Main</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);FANTASY_NET</DefineConstants>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Entity/Entity.csproj" />
+    <ProjectReference Include="../Hotfix/Hotfix.csproj" />
+    <None Update="Fantasy.config" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Client/2D Multiplayer Demo/Assets/Game/Config/Resources/BattleConfig/*"
+             Exclude="../../Client/2D Multiplayer Demo/Assets/Game/Config/Resources/BattleConfig/*.meta"
+             Link="BattleConfig/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

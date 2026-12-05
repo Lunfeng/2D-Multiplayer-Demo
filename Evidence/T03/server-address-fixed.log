@@ -1,0 +1,35 @@
+
+
+==========================================================================
+ 
+  ¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨[   ¨€¨€¨[¨€¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨[   ¨€¨€¨[
+  ¨€¨€¨X¨T¨T¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨€¨€¨[  ¨€¨€¨U¨^¨T¨T¨€¨€¨X¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨X¨T¨T¨T¨T¨a ¨^¨€¨€¨[ ¨€¨€¨X¨a
+  ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨€¨U¨€¨€¨X¨€¨€¨[ ¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨€¨€¨€¨€¨€¨U¨^¨€¨€¨€¨€¨€¨[   ¨^¨€¨€¨€¨€¨X¨a 
+  ¨€¨€¨X¨T¨T¨a  ¨€¨€¨X¨T¨T¨€¨€¨U¨€¨€¨U¨^¨€¨€¨[¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨X¨T¨T¨€¨€¨U¨^¨T¨T¨T¨T¨€¨€¨U   ¨^¨€¨€¨X¨a  
+  ¨€¨€¨U     ¨€¨€¨U  ¨€¨€¨U¨€¨€¨U ¨^¨€¨€¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨U  ¨€¨€¨U¨€¨€¨€¨€¨€¨€¨X¨a    ¨€¨€¨U   
+  ¨^¨T¨a     ¨^¨T¨a  ¨^¨T¨a¨^¨T¨a  ¨^¨T¨T¨T¨a   ¨^¨T¨a   ¨^¨T¨a  ¨^¨T¨a¨^¨T¨T¨T¨T¨T¨a     ¨^¨T¨a   
+                                                            
+ Version : Fantasy 2026.1.2005 Official version
+==========================================================================
+
+Current inner network protocol:TCP
+Max Message Size(byte):1048560
+Current session idle timeout:8000
+Session-check interval:5000 
+Runtime configuration loaded from local Fantasy.config.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1001 networkTarget = Inner TCPServer Listen 127.0.0.1:11001
+SceneConfigId = 1001 networkTarget = Outer KCPServer Listen 127.0.0.1:20000
+Demo root ready. SceneId=1001 Address=16793993216
+Gate account and room services are ready.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1002 networkTarget = Inner TCPServer Listen 127.0.0.1:11002
+Demo root ready. SceneId=1002 Address=16810770432
+Process:1 Startup Complete SceneCount:2
+Demo root ready. SceneId=1002 Address=-7928705874430787584
+Battle created match=257 address=-7928705874430787584 roster=09
+Battle activated match=257 frame=0 hash=1ba7decd1dddd584
+Battle finished match=257 frame=9090 hash=e8b974cfed037f09
+Demo root ready. SceneId=1002 Address=-7927931818244833280
+Battle created match=258 address=-7927931818244833280 roster=09
+Battle activated match=258 frame=0 hash=f8e6d96d7d26d888

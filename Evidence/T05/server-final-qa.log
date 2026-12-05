@@ -1,0 +1,72 @@
+
+
+==========================================================================
+ 
+  ¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨[   ¨€¨€¨[¨€¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨[   ¨€¨€¨[
+  ¨€¨€¨X¨T¨T¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨€¨€¨[  ¨€¨€¨U¨^¨T¨T¨€¨€¨X¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨€¨€¨X¨T¨T¨T¨T¨a ¨^¨€¨€¨[ ¨€¨€¨X¨a
+  ¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨€¨U¨€¨€¨X¨€¨€¨[ ¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨€¨€¨€¨€¨€¨U¨^¨€¨€¨€¨€¨€¨[   ¨^¨€¨€¨€¨€¨X¨a 
+  ¨€¨€¨X¨T¨T¨a  ¨€¨€¨X¨T¨T¨€¨€¨U¨€¨€¨U¨^¨€¨€¨[¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨X¨T¨T¨€¨€¨U¨^¨T¨T¨T¨T¨€¨€¨U   ¨^¨€¨€¨X¨a  
+  ¨€¨€¨U     ¨€¨€¨U  ¨€¨€¨U¨€¨€¨U ¨^¨€¨€¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨U  ¨€¨€¨U¨€¨€¨€¨€¨€¨€¨X¨a    ¨€¨€¨U   
+  ¨^¨T¨a     ¨^¨T¨a  ¨^¨T¨a¨^¨T¨a  ¨^¨T¨T¨T¨a   ¨^¨T¨a   ¨^¨T¨a  ¨^¨T¨a¨^¨T¨T¨T¨T¨T¨a     ¨^¨T¨a   
+                                                            
+ Version : Fantasy 2026.1.2005 Official version
+==========================================================================
+
+Current inner network protocol:TCP
+Max Message Size(byte):1048560
+Current session idle timeout:8000
+Session-check interval:5000 
+Runtime configuration loaded from local Fantasy.config.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1001 networkTarget = Inner TCPServer Listen 127.0.0.1:11001
+SceneConfigId = 1001 networkTarget = Outer KCPServer Listen 127.0.0.1:20000
+Demo root ready. SceneId=1001 Address=16793993216
+Gate account and room services are ready.
+dbName:multiplayer_demo Database connection successful.
+SceneConfigId = 1002 networkTarget = Inner TCPServer Listen 127.0.0.1:11002
+Demo root ready. SceneId=1002 Address=16810770432
+Process:1 Startup Complete SceneCount:2
+Demo root ready. SceneId=1002 Address=-7928853208988909568
+Battle created match=1025 address=-7928853208988909568 roster=1b
+Battle activated match=1025 frame=0 hash=95240c3ee0ec00c1
+Battle finished match=1025 frame=9090 hash=38997a3295f38166
+QA rollback majority reads match=1025 before=results:0,rewards:0,accounts:1025/0/0|1026/0/0|1027/0/0|1028/0/0 after=results:0,rewards:0,accounts:1025/0/0|1026/0/0|1027/0/0|1028/0/0 identical=True
+Settlement rolled back or pending match=1025: QA aborted after the first account update.
+QA aborted after the first account update.
+Settlement majority read confirmed match=1025: QA made the completed transaction outcome unavailable to its caller.
+Settlement persisted and projected match=1025 rewards=4
+QA lost settlement ACK match=1025 at frame=9090.
+Demo root ready. SceneId=1002 Address=-7928824621686587392
+Battle created match=1026 address=-7928824621686587392 roster=1b
+Battle activated match=1026 frame=0 hash=c8d1d3f0f7781589
+Battle closed match=1025 address=-7928853208988909568 frame=9090.
+QA closed query match=1025 status=Finished address=0
+Battle finished match=1026 frame=9090 hash=bd0aafaf09383517
+Settlement persisted and projected match=1026 rewards=4
+Battle closed match=1026 address=-7928824621686587392 frame=9090.
+QA closed query match=1026 status=Finished address=0
+Demo root ready. SceneId=1002 Address=-7928746556361015296
+Battle created match=1027 address=-7928746556361015296 roster=09
+Battle activated match=1027 frame=0 hash=8c51fd8b284ca140
+Battle finished match=1027 frame=9090 hash=f83d597de5879230
+Settlement joined in-flight submission match=1027
+Settlement persisted and projected match=1027 rewards=2
+QA settlement parallel match=1027 first=True duplicate=True altered=MatchConflict
+Battle closed match=1027 address=-7928746556361015296 frame=9090.
+QA closed query match=1027 status=Finished address=0
+Demo root ready. SceneId=1002 Address=-7928632207151726592
+Battle created match=1028 address=-7928632207151726592 roster=09
+Battle activated match=1028 frame=0 hash=e3b042c6a94f13c7
+Battle finished match=1028 frame=9090 hash=a2f76b69dd1ecdac
+Settlement joined in-flight submission match=1028
+Settlement persisted and projected match=1028 rewards=2
+QA settlement parallel match=1028 first=True duplicate=True altered=MatchConflict
+Battle closed match=1028 address=-7928632207151726592 frame=9090.
+QA closed query match=1028 status=Finished address=0
+Demo root ready. SceneId=1002 Address=-7928606918384287744
+Battle created match=1029 address=-7928606918384287744 roster=09
+Battle activated match=1029 frame=0 hash=dad798a35dfcd738
+Battle finished match=1029 frame=9090 hash=ca97cb3da55a3b2d
+Settlement persisted and projected match=1029 rewards=2
+Battle closed match=1029 address=-7928606918384287744 frame=9090.
+QA closed query match=1029 status=Finished address=0

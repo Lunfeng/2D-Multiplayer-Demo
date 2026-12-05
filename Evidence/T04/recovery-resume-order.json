@@ -1,0 +1,74 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "37e363b48194491d9c5faafecf5b7134",
+      "status": "succeeded",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796413866809,
+      "finished_unix_ms": 1796413876834,
+      "last_update_unix_ms": 1796413876834,
+      "progress": {
+        "completed": 3,
+        "total": 3,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.RecoveryIntegrationTests.ResumeSnapshotBeforeReply",
+        "last_finished_unix_ms": 1796413876790,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 8.9584342,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+            "state": "Passed",
+            "durationSeconds": 6.2799896,
+            "message": null,
+            "stackTrace": null,
+            "output": "<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nSESSION-01 old target=105 scrubbed, new target=118, match=769 shared hash=68b5b99c66e9d12d\r\nRECOVER-01 regained original room=769 and seat=3; re-login followed by exit sent one retirement. RECOVER-04 routed snapshot frame=118 verified from N+1.\r\n"
+          },
+          {
+            "name": "ResumeReplyBeforeSnapshot",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ResumeReplyBeforeSnapshot",
+            "state": "Passed",
+            "durationSeconds": 1.3406444,
+            "message": null,
+            "stackTrace": null,
+            "output": "RECOVER-02 match=770 generation=3 old=1 request=110 first=RPC N=5 loads=0\r\nBattle map loaded match=770 seat=3 buffered=3\r\nRECOVER-02 match=770 verified N+1..N+3 from frame 6; old generation and wrong request rejected; one load\r\n"
+          },
+          {
+            "name": "ResumeSnapshotBeforeReply",
+            "fullName": "Game.Tests.RecoveryIntegrationTests.ResumeSnapshotBeforeReply",
+            "state": "Passed",
+            "durationSeconds": 1.3028673,
+            "message": null,
+            "stackTrace": null,
+            "output": "RECOVER-02 match=771 generation=3 old=1 request=110 first=snapshot N=5 loads=0\r\nBattle map loaded match=771 seat=3 buffered=3\r\nRECOVER-02 match=771 verified N+1..N+3 from frame 6; old generation and wrong request rejected; one load\r\n"
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

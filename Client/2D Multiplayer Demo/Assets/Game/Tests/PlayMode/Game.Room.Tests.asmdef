@@ -1,0 +1,15 @@
+{
+  "name": "Game.Room.Tests",
+  "references": [
+    "Game.Client",
+    "Game.Network",
+    "Battle.Core",
+    "Fantasy.Unity",
+    "Unity.ugui",
+    "Unity.InputSystem"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

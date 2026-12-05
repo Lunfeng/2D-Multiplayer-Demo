@@ -1,0 +1,59 @@
+syntax = "proto3";
+package Fantasy.Network.Message;
+
+message BattleFrameInput
+{
+    int32 MoveX = 1;
+    int32 MoveY = 2;
+    int32 AimX = 3;
+    int32 AimY = 4;
+    uint32 Fire = 5;
+    bool UsePickupPressed = 6;
+}
+message C2B_BattleInput // ICustomRouteMessage,BattleInputRoute
+{
+    int64 MatchId = 1;
+    int32 TargetFrame = 2;
+    uint32 InputSequence = 3;
+    BattleFrameInput Input = 4;
+}
+message B2C_BattleFrame // ICustomRouteMessage,BattleInputRoute
+{
+    int64 MatchId = 1;
+    int32 Frame = 2;
+    uint32 RetiredThisFrameMask = 3;
+    repeated BattleFrameInput Inputs = 4;
+    uint64 StateHash = 5;
+}
+message B2C_BattleSnapshot // ICustomRouteMessage,BattleInputRoute
+{
+    int64 MatchId = 1;
+    int32 CompletedFrame = 2;
+    uint64 StateHash = 3;
+    uint32 Purpose = 4;
+    uint64 RequestId = 5;
+    uint32 LocalSeat = 6;
+    bytes StateBytes = 7;
+}
+message C2G_ResumeBattleRequest // IRequest,G2C_ResumeBattleResponse
+{
+    int64 MatchId = 1;
+    uint64 RequestId = 2;
+}
+message G2C_ResumeBattleResponse // IResponse
+{
+    int64 MatchId = 1;
+    uint64 RequestId = 2;
+}
+message C2G_GetBattleSnapshotRequest // IRequest,G2C_GetBattleSnapshotResponse
+{
+    int64 MatchId = 1;
+    uint64 RequestId = 2;
+    int32 LastVerifiedFrame = 3;
+}
+message G2C_GetBattleSnapshotResponse // IResponse
+{
+    int64 MatchId = 1;
+    uint64 RequestId = 2;
+}
+

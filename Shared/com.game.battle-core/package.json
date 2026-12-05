@@ -1,0 +1,7 @@
+{
+  "name": "com.game.battle-core",
+  "version": "1.0.0",
+  "displayName": "Battle Core",
+  "description": "Deterministic shared battle simulation",
+  "unity": "2022.3"
+}

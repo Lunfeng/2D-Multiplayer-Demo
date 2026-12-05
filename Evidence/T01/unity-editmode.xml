@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.1396445">
+  <test-suite type="TestSuite" id="1019" name="2D Multiplayer Demo" fullname="2D Multiplayer Demo" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.139645" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1030" name="Game.Core.Tests.dll" fullname="D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Library/ScriptAssemblies/Game.Core.Tests.dll" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.128987" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="62052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+      </properties>
+      <test-suite type="TestSuite" id="1031" name="Game" fullname="Game" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.128405" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1032" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.128021" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1020" name="CoreAcceptanceTests" fullname="Game.Tests.CoreAcceptanceTests" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.127351" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1029" name="GeneratedProtocolRoundTripsInEditor" fullname="Game.Tests.CoreAcceptanceTests.GeneratedProtocolRoundTripsInEditor" methodname="GeneratedProtocolRoundTripsInEditor" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="88842491" result="Passed" start-time="2026-12-04 17:54:50Z" end-time="2026-12-04 17:54:51Z" duration="0.082320" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+              </properties>
+              <output><![CDATA[StartMatch=268445466 ResumeBattle=268445463 Snapshot=2147493650 Frame=2147493649
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1025" name="GoldenShortReplay" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.022083" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1021" name="GoldenShortReplay(&quot;use-then-collect&quot;,12668792562551383954UL,7050482928566057336UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;use-then-collect&quot;,12668792562551383954UL,7050482928566057336UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="271871120" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.012436" asserts="0">
+                <properties />
+                <output><![CDATA[use-then-collect: 240=afd097b6a7fc6792 241=61d858de5422b978 events=PickupUsed(241,0,255,0,0,Health,3,0,0,0,Pending) | PickupCollected(241,0,255,1,10,Score,0,0,0,0,Pending)
+]]></output>
+              </test-case>
+              <test-case id="1022" name="GoldenShortReplay(&quot;pickup-tie&quot;,18363409473568227908UL,11361488948734029607UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;pickup-tie&quot;,18363409473568227908UL,11361488948734029607UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="1170075422" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.001301" asserts="0">
+                <properties />
+                <output><![CDATA[pickup-tie: 240=fed7ef9f6913c244 241=9dac1e00ccd16f27 events=PickupCollected(241,0,255,1,10,Health,0,0,0,0,Pending)
+]]></output>
+              </test-case>
+              <test-case id="1023" name="GoldenShortReplay(&quot;range-endpoint&quot;,15582532849270222992UL,15342115778356920544UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;range-endpoint&quot;,15582532849270222992UL,15342115778356920544UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="2094239460" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.003108" asserts="0">
+                <properties />
+                <output><![CDATA[range-endpoint: 240=d84047110d9b7090 241=d4ea2503afe140e0 events=BulletHit(241,0,3,1,0,None,1,9,0,0,Pending)
+]]></output>
+              </test-case>
+              <test-case id="1024" name="GoldenShortReplay(&quot;simultaneous-zero&quot;,3264796313685951989UL,16727644086512381084UL)" fullname="Game.Tests.CoreAcceptanceTests.GoldenShortReplay(&quot;simultaneous-zero&quot;,3264796313685951989UL,16727644086512381084UL)" methodname="GoldenShortReplay" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="1814349048" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.003387" asserts="0">
+                <properties />
+                <output><![CDATA[simultaneous-zero: 240=2d4ee2f31d4185f5 241=e82487ab79bbec9c events=BulletHit(241,0,3,1,0,None,20,0,0,0,Pending) | PlayerDied(241,3,0,1,0,None,0,0,0,0,Pending) | BulletHit(241,3,0,2,0,None,20,0,0,0,Pending) | PlayerDied(241,0,3,2,0,None,0,0,0,0,Pending) | MatchEnded(241,255,255,0,0,None,0,0,0,0,Draw)
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1027" name="PreparationMovementAndRandomRules" fullname="Game.Tests.CoreAcceptanceTests.PreparationMovementAndRandomRules" methodname="PreparationMovementAndRandomRules" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="44970753" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.004466" asserts="0">
+              <properties />
+            </test-case>
+            <test-case id="1028" name="ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" fullname="Game.Tests.CoreAcceptanceTests.ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" methodname="ReleaseAndSnapshotRejectCorruptOrMismatchedBytes" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="912242746" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.001619" asserts="0">
+              <properties />
+              <output><![CDATA[Config=(1,1,1,1) MapSHA256=e82e4bdbb642b3ba1a93a2e58756f4f5b99815df95c259fad18e24ea21db3a32 RulesSHA256=f12e06173b3303645414f20edcf8aed1d0638c5e5686e46c3cbac68237e7875e StateSchemaVersion=2
+]]></output>
+            </test-case>
+            <test-case id="1026" name="ShortReplayVariants" fullname="Game.Tests.CoreAcceptanceTests.ShortReplayVariants" methodname="ShortReplayVariants" classname="Game.Tests.CoreAcceptanceTests" runstate="Runnable" seed="174078763" result="Passed" start-time="2026-12-04 17:54:51Z" end-time="2026-12-04 17:54:51Z" duration="0.004835" asserts="0">
+              <properties />
+              <output><![CDATA[Variants: full slot, endpoint + 1 raw, respawn and same-frame retirement, fully occupied spawn points.
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

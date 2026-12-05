@@ -1,0 +1,11 @@
+{
+  "name": "Game.MapAuthoring.Editor",
+  "rootNamespace": "Game.MapAuthoring",
+  "references": [
+    "Game.MapAuthoring",
+    "Battle.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

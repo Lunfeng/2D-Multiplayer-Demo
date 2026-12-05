@@ -1,0 +1,9 @@
+{
+  "name": "Game.Client",
+  "rootNamespace": "Game.Client",
+  "references": [
+    "Game.Network",
+    "Battle.Core",
+    "Unity.ugui", "Unity.InputSystem"
+  ]
+}

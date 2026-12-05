@@ -1,0 +1,5 @@
+{
+  "name": "Battle.Core",
+  "rootNamespace": "Game.Battle.Core",
+  "noEngineReferences": true
+}
