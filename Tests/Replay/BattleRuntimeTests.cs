@@ -22,17 +22,17 @@ public sealed class BattleRuntimeTests
         long now = Stopwatch.GetTimestamp();
         if (abortFirst)
         {
-            BattleSystem.Queue(registry, _ => BattleSystem.Abort(registry, match.MatchId));
-            BattleSystem.Queue(registry, t => BattleSystem.Activate(registry, match, [], t));
+            registry.EnqueueControl(_ => registry.Abort(match.MatchId));
+            registry.EnqueueControl(t => registry.Activate(match, [], t));
         }
         else
         {
-            BattleSystem.Queue(registry, t => BattleSystem.Activate(registry, match, [], t));
-            BattleSystem.Queue(registry, _ => BattleSystem.Abort(registry, match.MatchId));
+            registry.EnqueueControl(t => registry.Activate(match, [], t));
+            registry.EnqueueControl(_ => registry.Abort(match.MatchId));
         }
-        BattleSystem.Wake(registry, now);
+        registry.Tick(now);
         Assert.That(match.Status, Is.EqualTo(abortFirst ? MatchStatus.Aborted : MatchStatus.Active));
-        BattleSystem.Wake(registry, now + Stopwatch.Frequency / 20);
+        registry.Tick(now + Stopwatch.Frequency / 20);
         Assert.That(match.State.CompletedFrame, Is.EqualTo(abortFirst ? 0 : 1));
         Assert.That(registry.Matches.Count, Is.EqualTo(1));
         TestContext.Out.WriteLine($"START-02 abortFirst={abortFirst} terminal={match.Status} frame={match.State.CompletedFrame}");
@@ -51,19 +51,19 @@ public sealed class BattleRuntimeTests
             MatchId = match.MatchId, TargetFrame = frame, InputSequence = sequence,
             Input = new BattleFrameInput { MoveX = x, UsePickupPressed = frame == 12 }
         };
-        Assert.That(BattleSystem.Accept(first, In(0, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
-        Assert.That(BattleSystem.Accept(first, In(13, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
-        Assert.That(BattleSystem.Accept(first, In(1, 2)), Is.EqualTo(InputDisposition.InvalidInput));
-        Assert.That(BattleSystem.Accept(first, In(1, 1)), Is.EqualTo(InputDisposition.Accepted));
-        Assert.That(BattleSystem.Accept(first, In(1, -1, 2)), Is.EqualTo(InputDisposition.AlreadyReceived));
-        Assert.That(BattleSystem.Accept(first, In(12, -1)), Is.EqualTo(InputDisposition.Accepted));
+        Assert.That(first.AcceptInput(In(0, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
+        Assert.That(first.AcceptInput(In(13, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
+        Assert.That(first.AcceptInput(In(1, 2)), Is.EqualTo(InputDisposition.InvalidInput));
+        Assert.That(first.AcceptInput(In(1, 1)), Is.EqualTo(InputDisposition.Accepted));
+        Assert.That(first.AcceptInput(In(1, -1, 2)), Is.EqualTo(InputDisposition.AlreadyReceived));
+        Assert.That(first.AcceptInput(In(12, -1)), Is.EqualTo(InputDisposition.Accepted));
         long ticks = (Stopwatch.Frequency + 2) / 3;
         foreach (int expected in new[] { 4, 8, 10 })
         {
-            BattleSystem.Wake(registry, ticks);
+            registry.Tick(ticks);
             Assert.That(match.State.CompletedFrame, Is.EqualTo(expected));
         }
-        Assert.That(BattleSystem.Accept(first, In(10, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
+        Assert.That(first.AcceptInput(In(10, 1)), Is.EqualTo(InputDisposition.OutOfWindow));
         Assert.That(BattleSystem.Advance(registry, match).Commands.Inputs[0], Is.EqualTo(default(FrameInput)));
         var chosen = BattleSystem.Advance(registry, match).Commands.Inputs[0];
         Assert.That(chosen.MoveX, Is.EqualTo(-1));

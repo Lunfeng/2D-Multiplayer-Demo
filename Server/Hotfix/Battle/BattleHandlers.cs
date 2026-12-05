@@ -7,8 +7,10 @@ using Game.Server.Battle;
 
 namespace Game.Server.Hotfix.Battle;
 
+/// <summary>接收 Gate 的CreateMatch RPC。</summary>
 public sealed class CreateMatchHandler : AddressRPC<Scene, G2B_CreateMatchRequest, B2G_CreateMatchResponse>
 {
+    /// <summary>创建单局并填充有效的初始输入地址。</summary>
     protected override async FTask Run(Scene scene, G2B_CreateMatchRequest request, B2G_CreateMatchResponse response, Action reply)
     {
         response.MatchId = request.MatchId;
@@ -22,7 +24,7 @@ public sealed class CreateMatchHandler : AddressRPC<Scene, G2B_CreateMatchReques
         var roster = request.Roster.OrderBy(player => player.Seat).Select(player =>
             new FrozenSeat(player.PlayerId, (byte)player.Seat, (Team)player.Team, player.InitialSessionVersion)).ToArray();
         var key = new BattleConfigKey(request.SimulationVersion, request.MapId, request.MapVersion, request.RulesVersion);
-        var match = await BattleSystem.Create(registry, request.MatchId, request.RoomId, request.GateAddress, key,
+        var match = await registry.CreateMatchAsync(request.MatchId, request.RoomId, request.GateAddress, key,
             request.RandomSeed, roster);
         if (match == null)
         {
@@ -43,8 +45,10 @@ public sealed class CreateMatchHandler : AddressRPC<Scene, G2B_CreateMatchReques
     }
 }
 
+/// <summary>接收 Gate 的QueryMatch RPC。</summary>
 public sealed class QueryMatchHandler : AddressRPC<Scene, G2B_QueryMatchStatusRequest, B2G_QueryMatchStatusResponse>
 {
+    /// <summary>查询保留在 Battle Root 的对局状态。</summary>
     protected override async FTask Run(Scene scene, G2B_QueryMatchStatusRequest request, B2G_QueryMatchStatusResponse response, Action reply)
     {
         response.MatchId = request.MatchId;
@@ -57,23 +61,27 @@ public sealed class QueryMatchHandler : AddressRPC<Scene, G2B_QueryMatchStatusRe
     }
 }
 
+/// <summary>接收 Gate 的AbortMatch RPC。</summary>
 public sealed class AbortMatchHandler : AddressRPC<Scene, G2B_AbortMatchStartRequest, B2G_AbortMatchStartResponse>
 {
+    /// <summary>将中止排到下一次调度的帧边界。</summary>
     protected override async FTask Run(Scene scene, G2B_AbortMatchStartRequest request, B2G_AbortMatchStartResponse response, Action reply)
     {
         response.MatchId = request.MatchId;
         if (scene.GetComponent<BattleRegistryComponent>() is { } registry)
         {
             long id = request.MatchId;
-            var match = await BattleSystem.Queue(registry, _ => BattleSystem.Abort(registry, id));
+            var match = await registry.EnqueueControl(_ => registry.Abort(id));
             response.Status = (uint)match.Status;
             response.BattleAddress = match.Scene?.Address ?? 0;
         }
     }
 }
 
+/// <summary>接收 Gate 的ActivateMatch RPC。</summary>
 public sealed class ActivateMatchHandler : AddressRPC<Scene, G2B_ActivateMatchRequest, B2G_ActivateMatchResponse>
 {
+    /// <summary>提交激活及可接收第 0 帧快照的会话列表。</summary>
     protected override async FTask Run(Scene scene, G2B_ActivateMatchRequest request, B2G_ActivateMatchResponse response, Action reply)
     {
         response.MatchId = request.MatchId;
@@ -88,34 +96,15 @@ public sealed class ActivateMatchHandler : AddressRPC<Scene, G2B_ActivateMatchRe
             PlayerId = receiver.PlayerId, SessionVersion = receiver.SessionVersion, GateSessionAddress = receiver.GateSessionAddress
         }).ToArray();
         var registry = match.Registry;
-        response.Status = (uint)await BattleSystem.Queue(registry,
-            now => BattleSystem.Activate(registry, match, receivers, now));
+        response.Status = (uint)await registry.EnqueueControl(
+            now => registry.Activate(match, receivers, now));
     }
 }
 
+/// <summary>将客户端战斗输入交给消息路由命中的座位绑定。</summary>
 public sealed class BattleInputHandler : Address<BattleInputBindingComponent, C2B_BattleInput>
 {
-    private static readonly bool DelayOldInput = Environment.GetEnvironmentVariable("DEMO_QA_REVOKE_RACE") == "1";
-
-    protected override async FTask Run(BattleInputBindingComponent binding, C2B_BattleInput message)
-    {
-        if (!DelayOldInput || message.InputSequence != 4001)
-        {
-            var result = BattleSystem.Accept(binding, message);
-            if (DelayOldInput && message.InputSequence == 3 && result == InputDisposition.Accepted)
-                Log.Info($"QA buffered input match={binding.Match.MatchId} seat={binding.Seat} version={binding.Version} target={message.TargetFrame}");
-            return;
-        }
-
-        var match = binding.Match;
-        var version = binding.Version;
-        var seat = binding.Seat;
-        var target = message.TargetFrame;
-        Log.Info($"QA holding received input match={match.MatchId} seat={seat} version={version} target={target} at={match.State.CompletedFrame}");
-        while (!binding.IsDisposed && binding.Enabled && match.State.CompletedFrame <= target + 30 &&
-               match.Status == MatchStatus.Active)
-            await match.Scene.TimerComponent.Net.WaitAsync(10);
-        var disposition = BattleSystem.Accept(binding, message);
-        Log.Info($"QA released received input match={match.MatchId} seat={seat} version={version} target={target} at={match.State.CompletedFrame} disposition={disposition}");
-    }
+    /// <summary>提交战斗输入，采用结果由 Battle 确认帧提供。</summary>
+    protected override FTask Run(BattleInputBindingComponent binding, C2B_BattleInput message)
+        => binding.AcceptInputAsync(message);
 }

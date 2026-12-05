@@ -1,0 +1,35 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "0dfb93af8eed4112b5862461f0b658fc",
+      "status": "running",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796461779845,
+      "finished_unix_ms": null,
+      "last_update_unix_ms": 1796461789994,
+      "progress": {
+        "completed": 4,
+        "total": 16,
+        "current_test_full_name": "Game.Tests.RecoveryIntegrationTests.ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+        "current_test_started_unix_ms": 1796461789994,
+        "last_finished_test_full_name": "Game.Tests.RecoveryIntegrationTests.MissingFrameResyncsAfterOneSecond",
+        "last_finished_unix_ms": 1796461789993,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": 0,
+        "focus_nudge_limit": 3,
+        "focus_nudge_status": "background_execution_enabled",
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": null
+    },
+    "hint": null
+  }
+}

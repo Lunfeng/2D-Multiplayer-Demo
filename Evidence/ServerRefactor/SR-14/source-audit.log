@@ -1,0 +1,30 @@
+Server/Main\AssemblyHelper.cs: types=1 functions=1
+Server/Main\Program.cs: types=0 functions=1
+Server/Main: files=2 types=1 functions=2
+Server/Entity\Battle\BattleRuntime.cs: types=11 functions=0
+Server/Entity\BattleRelease.cs: types=1 functions=2
+Server/Entity\Gate\AccountDocument.cs: types=2 functions=0
+Server/Entity\Gate\GateMatchState.cs: types=2 functions=0
+Server/Entity\Gate\GateState.cs: types=13 functions=0
+Server/Entity: files=5 types=29 functions=2
+Server/Hotfix\Battle\BattleHandlers.cs: types=5 functions=5
+Server/Hotfix\Battle\BattleInputBindingComponentSystem.cs: types=1 functions=2
+Server/Hotfix\Battle\BattleRecoveryHandlers.cs: types=6 functions=10
+Server/Hotfix\Battle\BattleRegistryComponentSystem.cs: types=2 functions=9
+Server/Hotfix\Battle\BattleSettlement.cs: types=1 functions=2
+Server/Hotfix\Battle\BattleSystem.cs: types=1 functions=7
+Server/Hotfix\DemoQaOptions.cs: types=1 functions=1
+Server/Hotfix\Gate\GateAccountComponentSystem.cs: types=3 functions=8
+Server/Hotfix\Gate\GateBattleRoute.cs: types=1 functions=2
+Server/Hotfix\Gate\GateMatchesComponentSystem.cs: types=1 functions=1
+Server/Hotfix\Gate\GateMongoStore.cs: types=2 functions=7
+Server/Hotfix\Gate\GatePersistenceComponent.cs: types=1 functions=0
+Server/Hotfix\Gate\GateRoomComponentSystem.cs: types=2 functions=19
+Server/Hotfix\Gate\GateRoomHandlers.cs: types=7 functions=7
+Server/Hotfix\Gate\MatchCoordinator.cs: types=3 functions=6
+Server/Hotfix\Gate\MatchRecovery.cs: types=3 functions=10
+Server/Hotfix\Gate\SettlementService.cs: types=2 functions=6
+Server/Hotfix\Gate\SettlementStore.cs: types=4 functions=10
+Server/Hotfix\RootLifecycle.cs: types=1 functions=3
+Server/Hotfix: files=19 types=47 functions=115
+Missing comments: 0

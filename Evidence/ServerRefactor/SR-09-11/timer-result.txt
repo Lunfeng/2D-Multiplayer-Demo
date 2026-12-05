@@ -1,0 +1,1 @@
+Battle Root closed. disposed=True timer=0 controlsAfterClose=0

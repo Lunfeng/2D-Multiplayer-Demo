@@ -1,0 +1,188 @@
+{
+  "database": "multiplayer_demo_sr09_11_1796462098",
+  "collections": {
+    "accounts": {
+      "rows": [
+        {
+          "_id": 1,
+          "accountName": "pay-e227638acaa",
+          "balance": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": 2,
+          "accountName": "pay-e227638acab",
+          "balance": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": 3,
+          "accountName": "pay-e227638acac",
+          "balance": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": 4,
+          "accountName": "pay-e227638acad",
+          "balance": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": 5,
+          "accountName": "pay-e227638acae",
+          "balance": 0,
+          "balanceVersion": 0
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "accountName": 1
+          },
+          "name": "account_name_unique",
+          "unique": true
+        }
+      ]
+    },
+    "id_counters": {
+      "rows": [
+        {
+          "_id": "playerId",
+          "highWatermark": 128
+        },
+        {
+          "_id": "roomId",
+          "highWatermark": 128
+        },
+        {
+          "_id": "matchId",
+          "highWatermark": 128
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "match_results": {
+      "rows": [
+        {
+          "_id": 1,
+          "roomId": 1,
+          "simulationVersion": 1,
+          "mapId": 1,
+          "mapVersion": 1,
+          "rulesVersion": 1,
+          "finalFrame": 9090,
+          "upperScore": 300,
+          "lowerScore": 300,
+          "outcome": 3,
+          "finalHash": "b'\\xc2n\\xc0}\\x8f\\xbc\\x8a\\x7f'",
+          "roster": [
+            {
+              "playerId": 1,
+              "seat": 0,
+              "team": 1
+            },
+            {
+              "playerId": 3,
+              "seat": 1,
+              "team": 1
+            },
+            {
+              "playerId": 2,
+              "seat": 3,
+              "team": 2
+            },
+            {
+              "playerId": 4,
+              "seat": 4,
+              "team": 2
+            }
+          ],
+          "committedAt": "2026-12-05 09:15:32.210000"
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "match_rewards": {
+      "rows": [
+        {
+          "_id": "6b13d6343745e50decab60b1",
+          "matchId": 1,
+          "playerId": 1,
+          "coins": 5,
+          "outcome": 3,
+          "balanceAfter": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": "6b13d6343745e50decab60b2",
+          "matchId": 1,
+          "playerId": 2,
+          "coins": 5,
+          "outcome": 3,
+          "balanceAfter": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": "6b13d6343745e50decab60b3",
+          "matchId": 1,
+          "playerId": 3,
+          "coins": 5,
+          "outcome": 3,
+          "balanceAfter": 5,
+          "balanceVersion": 1
+        },
+        {
+          "_id": "6b13d6343745e50decab60b4",
+          "matchId": 1,
+          "playerId": 4,
+          "coins": 5,
+          "outcome": 3,
+          "balanceAfter": 5,
+          "balanceVersion": 1
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "matchId": 1,
+            "playerId": 1
+          },
+          "name": "match_player_unique",
+          "unique": true
+        }
+      ]
+    }
+  }
+}

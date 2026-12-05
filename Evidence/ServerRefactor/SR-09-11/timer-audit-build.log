@@ -1,0 +1,15 @@
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  Battle.Core -> D:\Documents\Unity Projects\2D Multiplayer Demo\Shared\.dotnet\Battle.Core\bin\Release\netstandard2.1\Battle.Core.dll
+  Entity -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Entity\bin\Release\net9.0\Server.Entity.dll
+  Hotfix -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\bin\Release\net9.0\Server.Hotfix.dll
+C:\Users\Lunfeng\AppData\Local\Temp\fantasy-sr-timer-275d73631fa742e1909cdfc617635b17\Program.cs(37,5): warning CS4014: 由于此调用不会等待，因此在此调用完成之前将会继续执行当前方法。请考虑将 "await" 运算符应用于调用结果。 [C:\Users\Lunfeng\AppData\Local\Temp\fantasy-sr-timer-275d73631fa742e1909cdfc617635b17\TimerAudit.csproj]
+  TimerAudit -> C:\Users\Lunfeng\AppData\Local\Temp\fantasy-sr-timer-275d73631fa742e1909cdfc617635b17\bin\Release\net9.0\TimerAudit.dll
+
+已成功生成。
+
+C:\Users\Lunfeng\AppData\Local\Temp\fantasy-sr-timer-275d73631fa742e1909cdfc617635b17\Program.cs(37,5): warning CS4014: 由于此调用不会等待，因此在此调用完成之前将会继续执行当前方法。请考虑将 "await" 运算符应用于调用结果。 [C:\Users\Lunfeng\AppData\Local\Temp\fantasy-sr-timer-275d73631fa742e1909cdfc617635b17\TimerAudit.csproj]
+    1 个警告
+    0 个错误
+
+已用时间 00:00:01.08

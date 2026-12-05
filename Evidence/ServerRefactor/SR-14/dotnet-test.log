@@ -1,0 +1,92 @@
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  Battle.Core -> D:\Documents\Unity Projects\2D Multiplayer Demo\Shared\.dotnet\Battle.Core\bin\Release\netstandard2.1\Battle.Core.dll
+  Entity -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Entity\bin\Release\net9.0\Server.Entity.dll
+  Hotfix -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\bin\Release\net9.0\Server.Hotfix.dll
+  CoreReplay.Tests -> D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll
+D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll (.NETCoreApp,Version=v9.0)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll
+NUnit Adapter 5.0.0.0: Test execution started
+Running all tests in D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll
+   NUnit3TestExecutor discovered 11 of 11 NUnit test cases using Current Discovery mode, Non-Explicit run
+START-02 abortFirst=True terminal=Aborted frame=0
+
+START-02 abortFirst=False terminal=Active frame=1
+
+BATTLE-01 due=10 catch-up=4,4,2; +1 and +12 accepted, +13 and completed denied; duplicate first-wins; gap no-op.
+
+StartMatch=268445466 ResumeBattle=268445463 Snapshot=2147493650 Frame=2147493649
+
+use-then-collect: 240=afd097b6a7fc6792 241=61d858de5422b978 events=PickupUsed(241,0,255,0,0,Health,3,0,0,0,Pending) | PickupCollected(241,0,255,1,10,Score,0,0,0,0,Pending)
+
+pickup-tie: 240=fed7ef9f6913c244 241=9dac1e00ccd16f27 events=PickupCollected(241,0,255,1,10,Health,0,0,0,0,Pending)
+
+range-endpoint: 240=d84047110d9b7090 241=d4ea2503afe140e0 events=BulletHit(241,0,3,1,0,None,1,9,0,0,Pending)
+
+simultaneous-zero: 240=2d4ee2f31d4185f5 241=e82487ab79bbec9c events=BulletHit(241,0,3,1,0,None,20,0,0,0,Pending) | PlayerDied(241,3,0,1,0,None,0,0,0,0,Pending) | BulletHit(241,3,0,2,0,None,20,0,0,0,Pending) | PlayerDied(241,0,3,2,0,None,0,0,0,0,Pending) | MatchEnded(241,255,255,0,0,None,0,0,0,0,Draw)
+
+  已通过 EarliestBoundaryOperationSettlesStart(True) [43 ms]
+  标准输出消息:
+ START-02 abortFirst=True terminal=Aborted frame=0
+
+
+  已通过 EarliestBoundaryOperationSettlesStart(False) [3 ms]
+  标准输出消息:
+ START-02 abortFirst=False terminal=Active frame=1
+
+
+  已通过 TenDueFramesCatchUpAndFirstValidInputWins [2 ms]
+  标准输出消息:
+ BATTLE-01 due=10 catch-up=4,4,2; +1 and +12 accepted, +13 and completed denied; duplicate first-wins; gap no-op.
+
+
+  已通过 GeneratedProtocolRoundTrips [9 ms]
+  标准输出消息:
+ StartMatch=268445466 ResumeBattle=268445463 Snapshot=2147493650 Frame=2147493649
+
+
+  已通过 GoldenShortReplay("use-then-collect",12668792562551383954UL,7050482928566057336UL) [7 ms]
+  标准输出消息:
+ use-then-collect: 240=afd097b6a7fc6792 241=61d858de5422b978 events=PickupUsed(241,0,255,0,0,Health,3,0,0,0,Pending) | PickupCollected(241,0,255,1,10,Score,0,0,0,0,Pending)
+
+
+  已通过 GoldenShortReplay("pickup-tie",18363409473568227908UL,11361488948734029607UL) [< 1 ms]
+  标准输出消息:
+ pickup-tie: 240=fed7ef9f6913c244 241=9dac1e00ccd16f27 events=PickupCollected(241,0,255,1,10,Health,0,0,0,0,Pending)
+
+
+  已通过 GoldenShortReplay("range-endpoint",15582532849270222992UL,15342115778356920544UL) [1 ms]
+  标准输出消息:
+ range-endpoint: 240=d84047110d9b7090 241=d4ea2503afe140e0 events=BulletHit(241,0,3,1,0,None,1,9,0,0,Pending)
+
+
+  已通过 GoldenShortReplay("simultaneous-zero",3264796313685951989UL,16727644086512381084UL) [3 ms]
+  标准输出消息:
+ simultaneous-zero: 240=2d4ee2f31d4185f5 241=e82487ab79bbec9c events=BulletHit(241,0,3,1,0,None,20,0,0,0,Pending) | PlayerDied(241,3,0,1,0,None,0,0,0,0,Pending) | BulletHit(241,3,0,2,0,None,20,0,0,0,Pending) | PlayerDied(241,0,3,2,0,None,0,0,0,0,Pending) | MatchEnded(241,255,255,0,0,None,0,0,0,0,Draw)
+
+
+  已通过 PreparationMovementAndRandomRules [3 ms]
+Config=(1,1,1,1) MapSHA256=e82e4bdbb642b3ba1a93a2e58756f4f5b99815df95c259fad18e24ea21db3a32 RulesSHA256=f12e06173b3303645414f20edcf8aed1d0638c5e5686e46c3cbac68237e7875e StateSchemaVersion=2
+
+Variants: full slot, endpoint + 1 raw, respawn and same-frame retirement, fully occupied spawn points.
+
+NUnit Adapter 5.0.0.0: Test execution complete
+  已通过 ReleaseAndSnapshotRejectCorruptOrMismatchedBytes [2 ms]
+  标准输出消息:
+ Config=(1,1,1,1) MapSHA256=e82e4bdbb642b3ba1a93a2e58756f4f5b99815df95c259fad18e24ea21db3a32 RulesSHA256=f12e06173b3303645414f20edcf8aed1d0638c5e5686e46c3cbac68237e7875e StateSchemaVersion=2
+
+
+  已通过 ShortReplayVariants [3 ms]
+  标准输出消息:
+ Variants: full slot, endpoint + 1 raw, respawn and same-frame retirement, fully occupied spawn points.
+
+
+
+测试运行成功。
+测试总数: 11
+     通过数: 11
+总时间: 0.6499 秒

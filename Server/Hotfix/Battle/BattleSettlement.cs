@@ -6,14 +6,12 @@ using Game.Server.Battle;
 
 namespace Game.Server.Hotfix.Battle;
 
+/// <summary>按冻结结果投递结算，Gate 确认持久化后回收单局 SubScene。</summary>
 internal static class BattleSettlement
 {
-    private static bool _loseAck = Environment.GetEnvironmentVariable("DEMO_QA_LOSE_SETTLEMENT_ACK") == "1";
-    private static readonly bool CheckDuplicates = Environment.GetEnvironmentVariable("DEMO_QA_PARALLEL_SETTLEMENT") == "1";
-    private static readonly int FastClock = Environment.GetEnvironmentVariable("DEMO_QA_BATTLE_FAST_CLOCK") == "1" ? 120 : 1;
+    private static bool _loseAck = DemoQaOptions.LoseSettlementAck;
 
-    public static long Elapsed(long now, long started) => (now - started) * FastClock;
-
+    /// <summary>提交或重试同一终局结果。持久化确认后关闭场景，冲突时停止重试。</summary>
     public static async FTask Send(BattleMatch match, long now)
     {
         match.SettlementInFlight = true;
@@ -23,7 +21,7 @@ internal static class BattleSettlement
             var frozen = match.Final.Value;
             var request = MakeRequest(frozen);
             var first = match.Scene.Call(match.GateAddress, request);
-            bool duplicate = CheckDuplicates && match.SettlementAttempts == 0 &&
+            bool duplicate = DemoQaOptions.ParallelSettlement && match.SettlementAttempts == 0 &&
                 frozen.Outcome != Game.Battle.Core.BattleOutcome.Draw;
             using var retry = duplicate
                 ? await match.Scene.Call(match.GateAddress, MakeRequest(frozen)) as G2B_SubmitMatchResultResponse
@@ -57,7 +55,7 @@ internal static class BattleSettlement
                     await scene.Close();
                     match.Scene = null;
                     Log.Info($"Battle closed match={match.MatchId} address={address} frame={match.State.CompletedFrame}.");
-                    if (CheckDuplicates)
+                    if (DemoQaOptions.ParallelSettlement)
                     {
                         var registryScene = match.Registry.Scene;
                         using var status = await registryScene.Call(registryScene.Address,
@@ -76,12 +74,13 @@ internal static class BattleSettlement
         {
             match.SettlementInFlight = false;
             int backoff = Math.Min(5000, 250 * (1 << Math.Min(5, match.SettlementAttempts++)));
-            if (Environment.GetEnvironmentVariable("DEMO_QA_ABORT_SETTLEMENT") == "1" && match.SettlementAttempts == 1)
+            if (DemoQaOptions.AbortSettlement && match.SettlementAttempts == 1)
                 backoff = 2800;
             match.NextSettlement = Math.Max(now, Stopwatch.GetTimestamp()) + Stopwatch.Frequency * backoff / 1000;
         }
     }
 
+    /// <summary>把冻结终局和开局参赛名单映射到 Gate 结算 RPC。</summary>
     private static B2G_SubmitMatchResultRequest MakeRequest(MatchResult result)
     {
         var request = new B2G_SubmitMatchResultRequest

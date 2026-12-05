@@ -12,18 +12,23 @@ using System.Security.Cryptography;
 
 namespace Game.Server.Hotfix.Gate;
 
+/// <summary>开局业务结果，记录重试可查询的对局、房间版本与协议阶段。</summary>
+public readonly record struct StartMatchResult(GameError Error, long MatchId = 0, ulong Revision = 0, uint Status = 0);
+
+/// <summary>编排 Gate 到 Battle 的开局请求，协调会话资格、开局回执和跨场景状态。</summary>
 public static class MatchCoordinator
 {
-    private static string _dropStartReply = Environment.GetEnvironmentVariable("DEMO_QA_DROP_START_REPLY");
+    private static string _dropStartReply = DemoQaOptions.DropStartReply;
     private static long BattleRoot => SceneConfigData.Instance.Get(1002).Address;
 
-    public static async FTask<GameError> Start(Session session, long roomId, ulong requestId,
-        ulong revision, G2C_StartMatchResponse response)
+    /// <summary>校验开局、冻结参赛名单并登记对局。取得 ID 后须复核，登记与房间提交之间保持同步。</summary>
+    public static async FTask<StartMatchResult> StartAsync(Session session, long roomId, ulong requestId, ulong revision)
     {
-        if (!GateAccountSystem.TryCurrent(session, out var binding))
-            return GameError.NotAuthenticated;
+        var accounts = session.Scene?.GetComponent<GateAccountComponent>();
+        if (!accounts.TryGetCurrent(session, out var binding))
+            return new StartMatchResult(GameError.NotAuthenticated);
         if (requestId == 0)
-            return GameError.InvalidRequest;
+            return new StartMatchResult(GameError.InvalidRequest);
 
         var scene = session.Scene;
         var rooms = scene.GetComponent<GateRoomComponent>();
@@ -31,30 +36,29 @@ public static class MatchCoordinator
         var key = new RoomRequestKey(binding.Stamp.PlayerId, RoomOperation.Start, requestId);
         var parameters = new RoomRequest(roomId, Revision: revision);
         if (matches.Starts.TryGetValue(key, out var previous))
-            return Respond(previous, parameters, response);
+            return ReadStartResult(previous, parameters);
 
-        var error = CanStart(rooms, key.PlayerId, roomId, revision, out var room);
+        var error = rooms.CanStartMatch(key.PlayerId, roomId, revision, out var room);
         if (error != GameError.None)
-            return error;
+            return new StartMatchResult(error);
         long id;
-        try { id = await scene.GetComponent<GatePersistence>().Store.NextId("matchId"); }
-        catch (Exception failure) when (failure is MongoException or TimeoutException) { return GameError.DatabaseUnavailable; }
+        try { id = await scene.GetComponent<GatePersistenceComponent>().Store.NextId("matchId"); }
+        catch (Exception failure) when (failure is MongoException or TimeoutException) { return new StartMatchResult(GameError.DatabaseUnavailable); }
 
         // 取对局 ID 期间房间或会话可能变化，冻结参赛名单前需要重新核验。
-        if (!GateAccountSystem.TryCurrent(session, out var current) || current.Stamp != binding.Stamp)
-            return GameError.SessionReplaced;
+        if (!accounts.TryGetCurrent(session, out var current) || current.Stamp != binding.Stamp)
+            return new StartMatchResult(GameError.SessionReplaced);
         if (matches.Starts.TryGetValue(key, out previous))
-            return Respond(previous, parameters, response);
-        error = CanStart(rooms, key.PlayerId, roomId, revision, out room);
+            return ReadStartResult(previous, parameters);
+        error = rooms.CanStartMatch(key.PlayerId, roomId, revision, out room);
         if (error != GameError.None)
-            return error;
+            return new StartMatchResult(error);
 
-        var accounts = scene.GetComponent<GateAccountComponent>();
         var config = BattleRelease.Load(out _);
         uint seed = BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
         var roster = room.Members.Values.OrderBy(member => member.Seat).Select(member =>
             new FrozenSeat(member.PlayerId, (byte)member.Seat, member.Seat < 3 ? Team.Upper : Team.Lower,
-                accounts.Current.TryGetValue(member.PlayerId, out var active) ? active.Stamp.Version : 0)).ToArray();
+                accounts.TryGetBinding(member.PlayerId, out var active) ? active.Stamp.Version : 0)).ToArray();
         var match = new GateMatch
         {
             Id = id, RoomId = room.Id, Key = config.Key, Seed = seed == 0 ? 1u : seed, Roster = roster,
@@ -62,44 +66,24 @@ public static class MatchCoordinator
             RequestKey = key, StartRequest = parameters
         };
         // 发起跨场景 RPC 前先登记请求和对局，开局重试才能沿用同一个 MatchId。
-        matches.Starts.Add(key, match);
-        matches.Matches.Add(match.Id, match);
-        room.ActiveMatchId = match.Id;
-        room.Phase = RoomPhase.Starting;
-        RoomSystem.Commit(scene, room);
-        match.Revision = room.Revision;
+        matches.RegisterStart(key, match);
+        rooms.BeginMatch(room, match);
         Coordinate(scene, rooms, match).Coroutine();
-        return Respond(match, parameters, response);
+        return ReadStartResult(match, parameters);
     }
 
-    private static GameError CanStart(GateRoomComponent rooms, long player, long id, ulong revision, out Room room)
-    {
-        if (!rooms.Rooms.TryGetValue(id, out room) || !room.Members.ContainsKey(player))
-            return GameError.RoomContextChanged;
-        if (room.Host != player)
-            return GameError.NotRoomHost;
-        if (room.Phase != RoomPhase.Waiting)
-            return GameError.RoomUnavailable;
-        if (room.Revision != revision)
-            return GameError.StaleRoomRevision;
-        if (room.Members.Values.Any(member => member.PendingSettlementMatchId != 0))
-            return GameError.SettlementPending;
-        if (!room.Seats.Take(3).Any(seat => seat != 0) || !room.Seats.Skip(3).Any(seat => seat != 0) ||
-            room.Members.Values.Any(member => member.Seat < 0 || member.PlayerId != player && !member.Ready))
-            return GameError.StartConditions;
-        return GameError.None;
-    }
-
-    private static GameError Respond(GateMatch match, RoomRequest parameters, G2C_StartMatchResponse response)
+    /// <summary>按当前对局阶段投影开局回执，重发必须匹配原参数。</summary>
+    private static StartMatchResult ReadStartResult(GateMatch match, RoomRequest parameters)
     {
         if (parameters != match.StartRequest)
-            return GameError.RequestConflict;
-        response.MatchId = match.Id;
-        response.RoomRevision = match.Revision;
-        response.StartStatus = match.Status is MatchStatus.Active or MatchStatus.Finished ? 2u : 1u;
-        return match.Status is MatchStatus.Aborted or MatchStatus.Failed ? GameError.MatchUnavailable : GameError.None;
+            return new StartMatchResult(GameError.RequestConflict);
+
+        uint status = match.Status is MatchStatus.Active or MatchStatus.Finished ? 2u : 1u;
+        var error = match.Status is MatchStatus.Aborted or MatchStatus.Failed ? GameError.MatchUnavailable : GameError.None;
+        return new StartMatchResult(error, match.Id, match.Revision, status);
     }
 
+    /// <summary>在同一对局 ID 上协调创建和激活。超时后先对账，再重试或请求中止。</summary>
     private static async FTask Coordinate(Scene scene, GateRoomComponent rooms, GateMatch match)
     {
         match.CoordinationInFlight = true;
@@ -153,6 +137,7 @@ public static class MatchCoordinator
         }
     }
 
+    /// <summary>创建 Battle SubScene，先处理撤销并为仍有效的会话安装路由，再激活逻辑帧。</summary>
     private static async FTask<MatchStatus> CreateAndActivate(Scene scene, GateMatch match)
     {
         var create = new G2B_CreateMatchRequest
@@ -185,12 +170,12 @@ public static class MatchCoordinator
         // 创建回复中的地址只可发给仍符合开局成员身份和会话版本的玩家。
         foreach (var input in result.Bindings)
         {
-            if (!accounts.Current.TryGetValue(input.PlayerId, out var binding) || binding.Session.IsDisposed ||
+            if (!accounts.TryGetBinding(input.PlayerId, out var binding) || binding.Session.IsDisposed ||
                 binding.Stamp.Version != input.SessionVersion || match.LeftPlayers.Contains(input.PlayerId) ||
-                !RoomSystem.TryMember(rooms, input.PlayerId, match.RoomId, match.JoinOrders[input.PlayerId], out var room, out _) ||
+                !rooms.TryMember(input.PlayerId, match.RoomId, match.JoinOrders[input.PlayerId], out var room, out _) ||
                 room.ActiveMatchId != match.Id)
                 continue;
-            InstallRoute(binding, match.Id, input.InputAddress);
+            GateBattleRoute.Install(binding, match.Id, input.InputAddress);
             activation.Receivers.Add(new StartReceiver
             {
                 PlayerId = input.PlayerId, SessionVersion = input.SessionVersion, GateSessionAddress = binding.Stamp.Address
@@ -207,28 +192,7 @@ public static class MatchCoordinator
         return active?.ErrorCode == 0 ? (MatchStatus)active.Status : MatchStatus.Unknown;
     }
 
-    public static void InstallRoute(SessionBinding binding, long id, long address)
-    {
-        if (binding.RoutedMatchId == id && binding.InputAddress == address)
-            return;
-        var route = binding.Session.GetOrAddComponent<RouteComponent>();
-        route.RemoveAddress(RouteType.BattleInputRoute);
-        route.AddAddress(RouteType.BattleInputRoute, address);
-        binding.RoutedMatchId = id;
-        binding.InputAddress = address;
-    }
-
-    public static void RemoveRoute(SessionBinding binding, long matchId)
-    {
-        // 迟到的清理请求只删除自己所属对局的路由，避免切断玩家新开的对局。
-        if (binding.RoutedMatchId != matchId)
-            return;
-        if (!binding.Session.IsDisposed)
-            binding.Session.GetComponent<RouteComponent>()?.RemoveAddress(RouteType.BattleInputRoute);
-        binding.RoutedMatchId = 0;
-        binding.InputAddress = 0;
-    }
-
+    /// <summary>处理 Battle 的开局终态。失败时撤路由，房间阶段交由房间组件提交。</summary>
     private static void ApplyStatus(Scene scene, GateRoomComponent rooms, GateMatch match, MatchStatus status)
     {
         if (match.Settled)
@@ -239,24 +203,27 @@ public static class MatchCoordinator
         {
             var accounts = scene.GetComponent<GateAccountComponent>();
             foreach (var player in match.Roster)
-                if (accounts.Current.TryGetValue(player.PlayerId, out var binding))
-                    RemoveRoute(binding, match.Id);
+                if (accounts.TryGetBinding(player.PlayerId, out var binding))
+                    GateBattleRoute.Remove(binding, match.Id);
         }
 
-        if (!rooms.Rooms.TryGetValue(match.RoomId, out var room) || room.ActiveMatchId != match.Id)
-            return;
-        room.Phase = success ? RoomPhase.InMatch : RoomPhase.Waiting;
-        if (!success)
-            room.ActiveMatchId = 0;
-        RoomSystem.Commit(scene, room);
-        match.Revision = room.Revision;
+        if (success)
+            rooms.ConfirmMatchStarted(match);
+        else
+            rooms.RollbackMatchStart(match);
     }
 }
 
+/// <summary>接收房主的开局 RPC 并填充协调结果。</summary>
 public sealed class StartMatchHandler : MessageRPC<C2G_StartMatchRequest, G2C_StartMatchResponse>
 {
+    /// <summary>映射请求的房间版本和请求号，并填写开局回执。</summary>
     protected override async FTask Run(Session session, C2G_StartMatchRequest request, G2C_StartMatchResponse response, Action reply)
     {
-        response.ErrorCode = (uint)await MatchCoordinator.Start(session, request.RoomId, request.RequestId, request.ExpectedRevision, response);
+        var result = await MatchCoordinator.StartAsync(session, request.RoomId, request.RequestId, request.ExpectedRevision);
+        response.ErrorCode = (uint)result.Error;
+        response.MatchId = result.MatchId;
+        response.RoomRevision = result.Revision;
+        response.StartStatus = result.Status;
     }
 }

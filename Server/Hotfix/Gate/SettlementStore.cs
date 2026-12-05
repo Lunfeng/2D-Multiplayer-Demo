@@ -7,18 +7,23 @@ using MongoDB.Driver;
 
 namespace Game.Server.Hotfix.Gate;
 
+/// <summary>单个冻结参赛者的奖励流水投影，携带事务提交时的余额及版本。</summary>
 public sealed record Reward(long Player, int Coins, uint Outcome, long Balance, long Version);
+/// <summary>已持久化的本局逐人奖励，用于幂等返回和在线投影。</summary>
 public sealed record SettlementReceipt(Reward[] Rewards);
+/// <summary>同一对局 ID 的冻结结果与已持久化结果不一致，由结算业务映射为协议冲突。</summary>
 public sealed class SettlementConflict : Exception { }
 
+/// <summary>Gate 的 MongoDB 结算存储，原子提交终局记录、逐人奖励和账号增量。</summary>
 public sealed class SettlementStore
 {
     private readonly IMongoDatabase _database;
     private readonly IMongoCollection<AccountDocument> _accounts;
     private readonly IMongoCollection<BsonDocument> _results, _rewards;
-    private bool _abortOnce = Environment.GetEnvironmentVariable("DEMO_QA_ABORT_SETTLEMENT") == "1";
-    private bool _unknownOnce = Environment.GetEnvironmentVariable("DEMO_QA_UNKNOWN_SETTLEMENT") == "1";
+    private bool _abortOnce = DemoQaOptions.AbortSettlement;
+    private bool _unknownOnce = DemoQaOptions.UnknownSettlement;
 
+    /// <summary>绑定 Gate 数据库及事务涉及的三个集合。</summary>
     public SettlementStore(IMongoDatabase database)
     {
         _database = database;
@@ -27,6 +32,7 @@ public sealed class SettlementStore
         _rewards = database.GetCollection<BsonDocument>("match_rewards");
     }
 
+    /// <summary>创建对局与玩家组合唯一索引，约束一局内同一账号仅有一份奖励流水。</summary>
     public async Task Initialize()
     {
         await _rewards.Indexes.CreateOneAsync(new CreateIndexModel<BsonDocument>(
@@ -34,6 +40,7 @@ public sealed class SettlementStore
             new CreateIndexOptions { Unique = true, Name = "match_player_unique" }));
     }
 
+    /// <summary>事务内写入结算数据。并发或重试优先读取旧回执，结果不明时用多数派读核对。</summary>
     public async Task<SettlementReceipt> Commit(MatchResult match, bool existingOnly)
     {
         var document = Encode(match);
@@ -114,6 +121,7 @@ public sealed class SettlementStore
         }
     }
 
+    /// <summary>收集多数派可见的结果、流水和账号余额版本，用于核对故障注入前后的事务原子性。</summary>
     private async Task<string> ReadRollbackState(MatchResult match)
     {
         var filter = Builders<AccountDocument>.Filter.In(row => row.PlayerId, match.Roster.Select(row => row.PlayerId));
@@ -125,6 +133,7 @@ public sealed class SettlementStore
         return $"results:{results},rewards:{rewards},accounts:{string.Join('|', accounts.Select(row => $"{row.PlayerId}/{row.Balance}/{row.BalanceVersion}"))}";
     }
 
+    /// <summary>按多数派读取原结果和奖励回执，验证冻结字段并恢复逐人余额。</summary>
     private async Task<SettlementReceipt> ReadCommitted(MatchResult match, BsonDocument expected)
     {
         var existing = await _results.WithReadConcern(ReadConcern.Majority).Find(Id(match.MatchId)).FirstOrDefaultAsync();
@@ -136,8 +145,10 @@ public sealed class SettlementStore
         return Decode(match, rows);
     }
 
+    /// <summary>构造按对局 ID 查找终局记录的主键条件。</summary>
     private static BsonDocument Id(long id) => new("_id", id);
 
+    /// <summary>生成冻结终局 BSON，哈希固定用小端八字节存储。</summary>
     private static BsonDocument Encode(MatchResult match)
     {
         var hash = new byte[8];
@@ -154,6 +165,7 @@ public sealed class SettlementStore
         };
     }
 
+    /// <summary>核对各冻结字段，提交时间不参与幂等比较。</summary>
     private static void Verify(BsonDocument actual, BsonDocument expected)
     {
         foreach (var field in expected)
@@ -161,6 +173,7 @@ public sealed class SettlementStore
                 throw new SettlementConflict();
     }
 
+    /// <summary>按开局名单重建奖励回执，拒绝缺失流水及不合法的奖励或余额版本。</summary>
     private static SettlementReceipt Decode(MatchResult match, List<BsonDocument> rows)
     {
         if (rows.Count != match.Roster.Length)
@@ -178,6 +191,7 @@ public sealed class SettlementStore
         return new SettlementReceipt(rewards.ToArray());
     }
 
+    /// <summary>按冻结队伍和终局胜负计算个人积分奖励及协议结果。</summary>
     private static (int Coins, uint Outcome) Award(MatchResult match, FrozenSeat entry)
     {
         if (match.Outcome == Game.Battle.Core.BattleOutcome.Draw)

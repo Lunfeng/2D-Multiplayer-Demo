@@ -1,0 +1,56 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "ca8a9d5f31324d9b970512634dcc016b",
+      "status": "succeeded",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796462359235,
+      "finished_unix_ms": 1796462385633,
+      "last_update_unix_ms": 1796462385633,
+      "progress": {
+        "completed": 1,
+        "total": 1,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.SettlementIntegrationTests.WinningSettlementSupersedesLoadingAndOldMessagesCannotTouchNextMatch",
+        "last_finished_unix_ms": 1796462385580,
+        "stuck_suspected": false,
+        "editor_is_focused": false,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "durationSeconds": 24.8277606,
+          "resultState": "Passed"
+        },
+        "results": [
+          {
+            "name": "WinningSettlementSupersedesLoadingAndOldMessagesCannotTouchNextMatch",
+            "fullName": "Game.Tests.SettlementIntegrationTests.WinningSettlementSupersedesLoadingAndOldMessagesCannotTouchNextMatch",
+            "state": "Passed",
+            "durationSeconds": 24.7839664,
+            "message": null,
+            "stackTrace": null,
+            "output": "<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nResync accepted match=1 seat=3 completed=8732\r\nResync accepted match=1 seat=3 completed=8860\r\nResync accepted match=1 seat=3 completed=8984\r\nRECOVER-04 persisted settlement won over delayed arena activation match=1 resumeFrame=8604 final=9090; late arena unloaded\r\nSETTLE-01 match=1 room=1 winners=1/10 losers=2/2 versions=1 score=300:291 adoptedShots=49\r\nBattle map loaded match=2 seat=3 buffered=0\r\nBattle confirmed match=2 seat=3 frame=1 hash=9a441bc4b3270c0d\r\nBattle confirmed match=2 seat=3 frame=90 hash=a6fa2c9ef1782cde\r\nSETTLE-03 room=1 old=1 new=2 target=132 old frame, input, settlement, resume and close replay rejected by current flow\r\n"
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

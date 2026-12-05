@@ -1,0 +1,61 @@
+B2C_BattleFrame 1:long:MatchId,2:int:Frame,3:uint:RetiredThisFrameMask,4:List<BattleFrameInput>:Inputs,5:ulong:StateHash
+B2C_BattleSnapshot 1:long:MatchId,2:int:CompletedFrame,3:ulong:StateHash,4:uint:Purpose,5:ulong:RequestId,6:uint:LocalSeat,7:byte[]:StateBytes
+BattleFrameInput 1:int:MoveX,2:int:MoveY,3:int:AimX,4:int:AimY,5:uint:Fire,6:bool:UsePickupPressed
+C2B_BattleInput 1:long:MatchId,2:int:TargetFrame,3:uint:InputSequence,4:BattleFrameInput:Input
+C2G_CloseSettlementRequest 1:long:RoomId,2:long:MatchId,3:ulong:RequestId
+C2G_CreateRoomRequest 1:ulong:RequestId
+C2G_GetBattleSnapshotRequest 1:long:MatchId,2:ulong:RequestId,3:int:LastVerifiedFrame
+C2G_JoinRoomRequest 1:ulong:RequestId,2:int:RoomNo
+C2G_LeaveRoomRequest 1:long:RoomId,2:long:MatchId,3:uint:JoinOrder,4:ulong:RequestId
+C2G_LoginRequest 1:string:AccountName
+C2G_ResumeBattleRequest 1:long:MatchId,2:ulong:RequestId
+C2G_SelectSeatRequest 1:long:RoomId,2:ulong:RequestId,3:int:Seat,4:uint:JoinOrder,5:ulong:ExpectedRevision
+C2G_SetReadyRequest 1:long:RoomId,2:ulong:RequestId,3:bool:Ready,4:uint:JoinOrder,5:ulong:ExpectedRevision
+C2G_StartMatchRequest 1:long:RoomId,2:ulong:RequestId,3:ulong:ExpectedRevision
+G2C_AccountBalanceChanged 1:long:PlayerId,2:long:Balance,3:long:BalanceVersion
+G2C_CloseSettlementResponse 3:uint:ErrorCode,1:long:MatchId,2:RoomView:Room
+G2C_CreateRoomResponse 2:uint:ErrorCode,1:RoomView:Room
+G2C_GetBattleSnapshotResponse 3:uint:ErrorCode,1:long:MatchId,2:ulong:RequestId
+G2C_JoinRoomResponse 2:uint:ErrorCode,1:RoomView:Room
+G2C_LeaveRoomResponse 3:uint:ErrorCode,1:long:RoomId,2:long:MatchId
+G2C_LoginResponse 7:uint:ErrorCode,1:long:PlayerId,2:long:Balance,3:uint:EntryPage,4:RoomView:Room,5:SettlementView:Settlement,6:long:BalanceVersion
+G2C_MatchFinished 1:SettlementView:Settlement
+G2C_ResumeBattleResponse 3:uint:ErrorCode,1:long:MatchId,2:ulong:RequestId
+G2C_RoomStateChanged 1:RoomView:Room
+G2C_SelectSeatResponse 2:uint:ErrorCode,1:RoomView:Room
+G2C_SessionReplaced 1:uint:Reason
+G2C_SetReadyResponse 2:uint:ErrorCode,1:RoomView:Room
+G2C_StartMatchResponse 4:uint:ErrorCode,1:long:MatchId,2:ulong:RoomRevision,3:uint:StartStatus
+RoomMemberView 1:long:PlayerId,2:string:AccountName,3:int:Seat,4:bool:Ready,5:uint:JoinOrder,6:long:PendingSettlementMatchId
+RoomView 1:long:RoomId,2:int:RoomNo,3:ulong:Revision,4:uint:Phase,5:long:HostPlayerId,6:long:ActiveMatchId,7:List<long>:SeatOwners,8:List<RoomMemberView>:Members
+SettlementView 1:long:RoomId,2:long:MatchId,3:int:FinalFrame,4:uint:UpperScore,5:uint:LowerScore,6:uint:PlayerOutcome,7:int:RewardCoins,8:long:Balance,9:long:BalanceVersion
+
+        public const uint B2C_BattleFrame = 2147493649;
+        public const uint B2C_BattleSnapshot = 2147493650;
+        public const uint C2B_BattleInput = 2147493651;
+        public const uint C2G_CloseSettlementRequest = 268445457;
+        public const uint C2G_CreateRoomRequest = 268445458;
+        public const uint C2G_GetBattleSnapshotRequest = 268445459;
+        public const uint C2G_JoinRoomRequest = 268445460;
+        public const uint C2G_LeaveRoomRequest = 268445461;
+        public const uint C2G_LoginRequest = 268445462;
+        public const uint C2G_ResumeBattleRequest = 268445463;
+        public const uint C2G_SelectSeatRequest = 268445464;
+        public const uint C2G_SetReadyRequest = 268445465;
+        public const uint C2G_StartMatchRequest = 268445466;
+        public const uint G2C_AccountBalanceChanged = 134227729;
+        public const uint G2C_CloseSettlementResponse = 402663185;
+        public const uint G2C_CreateRoomResponse = 402663186;
+        public const uint G2C_GetBattleSnapshotResponse = 402663187;
+        public const uint G2C_JoinRoomResponse = 402663188;
+        public const uint G2C_LeaveRoomResponse = 402663189;
+        public const uint G2C_LoginResponse = 402663190;
+        public const uint G2C_MatchFinished = 134227730;
+        public const uint G2C_ResumeBattleResponse = 402663191;
+        public const uint G2C_RoomStateChanged = 134227731;
+        public const uint G2C_SelectSeatResponse = 402663192;
+        public const uint G2C_SessionReplaced = 134227732;
+        public const uint G2C_SetReadyResponse = 402663193;
+        public const uint G2C_StartMatchResponse = 402663194;
+Compared 31 generated Outer classes, all fields, opcodes and RouteType.
+

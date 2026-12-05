@@ -1,0 +1,61 @@
+{
+  "result": {
+    "success": true,
+    "message": "Test job status retrieved.",
+    "error": null,
+    "data": {
+      "job_id": "0379ca6a9a044a3bbc4497cff325fa6f",
+      "status": "failed",
+      "mode": "PlayMode",
+      "started_unix_ms": 1796460945403,
+      "finished_unix_ms": 1796461011260,
+      "last_update_unix_ms": 1796461011260,
+      "progress": {
+        "completed": 1,
+        "total": 1,
+        "current_test_full_name": null,
+        "current_test_started_unix_ms": null,
+        "last_finished_test_full_name": "Game.Tests.SettlementIntegrationTests.FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+        "last_finished_unix_ms": 1796461011224,
+        "stuck_suspected": false,
+        "editor_is_focused": true,
+        "run_in_background": true,
+        "focus_nudge_attempts": null,
+        "focus_nudge_limit": null,
+        "focus_nudge_status": null,
+        "blocked_reason": null,
+        "failures_so_far": [
+          {
+            "full_name": "Game.Tests.SettlementIntegrationTests.FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+            "message": "  Expected: True\r\n  But was:  False\r\n"
+          }
+        ],
+        "failures_capped": false
+      },
+      "error": null,
+      "result": {
+        "mode": "PlayMode",
+        "summary": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "durationSeconds": 65.0360096,
+          "resultState": "Failed(Child)"
+        },
+        "results": [
+          {
+            "name": "FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+            "fullName": "Game.Tests.SettlementIntegrationTests.FaultedSettlementPaysFrozenRosterAndRoomStartsAgain",
+            "state": "Failed",
+            "durationSeconds": 65.0162019,
+            "message": "  Expected: True\r\n  But was:  False\r\n",
+            "stackTrace": "at Game.Tests.SettlementIntegrationTests+<Await>d__2.MoveNext () [0x0006f] in D:\\Documents\\Unity Projects\\2D Multiplayer Demo\\Client\\2D Multiplayer Demo\\Assets\\Game\\Tests\\PlayMode\\SettlementIntegrationTests.cs:32\r\nat UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0004e] in .\\Library\\PackageCache\\com.unity.test-framework@1.1.33\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:46\r\n",
+            "output": ""
+          }
+        ]
+      }
+    },
+    "hint": null
+  }
+}

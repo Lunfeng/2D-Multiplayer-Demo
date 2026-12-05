@@ -2,6 +2,7 @@ using Fantasy;
 using Fantasy.Platform.Net;
 using Game.Server;
 
+// 服务入口先加载注册程序集，再按参数打印配置清单或启动 Fantasy。
 try
 {
     AssemblyHelper.Initialize();

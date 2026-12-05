@@ -1,0 +1,142 @@
+{
+  "database": "multiplayer_demo_sr09_11_1796462351",
+  "collections": {
+    "accounts": {
+      "rows": [
+        {
+          "_id": 1,
+          "accountName": "win-a03f3e912fa",
+          "balance": 10,
+          "balanceVersion": 1
+        },
+        {
+          "_id": 2,
+          "accountName": "win-a03f3e912fb",
+          "balance": 2,
+          "balanceVersion": 1
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "accountName": 1
+          },
+          "name": "account_name_unique",
+          "unique": true
+        }
+      ]
+    },
+    "id_counters": {
+      "rows": [
+        {
+          "_id": "playerId",
+          "highWatermark": 128
+        },
+        {
+          "_id": "roomId",
+          "highWatermark": 128
+        },
+        {
+          "_id": "matchId",
+          "highWatermark": 128
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "match_results": {
+      "rows": [
+        {
+          "_id": 1,
+          "roomId": 1,
+          "simulationVersion": 1,
+          "mapId": 1,
+          "mapVersion": 1,
+          "rulesVersion": 1,
+          "finalFrame": 9090,
+          "upperScore": 300,
+          "lowerScore": 291,
+          "outcome": 1,
+          "finalHash": "b'9\\xc5\\xb7\\xd6veV\\xbe'",
+          "roster": [
+            {
+              "playerId": 1,
+              "seat": 0,
+              "team": 1
+            },
+            {
+              "playerId": 2,
+              "seat": 3,
+              "team": 2
+            }
+          ],
+          "committedAt": "2026-12-05 09:19:45.062000"
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "match_rewards": {
+      "rows": [
+        {
+          "_id": "6b13d731482697f1ecb6bd97",
+          "matchId": 1,
+          "playerId": 1,
+          "coins": 10,
+          "outcome": 1,
+          "balanceAfter": 10,
+          "balanceVersion": 1
+        },
+        {
+          "_id": "6b13d731482697f1ecb6bd98",
+          "matchId": 1,
+          "playerId": 2,
+          "coins": 2,
+          "outcome": 2,
+          "balanceAfter": 2,
+          "balanceVersion": 1
+        }
+      ],
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "matchId": 1,
+            "playerId": 1
+          },
+          "name": "match_player_unique",
+          "unique": true
+        }
+      ]
+    }
+  }
+}

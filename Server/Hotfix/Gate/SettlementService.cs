@@ -10,8 +10,10 @@ using MongoDB.Driver;
 
 namespace Game.Server.Hotfix.Gate;
 
+/// <summary>协调结果验证、持久结算、账号余额投影和房间通知。</summary>
 public static class SettlementService
 {
+    /// <summary>按冻结参赛名单校验终局。并发提交相同结果时等待同一持久化操作。</summary>
     public static async FTask<GameError> Submit(Scene scene, MatchResult result)
     {
         var matches = scene.GetComponent<GateMatchesComponent>();
@@ -54,13 +56,15 @@ public static class SettlementService
         }
     }
 
+    /// <summary>比较决定结算的终局字段，拒绝同一对局的不同冻结结果。</summary>
     private static bool SameFinal(MatchResult first, MatchResult next)
         => first.FinalFrame == next.FinalFrame && first.UpperScore == next.UpperScore &&
            first.LowerScore == next.LowerScore && first.Outcome == next.Outcome && first.Hash == next.Hash;
 
+    /// <summary>等待持久化回执，首次成功后发布 Gate 投影。无开局登记时仅查历史回执。</summary>
     private static async FTask<GameError> Commit(Scene scene, GateMatch known, MatchResult result)
     {
-        var persistence = scene.GetComponent<GatePersistence>();
+        var persistence = scene.GetComponent<GatePersistenceComponent>();
         try
         {
             var receipt = await persistence.Settlements.Commit(result, known == null);
@@ -83,40 +87,31 @@ public static class SettlementService
         }
     }
 
+    /// <summary>核对结算仍属于 Gate 原登记的房间、配置和冻结名单。</summary>
     private static bool Matches(GateMatch known, MatchResult result)
         => known.RoomId == result.RoomId && known.Key.Equals(result.Config) &&
            known.Status is not MatchStatus.Aborted and not MatchStatus.Failed &&
            known.Roster.Select(entry => (entry.PlayerId, entry.Seat, entry.Team))
                .SequenceEqual(result.Roster.Select(entry => (entry.PlayerId, entry.Seat, entry.Team)));
 
+    /// <summary>同步投影已持久化结算并下发消息。先发 MatchFinished，再广播房间版本。</summary>
     private static void Publish(Scene scene, GateMatch match, MatchResult result, SettlementReceipt receipt)
     {
         var accounts = scene.GetComponent<GateAccountComponent>();
         var rooms = scene.GetComponent<GateRoomComponent>();
-        rooms.Rooms.TryGetValue(match.RoomId, out var room);
-        // 只有原房仍处在这局时才重置它，迟到结算不能覆盖新开对局。
-        bool sameMatch = room?.ActiveMatchId == match.Id;
         match.Settled = true;
         match.Status = MatchStatus.Finished;
-        if (sameMatch)
-        {
-            room.ActiveMatchId = 0;
-            room.Phase = RoomPhase.Waiting;
-            foreach (var member in room.Members.Values)
-                member.Ready = false;
-        }
+        bool sameMatch = rooms.TryApplyMatchSettlement(match, out var room);
         foreach (var reward in receipt.Rewards)
         {
             long player = reward.Player;
-            if (!accounts.Balances.TryGetValue(player, out var balance) || reward.Version > balance.Version)
-                accounts.Balances[player] = new AccountBalance(reward.Balance, reward.Version);
-            accounts.Current.TryGetValue(player, out var binding);
+            accounts.ApplyBalance(player, new AccountBalance(reward.Balance, reward.Version));
+            accounts.TryGetBinding(player, out var binding);
             if (binding != null)
-                MatchCoordinator.RemoveRoute(binding, match.Id);
+                GateBattleRoute.Remove(binding, match.Id);
             // 金币按开局名单发放。结算页只交给仍保有原房间成员身份的玩家。
-            if (sameMatch && room.Members.TryGetValue(player, out var member) && member.JoinOrder == match.JoinOrders[player])
+            if (sameMatch && room.Members.TryGetValue(player, out var member) && member.PendingSettlementMatchId == match.Id)
             {
-                member.PendingSettlementMatchId = match.Id;
                 var view = new SettlementView { MatchId = match.Id, RoomId = room.Id, FinalFrame = result.FinalFrame,
                     UpperScore = result.UpperScore, LowerScore = result.LowerScore, PlayerOutcome = reward.Outcome,
                     RewardCoins = reward.Coins, Balance = reward.Balance, BalanceVersion = reward.Version };
@@ -131,13 +126,15 @@ public static class SettlementService
             }
         }
         if (sameMatch)
-            RoomSystem.Commit(scene, room);
+            rooms.Broadcast(room);
         Log.Info($"Settlement persisted and projected match={match.Id} rewards={receipt.Rewards.Length}");
     }
 }
 
+/// <summary>接收 Battle 的终局结算 RPC，返回持久化结果。</summary>
 public sealed class SubmitMatchResultHandler : AddressRPC<Scene, B2G_SubmitMatchResultRequest, G2B_SubmitMatchResultResponse>
 {
+    /// <summary>验证协议字段并构造冻结结果，调用结算服务后填写回执。</summary>
     protected override async FTask Run(Scene scene, B2G_SubmitMatchResultRequest request,
         G2B_SubmitMatchResultResponse response, Action reply)
     {
@@ -163,37 +160,5 @@ public sealed class SubmitMatchResultHandler : AddressRPC<Scene, B2G_SubmitMatch
         var error = await SettlementService.Submit(scene, result);
         response.ErrorCode = (uint)error;
         response.Persisted = error == GameError.None;
-    }
-}
-
-public sealed class CloseSettlementHandler : MessageRPC<C2G_CloseSettlementRequest, G2C_CloseSettlementResponse>
-{
-    protected override async FTask Run(Session session, C2G_CloseSettlementRequest request,
-        G2C_CloseSettlementResponse response, Action reply)
-    {
-        response.MatchId = request.MatchId;
-        var arguments = new RoomRequest(request.RoomId, Value: request.MatchId);
-        if (!RoomSystem.TryBegin(session, RoomOperation.CloseSettlement, request.RequestId, arguments,
-                out var rooms, out _, out var key, out var result))
-        {
-            response.ErrorCode = (uint)result.Error;
-            response.Room = result.View;
-            return;
-        }
-
-        var error = GameError.RoomContextChanged;
-        Room room = null;
-        if (rooms.Memberships.TryGetValue(key.PlayerId, out var member) &&
-            RoomSystem.TryMember(rooms, key.PlayerId, request.RoomId, member.JoinOrder, out room, out var row) &&
-            row.PendingSettlementMatchId == request.MatchId && request.MatchId > 0)
-        {
-            row.PendingSettlementMatchId = 0;
-            RoomSystem.Commit(session.Scene, room);
-            error = GameError.None;
-        }
-        result = RoomSystem.Complete(rooms, key, arguments, error, room);
-        response.ErrorCode = (uint)result.Error;
-        response.Room = result.View;
-        await FTask.CompletedTask;
     }
 }

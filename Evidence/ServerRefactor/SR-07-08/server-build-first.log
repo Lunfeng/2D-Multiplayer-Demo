@@ -1,0 +1,17 @@
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  Battle.Core -> D:\Documents\Unity Projects\2D Multiplayer Demo\Shared\.dotnet\Battle.Core\bin\Release\netstandard2.1\Battle.Core.dll
+  Entity -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Entity\bin\Release\net9.0\Server.Entity.dll
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(15,29): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(16,26): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(28,75): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+
+生成失败。
+
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(15,29): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(16,26): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Gate\GateBattleRoute.cs(28,75): error CS0103: 当前上下文中不存在名称“RouteType” [D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\Hotfix.csproj]
+    0 个警告
+    3 个错误
+
+已用时间 00:00:01.30

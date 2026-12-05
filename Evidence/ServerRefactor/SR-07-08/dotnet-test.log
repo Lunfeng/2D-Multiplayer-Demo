@@ -1,0 +1,13 @@
+  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  Battle.Core -> D:\Documents\Unity Projects\2D Multiplayer Demo\Shared\.dotnet\Battle.Core\bin\Release\netstandard2.1\Battle.Core.dll
+  Entity -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Entity\bin\Release\net9.0\Server.Entity.dll
+  Hotfix -> D:\Documents\Unity Projects\2D Multiplayer Demo\Server\Hotfix\bin\Release\net9.0\Server.Hotfix.dll
+  CoreReplay.Tests -> D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll
+D:\Documents\Unity Projects\2D Multiplayer Demo\Tests\Replay\bin\Release\net9.0\CoreReplay.Tests.dll (.NETCoreApp,Version=v9.0)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+
+已通过! - 失败:     0，通过:    11，已跳过:     0，总计:    11，持续时间: 90 ms - CoreReplay.Tests.dll (net9.0)
