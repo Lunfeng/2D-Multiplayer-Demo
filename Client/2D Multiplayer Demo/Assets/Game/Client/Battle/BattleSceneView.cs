@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 namespace Game.Client
 {
+    /// <summary>持有战斗地图的相机、表现节点和 HUD，每个地图实例有独立的绘制状态。</summary>
     public sealed class BattleSceneView : MonoBehaviour
     {
         [SerializeField] private Camera mapCamera;
@@ -22,6 +23,7 @@ namespace Game.Client
         public Camera Camera => mapCamera;
         public int FireEffectsPlayed { get; private set; }
 
+        /// <summary>建立本地图实例使用的短开火音效。</summary>
         private void Awake()
         {
             if (fireAudio == null)
@@ -38,6 +40,7 @@ namespace Game.Client
             fireAudio.playOnAwake = false;
         }
 
+        /// <summary>按座位与开火帧去重，预测和确认只播放一次。</summary>
         private void PlayFire(BattleEvent item)
         {
             // 预测与确认可报告同一发开火，按座位和开火帧只播放一次音效。
@@ -47,19 +50,46 @@ namespace Game.Client
             fireAudio.PlayOneShot(fireAudio.clip);
         }
 
+        /// <summary>销毁本地图创建的运行时音频资源。</summary>
         private void OnDestroy()
         {
             if (fireAudio != null)
                 Destroy(fireAudio.clip);
         }
-        public void BindLeave(UnityAction action) => leave.onClick.AddListener(action);
+        private UnityAction _leaveAction;
+
+        /// <summary>显示地图时监听战斗退出按钮。</summary>
+        private void OnEnable() => leave.onClick.AddListener(RaiseLeave);
+
+        /// <summary>地图清理时解除该实例的按钮监听。</summary>
+        private void OnDisable() => leave.onClick.RemoveListener(RaiseLeave);
+
+        /// <summary>点击事件交给本局战斗流程。</summary>
+        private void RaiseLeave() => _leaveAction?.Invoke();
+
+        /// <summary>绑定当前战斗生命周期的退房入口。</summary>
+        public void BindLeave(UnityAction action) => _leaveAction = action;
+        /// <summary>按退房等待状态设置战斗 HUD 的退出按钮。</summary>
         public void SetLeaveEnabled(bool enabled) => leave.interactable = enabled;
+        /// <summary>在等待恢复或同步失败时显示状态消息。</summary>
         public void SetSyncStatus(string message) { if (message != null) time.text = message; }
 
+        /// <summary>按核验态、预测态和表现事件依次更新地图及 HUD。</summary>
         public void Render(BattleFrameRunner runner, byte seat, IReadOnlyList<BattleEvent> events)
         {
             BattleState verified = runner.Verified;
             BattleState predicted = runner.Predicted;
+            RenderPlayers(verified, predicted, seat);
+            PlayConfirmedFire(events, seat);
+            RenderConfirmedBullets(verified);
+            RenderPredictedBullets(runner, verified, predicted, seat);
+            RenderPickups(verified);
+            RenderHud(runner.GetHudState());
+        }
+
+        /// <summary>本地角色采用预测位置，远端和角色的参赛身份来自核验状态。</summary>
+        private void RenderPlayers(BattleState verified, BattleState predicted, byte seat)
+        {
             for (int index = 0; index < 6; index++)
             {
                 var player = index == seat ? predicted.GetPlayer(index) : verified.GetPlayer(index);
@@ -77,7 +107,11 @@ namespace Game.Client
                 instance.transform.position = position;
                 instance.color = index < 3 ? new Color(.21f, .77f, 1) : new Color(1, .50f, .35f);
             }
+        }
 
+        /// <summary>播放确认开火事件，并将可复用的本地预览弹交给确认弹体集合。</summary>
+        private void PlayConfirmedFire(IReadOnlyList<BattleEvent> events, byte seat)
+        {
             foreach (var battleEvent in events)
             {
                 if (battleEvent.Kind != BattleEventKind.BulletFired)
@@ -87,7 +121,11 @@ namespace Game.Client
                 if (battleEvent.Seat == seat && _previews.Remove(battleEvent.Frame, out var preview))
                     _bullets[battleEvent.ObjectId] = preview;
             }
+        }
 
+        /// <summary>按核验态更新已确认弹体及其位置。</summary>
+        private void RenderConfirmedBullets(BattleState verified)
+        {
             var livingBullets = new HashSet<uint>();
             for (int index = 0; index < verified.BulletCount; index++)
             {
@@ -98,7 +136,11 @@ namespace Game.Client
                 view.transform.position = At(bullet.Position);
             }
             RemoveMissing(_bullets, livingBullets);
+        }
 
+        /// <summary>显示本地预测的开火，并清理预测纠正后消失的预览。</summary>
+        private void RenderPredictedBullets(BattleFrameRunner runner, BattleState verified, BattleState predicted, byte seat)
+        {
             foreach (var previewEvent in runner.FutureEvents)
                 PlayFire(previewEvent);
 
@@ -115,7 +157,11 @@ namespace Game.Client
             }
             // 被预测回滚撤销或已不在场上的预览弹在这里清理。
             RemoveMissing(_previews, previewFrames);
+        }
 
+        /// <summary>按核验态绘制地图道具。</summary>
+        private void RenderPickups(BattleState verified)
+        {
             var livingPickups = new HashSet<uint>();
             for (int index = 0; index < verified.PickupCount; index++)
             {
@@ -127,27 +173,29 @@ namespace Game.Client
                 view.transform.position = At(pickup.Position);
             }
             RemoveMissing(_pickups, livingPickups);
+        }
 
-            // HUD 使用已核验的比分、生命和道具槽，本地移动可以单独使用预测状态。
-            var local = verified.GetPlayer(seat);
-            score.text = $"上队  {verified.UpperScore}     {verified.LowerScore}  下队";
-            int remaining = verified.Phase == BattlePhase.Prepare ? verified.LastPrepareFrame - verified.CompletedFrame :
-                verified.LastBattleFrame - verified.CompletedFrame;
-            time.text = verified.Phase switch
+        /// <summary>只绘制帧执行器提供的权威 HUD 数值。</summary>
+        private void RenderHud(in BattleHudState hud)
+        {
+            score.text = $"上队  {hud.UpperScore}     {hud.LowerScore}  下队";
+            int remaining = hud.RemainingFrames;
+            time.text = hud.Phase switch
             {
                 BattlePhase.Prepare => $"准备  {(remaining + 29) / 30}",
                 BattlePhase.Finished => "对局结束，等待结算",
                 _ => $"{(remaining + 29) / 1800:00}:{(remaining + 29) / 30 % 60:00}"
             };
-            status.text = local.RespawnFrame > 0
-                ? $"复活  {(local.RespawnFrame - verified.CompletedFrame + 29) / 30}" : $"生命  {local.Health}";
-            held.text = local.HeldPickup == PickupKind.Health ? "生命道具  [E]" :
-                local.HeldPickup == PickupKind.Score ? "积分道具  [E]" : "道具槽  空";
+            status.text = hud.RespawnFrames > 0 ? $"复活  {(hud.RespawnFrames + 29) / 30}" : $"生命  {hud.Health}";
+            held.text = hud.HeldPickup == PickupKind.Health ? "生命道具  [E]" :
+                hud.HeldPickup == PickupKind.Score ? "积分道具  [E]" : "道具槽  空";
         }
 
+        /// <summary>把共享模拟的定点坐标换算成 Unity 世界坐标。</summary>
         private static Vector3 At(FixVec2 point)
             => new Vector3((float)((double)point.XRaw / FixedMath.One), (float)((double)point.YRaw / FixedMath.One), 0);
 
+        /// <summary>销毁投影中已消失的表现对象，并清除对应字典条目。</summary>
         private static void RemoveMissing<T>(Dictionary<T, SpriteRenderer> views, HashSet<T> present)
         {
             var removed = new List<T>();

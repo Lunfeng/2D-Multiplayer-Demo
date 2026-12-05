@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace Game.Client
 {
+    /// <summary>持有本局独立的 Input System 动作映射和按下锁存。</summary>
     public sealed class BattleInputSampler : IDisposable
     {
         private InputActionAsset _asset;
@@ -12,6 +13,7 @@ namespace Game.Client
         private InputAction _move, _aim, _fire, _usePickup;
         private bool _shot, _use;
 
+        /// <summary>根据当前阶段启停设备动作。关闭时丢弃尚未发送的按下事件。</summary>
         public void Read(bool enabled)
         {
             if (!enabled)
@@ -36,10 +38,12 @@ namespace Game.Client
                 _gameplay.Enable();
         }
 
-        // 缓存两次逻辑采样之间的按下事件。长按开火另由采样时的 IsPressed 提供。
+        /// <summary>锁存本次开火按下，直到网络接手对应输入。长按由采样时读取。</summary>
         private void PressFire(InputAction.CallbackContext _) => _shot = true;
+        /// <summary>锁存一次道具键按下，保持按住期间不会重复消费。</summary>
         private void PressUse(InputAction.CallbackContext _) => _use = true;
 
+        /// <summary>使用战斗相机及预测脚底位置把设备状态量化成可发送的帧输入。</summary>
         public FrameInput Sample(Camera camera, FixVec2 feet)
         {
             var move = _move.ReadValue<Vector2>();
@@ -56,8 +60,10 @@ namespace Game.Client
                 horizontal, vertical, fire, _use);
         }
 
+        /// <summary>消费成功发送的按下锁存，下一逻辑帧从新输入开始。</summary>
         public void Clear() => _shot = _use = false;
 
+        /// <summary>撤销动作订阅并销毁该采样器持有的输入资源。</summary>
         public void Dispose()
         {
             Read(false);

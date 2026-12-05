@@ -4,9 +4,37 @@ using Game.Battle.Core;
 
 namespace Game.Client
 {
+    /// <summary>核验服务端确认帧的结果，协调器按结果决定继续核验或恢复。</summary>
     public enum ConfirmResult { Applied, Duplicate, Gap, WrongMatch, HashMismatch }
 
-    // 分开维护已核验状态和本地预测状态，两条路径都使用共享 BattleSimulation。
+    /// <summary>HUD 的只读核验态投影，由帧执行器在绘制前生成。</summary>
+    public readonly struct BattleHudState
+    {
+        /// <summary>对局阶段由共享模拟确认。</summary>
+        public readonly BattlePhase Phase;
+        /// <summary>已核验的当前帧、阶段剩余帧和距离复活的帧数。</summary>
+        public readonly int Frame, RemainingFrames, RespawnFrames;
+        /// <summary>上队积分、下队积分和本地生命。</summary>
+        public readonly int UpperScore, LowerScore, Health;
+        /// <summary>本地持有的权威道具。</summary>
+        public readonly PickupKind HeldPickup;
+
+        /// <summary>从核验状态生成 HUD，预测状态的临时变化不应影响界面上的权威数值。</summary>
+        internal BattleHudState(BattleState verified, byte seat)
+        {
+            var player = verified.GetPlayer(seat);
+            Phase = verified.Phase;
+            Frame = verified.CompletedFrame;
+            RemainingFrames = (Phase == BattlePhase.Prepare ? verified.LastPrepareFrame : verified.LastBattleFrame) - Frame;
+            RespawnFrames = player.RespawnFrame > 0 ? player.RespawnFrame - Frame : 0;
+            UpperScore = verified.UpperScore;
+            LowerScore = verified.LowerScore;
+            Health = player.Health;
+            HeldPickup = player.HeldPickup;
+        }
+    }
+
+    /// <summary>使用共享模拟分别推进核验态和预测态。</summary>
     public sealed class BattleFrameRunner
     {
         private readonly BattleConfig _config;
@@ -27,9 +55,14 @@ namespace Game.Client
         public ulong LastCalculatedHash { get; private set; }
         public int Corrections { get; private set; }
 
+        /// <summary>读取最新的比分、生命和道具槽，供 HUD 绘制。</summary>
+        public BattleHudState GetHudState() => new BattleHudState(Verified, _seat);
+
+        /// <summary>从已校验配置和本地座位创建本局帧执行器。</summary>
         public BattleFrameRunner(BattleConfig config, byte seat)
             => (_config, _seat) = (config, seat);
 
+        /// <summary>校验并应用与本地座位匹配的快照，成功后清理已被它覆盖的输入和预测数据。</summary>
         public bool Restore(BattleSnapshot snapshot, out SnapshotError error)
         {
             if (!BattleStateCodec.TryRestore(snapshot, _config, out var restored, out error))
@@ -55,8 +88,10 @@ namespace Game.Client
             return true;
         }
 
+        /// <summary>记录网络层已接手的本地输入，供后续预测重演。</summary>
         public void Record(int frame, FrameInput input) => _local[frame] = input;
 
+        /// <summary>只推进本局下一连续帧，哈希通过后才提交核验态和预测纠正计数。</summary>
         public ConfirmResult Confirm(in ConfirmedFrame frame)
         {
             if (frame.MatchId != Verified.MatchId) return ConfirmResult.WrongMatch;
@@ -85,6 +120,7 @@ namespace Game.Client
             return ConfirmResult.Applied;
         }
 
+        /// <summary>从当前核验态重算至目标帧，最多向前预测三十帧。</summary>
         public void Predict(int target)
         {
             // 每次从最新核验状态重演尚未确认的输入，确认结果有变化时即可重建预测结果。
@@ -107,6 +143,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>本座取已发送输入，远端只短期外推上一条已确认的移动和瞄准。</summary>
         private FrameInput Input(int seat, int frame)
         {
             if (seat == _seat)

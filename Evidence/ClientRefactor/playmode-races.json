@@ -1,0 +1,57 @@
+{
+  "job_id": "d9fa30a82c76467583fe5e032fde7c69",
+  "status": "succeeded",
+  "mode": "PlayMode",
+  "started_unix_ms": 1796458699983,
+  "finished_unix_ms": 1796458712024,
+  "last_update_unix_ms": 1796458712024,
+  "progress": {
+    "completed": 2,
+    "total": 2,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": null,
+    "last_finished_test_full_name": "Game.Tests.ClientLifecycleTests.RoomRequestsCanRetryAfterUiTimeout",
+    "last_finished_unix_ms": 1796458711968,
+    "stuck_suspected": false,
+    "editor_is_focused": false,
+    "run_in_background": true,
+    "focus_nudge_attempts": null,
+    "focus_nudge_limit": null,
+    "focus_nudge_status": null,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "PlayMode",
+    "summary": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 10.8572344,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "CancelledMapLoadCannotUnloadNextArena",
+        "fullName": "Game.Tests.ClientLifecycleTests.CancelledMapLoadCannotUnloadNextArena",
+        "state": "Passed",
+        "durationSeconds": 0.0812701,
+        "message": null,
+        "stackTrace": null,
+        "output": "Battle map loaded match=103 seat=0 buffered=0\r\n"
+      },
+      {
+        "name": "RoomRequestsCanRetryAfterUiTimeout",
+        "fullName": "Game.Tests.ClientLifecycleTests.RoomRequestsCanRetryAfterUiTimeout",
+        "state": "Passed",
+        "durationSeconds": 10.7400964,
+        "message": null,
+        "stackTrace": null,
+        "output": "<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nBattle map loaded match=1183 seat=0 buffered=29\r\nResync accepted match=1183 seat=0 completed=150\r\nResync confirmed match=1183 frame=151 hash=207b11b5fbc7e8f2\r\nRetry verification leave=5143232343861309545/1189 start=5565550458645266994/5 match=1183 mapLoads=1\r\n"
+      }
+    ]
+  }
+}

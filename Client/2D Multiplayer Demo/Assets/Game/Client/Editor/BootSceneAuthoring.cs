@@ -10,12 +10,14 @@ using UnityEngine.UI;
 
 namespace Game.Client
 {
+    /// <summary>通过 Unity 场景 API 创建并绑定启动场景的 uGUI 页面。</summary>
     public static class BootSceneAuthoring
     {
         private const string BootPath = "Assets/Game/Scenes/Boot.unity";
         private const string ArenaPath = "Assets/Game/Scenes/DemoArena.unity";
         private static Font _fallback;
 
+        /// <summary>构建带四个页面 View 的 Boot 场景，写入 Inspector 引用和构建场景列表。</summary>
         [MenuItem("Multiplayer Demo/Create Boot Scene")]
         public static void Create()
         {
@@ -36,7 +38,7 @@ namespace Game.Client
                 scaler.matchWidthOrHeight = 0.5f;
                 var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
                 eventSystem.transform.SetParent(root.transform, false);
-                Panel("Background", canvas.transform, Color.black);
+                var background = Panel("Background", canvas.transform, Color.black);
 
                 var loginPage = Panel("Login", canvas.transform);
                 Label("LoginHeading", loginPage.transform, "登录", 40, 0, 163, 440, 64, Color.white);
@@ -79,20 +81,49 @@ namespace Game.Client
                 var close = Button("CloseJoin", card, "取消", 92, -69, 158);
                 var feedback = Label("Feedback", canvas.transform, "", 20, 0, -224, 800, 38, Color.white);
 
-                var view = new SerializedObject(root.GetComponent<AppFlowController>());
-                Set(view, "loginPage", loginPage); Set(view, "lobbyPage", lobbyPage);
-                Set(view, "roomPage", roomPage); Set(view, "joinDialog", joinDialog);
-                Set(view, "accountInput", account); Set(view, "roomNumberInput", number);
-                Set(view, "balanceText", balance); Set(view, "roomTitle", roomTitle); Set(view, "roomStatus", roomStatus);
-                Set(view, "feedback", feedback); Set(view, "primaryLabel", primary.GetComponentInChildren<Text>());
-                Set(view, "login", login); Set(view, "create", create); Set(view, "join", join);
-                Set(view, "openJoin", openJoin); Set(view, "closeJoin", close); Set(view, "back", back);
-                Set(view, "leave", leave); Set(view, "primary", primary);
-                SetArray(view, "quitButtons", new[] { quitLogin, quitLobby });
-                SetArray(view, "seats", seats); SetArray(view, "seatLabels", labels);
-                view.ApplyModifiedPropertiesWithoutUndo();
+                var app = new SerializedObject(root.GetComponent<AppFlowController>());
+                var loginView = loginPage.AddComponent<LoginPageView>();
+                var lobbyView = lobbyPage.AddComponent<LobbyPageView>();
+                var roomView = roomPage.AddComponent<RoomPageView>();
+                Set(app, "background", background);
+                Set(app, "loginView", loginView);
+                Set(app, "lobbyView", lobbyView);
+                Set(app, "roomView", roomView);
+                Set(app, "feedback", feedback);
+                BindSettlement(app, canvas.transform);
+                app.ApplyModifiedPropertiesWithoutUndo();
 
-                lobbyPage.SetActive(false); roomPage.SetActive(false); joinDialog.SetActive(false);
+                var loginFields = new SerializedObject(loginView);
+                Set(loginFields, "accountInput", account);
+                Set(loginFields, "login", login);
+                Set(loginFields, "quit", quitLogin);
+                loginFields.ApplyModifiedPropertiesWithoutUndo();
+
+                var lobbyFields = new SerializedObject(lobbyView);
+                Set(lobbyFields, "joinDialog", joinDialog);
+                Set(lobbyFields, "roomNumberInput", number);
+                Set(lobbyFields, "balanceText", balance);
+                Set(lobbyFields, "create", create);
+                Set(lobbyFields, "openJoin", openJoin);
+                Set(lobbyFields, "join", join);
+                Set(lobbyFields, "closeJoin", close);
+                Set(lobbyFields, "back", back);
+                Set(lobbyFields, "quit", quitLobby);
+                lobbyFields.ApplyModifiedPropertiesWithoutUndo();
+
+                var roomFields = new SerializedObject(roomView);
+                Set(roomFields, "roomTitle", roomTitle);
+                Set(roomFields, "roomStatus", roomStatus);
+                Set(roomFields, "primaryLabel", primary.GetComponentInChildren<Text>());
+                Set(roomFields, "primary", primary);
+                Set(roomFields, "leave", leave);
+                SetArray(roomFields, "seats", seats);
+                SetArray(roomFields, "seatLabels", labels);
+                roomFields.ApplyModifiedPropertiesWithoutUndo();
+
+                lobbyPage.SetActive(false);
+                roomPage.SetActive(false);
+                joinDialog.SetActive(false);
                 if (!EditorSceneManager.SaveScene(scene, BootPath))
                     throw new IOException("Boot scene could not be saved.");
                 EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootPath, true), new EditorBuildSettingsScene(ArenaPath, true) };
@@ -104,6 +135,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>为已存在的启动场景补齐结算页。</summary>
         [MenuItem("Multiplayer Demo/Set Up Settlement Page")]
         public static void AddSettlement()
         {
@@ -115,24 +147,35 @@ namespace Game.Client
                 var canvas = root.GetComponentInChildren<Canvas>();
                 if (canvas.transform.Find("Settlement") != null)
                     return;
-                var page = Panel("Settlement", canvas.transform, Color.black);
-                var detail = Label("SettlementDetail", page.transform, "", 28, 0, 49, 560, 270, Color.white);
-                var close = Button("CloseSettlement", page.transform, "关闭结算", 0, -145, 280);
-                var view = new SerializedObject(root.GetComponent<AppFlowController>());
-                Set(view, "settlementPage", page);
-                Set(view, "settlementText", detail);
-                Set(view, "closeSettlement", close);
-                view.ApplyModifiedPropertiesWithoutUndo();
-                page.SetActive(false);
+                var app = new SerializedObject(root.GetComponent<AppFlowController>());
+                BindSettlement(app, canvas.transform);
+                app.ApplyModifiedPropertiesWithoutUndo();
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
             finally { EditorSceneManager.CloseScene(scene, true); }
         }
 
+        /// <summary>创建结算页并保存页面和按钮的 Inspector 引用。</summary>
+        private static void BindSettlement(SerializedObject app, Transform canvas)
+        {
+            var page = Panel("Settlement", canvas, Color.black);
+            var detail = Label("SettlementDetail", page.transform, "", 28, 0, 49, 560, 270, Color.white);
+            var close = Button("CloseSettlement", page.transform, "关闭结算", 0, -145, 280);
+            var view = page.AddComponent<SettlementPageView>();
+            var fields = new SerializedObject(view);
+            Set(fields, "settlementText", detail);
+            Set(fields, "closeSettlement", close);
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            Set(app, "settlementView", view);
+            page.SetActive(false);
+        }
+
+        /// <summary>给指定场景组件写入一个序列化对象引用。</summary>
         private static void Set(SerializedObject target, string name, UnityEngine.Object value)
             => target.FindProperty(name).objectReferenceValue = value;
 
+        /// <summary>按页面的显示顺序写入 Inspector 引用数组。</summary>
         private static void SetArray(SerializedObject target, string name, UnityEngine.Object[] values)
         {
             var property = target.FindProperty(name);
@@ -141,6 +184,7 @@ namespace Game.Client
                 property.GetArrayElementAtIndex(index).objectReferenceValue = values[index];
         }
 
+        /// <summary>创建填充父节点的面板，可选择绘制背景。</summary>
         private static GameObject Panel(string name, Transform parent, Color? background = null)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -152,6 +196,7 @@ namespace Game.Client
             return rect.gameObject;
         }
 
+        /// <summary>创建居中定位的 UI 节点，尺寸和坐标以画布单位表示。</summary>
         private static RectTransform Rect(string name, Transform parent, float x, float y, float width, float height)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -161,6 +206,7 @@ namespace Game.Client
             return rect;
         }
 
+        /// <summary>创建使用演示字体的静态文字。</summary>
         private static Text Label(string name, Transform parent, string value, int size,
             float x, float y, float width, float height, Color color)
         {
@@ -174,6 +220,7 @@ namespace Game.Client
             return label;
         }
 
+        /// <summary>创建 uGUI 按钮及其内部文案。</summary>
         private static Button Button(string name, Transform parent, string value, float x, float y, float width)
         {
             var rect = Rect(name, parent, x, y, width, 48);
@@ -188,6 +235,7 @@ namespace Game.Client
             return button;
         }
 
+        /// <summary>创建输入框以及文本和占位符组件。</summary>
         private static InputField Input(string name, Transform parent, string prompt, float x, float y,
             float width, InputField.ContentType contentType)
         {

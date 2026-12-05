@@ -1,0 +1,16 @@
+Unity ← .NET, 帧 90
+Matched 9001 frames (90..9090); hashes, states and ordered events agree.
+.NET ← Unity, 帧 90
+Matched 9001 frames (90..9090); hashes, states and ordered events agree.
+Unity ← .NET, 帧 240
+Matched 8851 frames (240..9090); hashes, states and ordered events agree.
+.NET ← Unity, 帧 240
+Matched 8851 frames (240..9090); hashes, states and ordered events agree.
+Unity ← .NET, 帧 4500
+Matched 4591 frames (4500..9090); hashes, states and ordered events agree.
+.NET ← Unity, 帧 4500
+Matched 4591 frames (4500..9090); hashes, states and ordered events agree.
+Unity ← .NET, 帧 9089
+Matched 2 frames (9089..9090); hashes, states and ordered events agree.
+.NET ← Unity, 帧 9089
+Matched 2 frames (9089..9090); hashes, states and ordered events agree.

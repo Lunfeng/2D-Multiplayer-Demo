@@ -243,46 +243,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c8df2570f9fd6e4889a502102e3f1ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  background: {fileID: 1546700459}
+  loginView: {fileID: 441695956}
+  lobbyView: {fileID: 1017417170}
+  roomView: {fileID: 359933910}
+  settlementView: {fileID: 287848137}
   endpoint: 127.0.0.1:20000
-  loginPage: {fileID: 441695954}
-  lobbyPage: {fileID: 1017417168}
-  roomPage: {fileID: 359933908}
-  joinDialog: {fileID: 252492159}
-  accountInput: {fileID: 897854464}
-  roomNumberInput: {fileID: 1785962804}
-  balanceText: {fileID: 1594902747}
-  roomTitle: {fileID: 498502142}
-  roomStatus: {fileID: 1078678826}
   feedback: {fileID: 289476306}
-  primaryLabel: {fileID: 1924003843}
-  login: {fileID: 717479692}
-  create: {fileID: 1989063511}
-  join: {fileID: 1036412179}
-  openJoin: {fileID: 1136768810}
-  closeJoin: {fileID: 1274862727}
-  back: {fileID: 1584280465}
-  leave: {fileID: 686978607}
-  primary: {fileID: 952290134}
-  quitButtons:
-  - {fileID: 1395571738}
-  - {fileID: 283663261}
-  seats:
-  - {fileID: 1925573813}
-  - {fileID: 1982347108}
-  - {fileID: 1848036517}
-  - {fileID: 374399457}
-  - {fileID: 630629526}
-  - {fileID: 1371471351}
-  seatLabels:
-  - {fileID: 719220370}
-  - {fileID: 1734831195}
-  - {fileID: 2122597850}
-  - {fileID: 946218459}
-  - {fileID: 518969933}
-  - {fileID: 633951834}
-  settlementPage: {fileID: 287848133}
-  settlementText: {fileID: 728721999}
-  closeSettlement: {fileID: 1110034851}
 --- !u!4 &78180543
 Transform:
   m_ObjectHideFlags: 0
@@ -987,6 +954,7 @@ GameObject:
   - component: {fileID: 287848134}
   - component: {fileID: 287848136}
   - component: {fileID: 287848135}
+  - component: {fileID: 287848137}
   m_Layer: 0
   m_Name: Settlement
   m_TagString: Untagged
@@ -1053,6 +1021,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 287848133}
   m_CullTransparentMesh: 1
+--- !u!114 &287848137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 287848133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f245ae305f70cd4f81b912cccf5b868, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  settlementText: {fileID: 728721999}
+  closeSettlement: {fileID: 1110034851}
 --- !u!1 &289476303
 GameObject:
   m_ObjectHideFlags: 0
@@ -1299,6 +1281,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 359933909}
+  - component: {fileID: 359933910}
   m_Layer: 0
   m_Name: Room
   m_TagString: Untagged
@@ -1337,6 +1320,37 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &359933910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359933908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e483d3fbb47bfd34c984f691a8a6d3a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  roomTitle: {fileID: 498502142}
+  roomStatus: {fileID: 1078678826}
+  primaryLabel: {fileID: 1924003843}
+  leave: {fileID: 686978607}
+  primary: {fileID: 952290134}
+  seats:
+  - {fileID: 1925573813}
+  - {fileID: 1982347108}
+  - {fileID: 1848036517}
+  - {fileID: 374399457}
+  - {fileID: 630629526}
+  - {fileID: 1371471351}
+  seatLabels:
+  - {fileID: 719220370}
+  - {fileID: 1734831195}
+  - {fileID: 2122597850}
+  - {fileID: 946218459}
+  - {fileID: 518969933}
+  - {fileID: 633951834}
 --- !u!1 &374399453
 GameObject:
   m_ObjectHideFlags: 0
@@ -1546,6 +1560,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 441695955}
+  - component: {fileID: 441695956}
   m_Layer: 0
   m_Name: Login
   m_TagString: Untagged
@@ -1576,6 +1591,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &441695956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 441695954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1709b0f454594db4aad1094bec61434e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  accountInput: {fileID: 897854464}
+  login: {fileID: 717479692}
+  quit: {fileID: 1395571738}
 --- !u!1 &498502139
 GameObject:
   m_ObjectHideFlags: 0
@@ -3005,6 +3035,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1017417169}
+  - component: {fileID: 1017417170}
   m_Layer: 0
   m_Name: Lobby
   m_TagString: Untagged
@@ -3037,6 +3068,27 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1017417170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017417168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2f4bdcd938f911448d4055cc8eedf23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joinDialog: {fileID: 252492159}
+  roomNumberInput: {fileID: 1785962804}
+  balanceText: {fileID: 1594902747}
+  create: {fileID: 1989063511}
+  join: {fileID: 1036412179}
+  openJoin: {fileID: 1136768810}
+  closeJoin: {fileID: 1274862727}
+  back: {fileID: 1584280465}
+  quit: {fileID: 283663261}
 --- !u!1 &1036412175
 GameObject:
   m_ObjectHideFlags: 0

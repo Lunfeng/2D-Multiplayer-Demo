@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "message": "Build Succeeded.",
+  "data": {
+    "job_id": "build-17de64fe4d",
+    "result": "succeeded",
+    "platform": "StandaloneWindows64",
+    "output_path": "D:/Documents/Unity Projects/2D Multiplayer Demo/Evidence/ClientRefactor/Windows/2D Multiplayer Demo.exe",
+    "started_at": "2026-12-05T08:19:46.477841Z",
+    "duration_seconds": 11.9777364,
+    "completed_at": "2026-12-05T08:19:58.4555774Z",
+    "total_size_mb": 74.38,
+    "errors": 0,
+    "warnings": 0
+  }
+}

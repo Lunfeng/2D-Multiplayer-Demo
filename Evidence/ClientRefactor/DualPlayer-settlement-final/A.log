@@ -1,0 +1,868 @@
+Mono path[0] = 'D:/Documents/Unity Projects/2D Multiplayer Demo/Evidence/ClientRefactor/WindowsDevelopment/2D Multiplayer Demo_Data/Managed'
+Mono config path = 'D:/Documents/Unity Projects/2D Multiplayer Demo/Evidence/ClientRefactor/WindowsDevelopment/MonoBleedingEdge/etc'
+Found 2 interfaces on host : 0) 10.20.130.253 1) 100.76.152.82
+Player connection [50528]  Target information:
+
+Player connection [50528]  * "[IP] 10.20.130.253 [Port] 55000 [Flags] 2 [Guid] 2964308148 [EditorId] 3692024369 [Version] 1048832 [Id] WindowsPlayer(2,DESKTOP-NCC0D5J) [Debug] 0 [PackageName] WindowsPlayer [ProjectName] 2D Multiplayer Demo" 
+
+Player connection [50528]  * "[IP] 100.76.152.82 [Port] 55000 [Flags] 2 [Guid] 2964308148 [EditorId] 3692024369 [Version] 1048832 [Id] WindowsPlayer(2,DESKTOP-NCC0D5J) [Debug] 0 [PackageName] WindowsPlayer [ProjectName] 2D Multiplayer Demo" 
+
+Player connection [50528] Started UDP target info broadcast (1) on [225.0.0.222:54997].
+
+Input System module state changed to: Initialized.
+[PhysX] Initialized MultithreadedTaskDispatcher with 16 workers.
+Initialize engine version: 2022.3.58f1 (ed7f6eacb62e)
+[Subsystems] Discovering subsystems at path D:/Documents/Unity Projects/2D Multiplayer Demo/Evidence/ClientRefactor/WindowsDevelopment/2D Multiplayer Demo_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD  Radeon RX 7800 XT (ID=0x747e)
+    Vendor:   ATI
+    VRAM:     16368 MB
+    Driver:   32.0.21025.10016
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.091 seconds
+- Finished resetting the current domain, in  0.001 seconds
+D3D11 device created for Microsoft Media Foundation video decoding.
+<RI> Initializing input.
+Using Windows.Gaming.Input
+<RI> Input initialized.
+<RI> Initialized touch support.
+[PhysX] Initialized MultithreadedTaskDispatcher with 16 workers.
+UnloadTime: 0.630700 ms
+<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Fantasy.UnityLog:Info (string) (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/UnityLog.cs:39)
+Fantasy.Log:Info (string) (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/Log.cs:86)
+Fantasy.Platform.Unity.Entry/<Initialize>d__1:MoveNext () (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Platform/Unity/Entry.cs:52)
+Fantasy.Platform.Unity.Entry:Initialize (Fantasy.ILog)
+Game.Network.GameConnection/<Initialize>d__18:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Network/GameConnection.cs:88)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Game.Network.GameConnection/<Initialize>d__18> (Game.Network.GameConnection/<Initialize>d__18&)
+Game.Network.GameConnection:Initialize ()
+Game.Network.GameConnection/<Connect>d__17:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Network/GameConnection.cs:42)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<bool>:Start<Game.Network.GameConnection/<Connect>d__17> (Game.Network.GameConnection/<Connect>d__17&)
+Game.Network.GameConnection:Connect (string)
+Game.Client.AppFlowController/<Login>d__48:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:243)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Game.Client.AppFlowController/<Login>d__48> (Game.Client.AppFlowController/<Login>d__48&)
+Game.Client.AppFlowController:Login (string)
+Game.Client.AppFlowController/<>c__DisplayClass37_0:<OnLoginRequested>b__0 () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:81)
+Game.Client.AppFlowController/<Run>d__47:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:215)
+System.Runtime.CompilerServices.AsyncVoidMethodBuilder:Start<Game.Client.AppFlowController/<Run>d__47> (Game.Client.AppFlowController/<Run>d__47&)
+Game.Client.AppFlowController:Run (System.Func`1<System.Threading.Tasks.Task>)
+Game.Client.AppFlowController:OnLoginRequested (string) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:81)
+Game.Client.LoginPageView:RaiseLogin () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/LoginPageView.cs:31)
+UnityEngine.Events.InvokableCall:Invoke () (at C:/build/output/unity/unity/Runtime/Export/UnityEvent/UnityEvent.cs:178)
+UnityEngine.Events.UnityEvent:Invoke () (at C:/build/output/unity/unity/artifacts/generated/UnityEvent/UnityEvent_0.cs:57)
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/UI/Core/Button.cs:70)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/UI/Core/Button.cs:114)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/EventSystem/ExecuteEvents.cs:272)
+Game.Client.RoomUiAcceptance:Click (string) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:179)
+Game.Client.RoomUiAcceptance/<Execute>d__7:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:52)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/UnityLog.cs Line: 39)
+
+<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Fantasy.UnityLog:Debug (string) (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/UnityLog.cs:34)
+Fantasy.Log:Debug (string) (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/Log.cs:71)
+Fantasy.Platform.Unity.Entry/<Initialize>d__1:MoveNext () (at ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Platform/Unity/Entry.cs:62)
+Fantasy.Platform.Unity.Entry:Initialize (Fantasy.ILog)
+Game.Network.GameConnection/<Initialize>d__18:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Network/GameConnection.cs:88)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Game.Network.GameConnection/<Initialize>d__18> (Game.Network.GameConnection/<Initialize>d__18&)
+Game.Network.GameConnection:Initialize ()
+Game.Network.GameConnection/<Connect>d__17:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Network/GameConnection.cs:42)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1<bool>:Start<Game.Network.GameConnection/<Connect>d__17> (Game.Network.GameConnection/<Connect>d__17&)
+Game.Network.GameConnection:Connect (string)
+Game.Client.AppFlowController/<Login>d__48:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:243)
+System.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Game.Client.AppFlowController/<Login>d__48> (Game.Client.AppFlowController/<Login>d__48&)
+Game.Client.AppFlowController:Login (string)
+Game.Client.AppFlowController/<>c__DisplayClass37_0:<OnLoginRequested>b__0 () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:81)
+Game.Client.AppFlowController/<Run>d__47:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:215)
+System.Runtime.CompilerServices.AsyncVoidMethodBuilder:Start<Game.Client.AppFlowController/<Run>d__47> (Game.Client.AppFlowController/<Run>d__47&)
+Game.Client.AppFlowController:Run (System.Func`1<System.Threading.Tasks.Task>)
+Game.Client.AppFlowController:OnLoginRequested (string) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:81)
+Game.Client.LoginPageView:RaiseLogin () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/LoginPageView.cs:31)
+UnityEngine.Events.InvokableCall:Invoke () (at C:/build/output/unity/unity/Runtime/Export/UnityEvent/UnityEvent.cs:178)
+UnityEngine.Events.UnityEvent:Invoke () (at C:/build/output/unity/unity/artifacts/generated/UnityEvent/UnityEvent_0.cs:57)
+UnityEngine.UI.Button:Press () (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/UI/Core/Button.cs:70)
+UnityEngine.UI.Button:OnPointerClick (UnityEngine.EventSystems.PointerEventData) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/UI/Core/Button.cs:114)
+UnityEngine.EventSystems.ExecuteEvents:Execute (UnityEngine.EventSystems.IPointerClickHandler,UnityEngine.EventSystems.BaseEventData) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/EventSystem/ExecuteEvents.cs:57)
+UnityEngine.EventSystems.ExecuteEvents:Execute<UnityEngine.EventSystems.IPointerClickHandler> (UnityEngine.GameObject,UnityEngine.EventSystems.BaseEventData,UnityEngine.EventSystems.ExecuteEvents/EventFunction`1<UnityEngine.EventSystems.IPointerClickHandler>) (at ./Library/PackageCache/com.unity.ugui@1.0.0/Runtime/EventSystem/ExecuteEvents.cs:272)
+Game.Client.RoomUiAcceptance:Click (string) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:179)
+Game.Client.RoomUiAcceptance/<Execute>d__7:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:52)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: ./Library/PackageCache/com.fantasy.unity@2026.1.2005/Runtime/Core/Log/UnityLog.cs Line: 34)
+
+ROOM UI A reached lobby.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+ROOM UI A reached created room.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+ROOM UI A reached seat 0.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+ROOM UI A reached guest ready.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+Battle map loaded match=1286 seat=0 buffered=4
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:BindLoadedMap (Game.Client.BattleSceneView) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:323)
+Game.Client.BattleSceneLoader:CompleteLoad (UnityEngine.AsyncOperation) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleSceneLoader.cs:114)
+UnityEngine.AsyncOperation:InvokeCompletionEvent () (at C:/build/output/unity/unity/Runtime/Export/Scripting/AsyncOperation.cs:21)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 323)
+
+Battle confirmed match=1286 seat=0 frame=1 hash=d4d02d6f53abcfcd
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=90 hash=ab5f38903ca9578c
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=300 hash=f0dfc3f15c08d5d7
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=600 hash=d12c923b96330f2d
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=900 hash=072e00ea0de83545
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=1200 hash=9f51a13d76e962e3
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=1500 hash=ff0d6437bfa6bbc7
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=1800 hash=c9833bed8807dfcd
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=2100 hash=8b283fc95dcb3fed
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=2400 hash=3a8e069c8d8b0bbb
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=2700 hash=e834073e67ab12ba
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=3000 hash=966a8ee661b3af5b
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=3300 hash=a7501a99dd14e25f
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=3600 hash=fb92dc60c9886b7d
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=3900 hash=5bf3703d732ef519
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=4200 hash=3119fea5fe6a1d1c
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=4500 hash=927956a8ac36bb1e
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=4800 hash=c9447d28e29306bc
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=5100 hash=5e33d4017c628873
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=5400 hash=07141ac57a9aaabe
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=5700 hash=703d68315dbd580c
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=6000 hash=5f23f3bef794d738
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=6300 hash=5c4a0233928ad4dd
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=6600 hash=19e8fcdffefc4da9
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=6900 hash=90a30c222f00c2c4
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=7200 hash=f55db36a76976fdf
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=7500 hash=8b31540a7e235ae9
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=7800 hash=5ef5b771ba7ce300
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=8100 hash=038a1c48389dedad
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=8400 hash=ee6ddbe16a46a0f3
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=8700 hash=fccc4519e756893b
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+Battle confirmed match=1286 seat=0 frame=9000 hash=8bd43a59a9118644
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.BattleConnection:VerifyBufferedFrames (System.Collections.Generic.List`1<Game.Battle.Core.BattleEvent>) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:393)
+Game.Client.BattleConnection:Tick (double) (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs:352)
+Game.Client.AppFlowController:Update () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/AppFlowController.cs:183)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/Battle/BattleConnection.cs Line: 393)
+
+ROOM UI A reached settlement.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+ROOM UI A reached returned to original room.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<Await>d__10:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:165)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 165)
+
+SETTLEMENT UI A PASS room=1284 seat=0.
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Game.Client.RoomUiAcceptance/<VerifySettlement>d__9:MoveNext () (at D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs:148)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+
+(Filename: D:/Documents/Unity Projects/2D Multiplayer Demo/Client/2D Multiplayer Demo/Assets/Game/Client/App/RoomUiAcceptance.cs Line: 148)
+
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+PlayerConnection::CleanupMemory Statistics:
+[ALLOC_TEMP_TLS] TLS Allocator
+  StackAllocators : 
+    [ALLOC_TEMP_MAIN]
+      Peak usage frame count: [4.0 KB-8.0 KB]: 196638 frames, [16.0 KB-32.0 KB]: 1 frames, [2.0 MB-4.0 MB]: 1 frames
+      Initial Block Size 4.0 MB
+      Current Block Size 4.0 MB
+      Peak Allocated Bytes 2.8 MB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 8]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 10]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 4]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 16.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_AUDIO_FMOD (WASAPI) feeder thread]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 168 B
+      Overflow Count 0
+    [ALLOC_TEMP_AUDIO_FMOD mixer thread]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 1]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 6]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 11]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 3]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_BatchDeleteObjects]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_AUDIO_FMOD stream thread]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 13]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 2]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 7]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 8]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 1]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 16.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 10]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 12]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.PreloadManager]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 30.5 KB
+      Overflow Count 8
+    [ALLOC_TEMP_Background Job.Worker 15]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Profiler.Dispatcher]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 456 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 14]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 3]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 16.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 12]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_AssetGarbageCollectorHelper] x 15
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 138 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 5]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 13]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 2]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 16.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 0]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 11]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 4]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 0]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 5]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 14]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 6]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 16.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_EnlightenWorker] x 8
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_UnityGfxDeviceWorker]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 14.4 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 9]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 9]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 7]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 0 B
+      Overflow Count 0
+    [ALLOC_TEMP_HIDInput]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 11.8 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.AsyncRead]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 441 B
+      Overflow Count 0
+[ALLOC_MEMORYPROFILER]
+  Peak usage frame count: [128.0 KB-256.0 KB]: 196640 frames
+  Requested Block Size 1.0 MB
+  Peak Block count 1
+  Peak Allocated memory 153.2 KB
+  Peak Large allocation bytes 0 B
+[ALLOC_DEFAULT] Dual Thread Allocator
+  Peak main deferred allocation count 107
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 1.0 MB
+    [ALLOC_DEFAULT_MAIN]
+      Peak usage frame count: [16.0 MB-32.0 MB]: 196640 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 2
+      Peak Allocated memory 25.6 MB
+      Peak Large allocation bytes 8.0 MB
+    [ALLOC_DEFAULT_THREAD]
+      Peak usage frame count: [16.0 MB-32.0 MB]: 196640 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 21.2 MB
+      Peak Large allocation bytes 16.0 MB
+[ALLOC_TEMP_JOB_1_FRAME]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_2_FRAMES]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_4_FRAMES (JobTemp)]
+  Initial Block Size 2.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_ASYNC (Background)]
+  Initial Block Size 1.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_GFX] Dual Thread Allocator
+  Peak main deferred allocation count 1
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 1.0 MB
+    [ALLOC_GFX_MAIN]
+      Peak usage frame count: [64.0 KB-128.0 KB]: 195643 frames, [128.0 KB-256.0 KB]: 997 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 155.5 KB
+      Peak Large allocation bytes 0 B
+    [ALLOC_GFX_THREAD]
+      Peak usage frame count: [0-1.0 KB]: 1673 frames, [1.0 KB-2.0 KB]: 194967 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 1.0 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_CACHEOBJECTS] Dual Thread Allocator
+  Peak main deferred allocation count 2
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 1.0 MB
+    [ALLOC_CACHEOBJECTS_MAIN]
+      Peak usage frame count: [1.0 MB-2.0 MB]: 196640 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 1
+      Peak Allocated memory 1.4 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_CACHEOBJECTS_THREAD]
+      Peak usage frame count: [64.0 KB-128.0 KB]: 1488 frames, [128.0 KB-256.0 KB]: 195147 frames, [256.0 KB-0.5 MB]: 5 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 1
+      Peak Allocated memory 367.3 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_TYPETREE] Dual Thread Allocator
+  Peak main deferred allocation count 0
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 1.0 MB
+    [ALLOC_TYPETREE_MAIN]
+      Peak usage frame count: [4.0 KB-8.0 KB]: 3677 frames, [8.0 KB-16.0 KB]: 192963 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 15.9 KB
+      Peak Large allocation bytes 0 B
+    [ALLOC_TYPETREE_THREAD]
+      Peak usage frame count: [1.0 KB-2.0 KB]: 196639 frames, [2.0 KB-4.0 KB]: 1 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 2.0 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_PROFILER]
+  Peak usage frame count: [256.0 KB-0.5 MB]: 196639 frames, [32.0 MB-64.0 MB]: 1 frames
+  Requested Block Size 16.0 MB
+  Peak Block count 3
+  Peak Allocated memory 33.3 MB
+  Peak Large allocation bytes 0 B
+    [ALLOC_PROFILER_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 66.0 KB
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1796459180841,"processId":67320,"allocatedMemory":577049,"memoryLabels":[{"Default":-128},{"NewDelete":80},{"Manager":534024},{"GfxDevice":72},{"Serialization":508},{"JobScheduler":32832},{"String":177},{"HashMap":3840},{"PoolAlloc":168},{"VR":1784},{"NativeArray":3468},{"Subsystems":96},{"CoreBusinessMetrics":128}]}

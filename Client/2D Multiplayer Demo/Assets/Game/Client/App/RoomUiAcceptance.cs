@@ -9,12 +9,14 @@ using UnityEngine.UI;
 
 namespace Game.Client
 {
+    /// <summary>仅开发 Player 启用的双进程 UI 验收驱动。</summary>
     internal sealed class RoomUiAcceptance : MonoBehaviour
     {
         private string _folder, _role, _account;
         private AppFlowController _flow;
-        private bool _battle;
+        private bool _battle, _verifySettlement;
 
+        /// <summary>解析角色、证据目录和账号前缀，然后挂载验收驱动。</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
@@ -25,13 +27,15 @@ namespace Game.Client
             var flow = FindObjectOfType<AppFlowController>();
             var run = flow.gameObject.AddComponent<RoomUiAcceptance>();
             run._flow = flow;
-            run._battle = Array.IndexOf(arguments, "-demoBattleAcceptance") >= 0;
+            run._verifySettlement = Array.IndexOf(arguments, "-demoSettlementAcceptance") >= 0;
+            run._battle = run._verifySettlement || Array.IndexOf(arguments, "-demoBattleAcceptance") >= 0;
             run._role = arguments[flag + 1];
             run._folder = arguments[flag + 2];
             run._account = arguments[flag + 3] + run._role;
             run.StartCoroutine(run.Execute());
         }
 
+        /// <summary>使用实际按钮执行双端登录、房间操作，或进入开局验收。</summary>
         private IEnumerator Execute()
         {
             try
@@ -40,7 +44,8 @@ namespace Game.Client
                 yield return Capture("01-login");
                 if (_battle)
                 {
-                    _flow.Battle.DelayLoadUntil = .65;
+                    if (!_verifySettlement)
+                        _flow.Battle.DelayLoadUntil = .65;
                     _flow.QaSnapshotFirst = _role == "B";
                 }
                 Input("Account").text = _account;
@@ -59,7 +64,7 @@ namespace Game.Client
                     if (_battle)
                     {
                         Click("RoomPrimary");
-                        yield return BattleResult();
+                        yield return _verifySettlement ? VerifySettlement() : BattleResult();
                         yield break;
                     }
                     yield return Capture("03-two-members");
@@ -89,7 +94,7 @@ namespace Game.Client
                     yield return Await(() => _flow.CurrentRoom.Find(_flow.PlayerId).Ready, "guest ready");
                     if (_battle)
                     {
-                        yield return BattleResult();
+                        yield return _verifySettlement ? VerifySettlement() : BattleResult();
                         yield break;
                     }
                     yield return Capture("04-ready");
@@ -113,6 +118,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>等待地图与核验帧，校验双方座位和对局后保存证据。</summary>
         private IEnumerator BattleResult()
         {
             yield return Await(() => _flow.Page == ClientPage.Battle, "battle scene");
@@ -126,9 +132,27 @@ namespace Game.Client
             Application.Quit(0);
         }
 
-        private IEnumerator Await(Func<bool> condition, string step)
+        /// <summary>在专项快时钟服务端上等待真实结算，并用关闭按钮回到原房与原座位。</summary>
+        private IEnumerator VerifySettlement()
         {
-            float deadline = Time.realtimeSinceStartup + 20;
+            long room = _flow.CurrentRoom.Id;
+            int seat = _flow.CurrentRoom.Find(_flow.PlayerId).Seat;
+            yield return Await(() => _flow.Page == ClientPage.Settlement, "settlement", 65);
+            yield return Capture("04-settlement");
+            Click("CloseSettlement");
+            yield return Await(() => _flow.Page == ClientPage.Room, "returned to original room");
+            if (_flow.CurrentRoom.Id != room || _flow.CurrentRoom.Find(_flow.PlayerId)?.Seat != seat)
+                throw new InvalidOperationException("Settlement returned to a different room or seat.");
+            yield return Capture("05-settled-room");
+            File.WriteAllText(Path.Combine(_folder, _role + "-pass.txt"), $"room={room} seat={seat}");
+            Debug.Log($"SETTLEMENT UI {_role} PASS room={room} seat={seat}.");
+            Application.Quit(0);
+        }
+
+        /// <summary>在有限时间内等待业务条件，失败时记录未完成的步骤及当前页。</summary>
+        private IEnumerator Await(Func<bool> condition, string step, float timeoutSeconds = 20)
+        {
+            float deadline = Time.realtimeSinceStartup + timeoutSeconds;
             while (!condition() && Time.realtimeSinceStartup < deadline)
                 yield return null;
             if (!condition())
@@ -141,9 +165,12 @@ namespace Game.Client
             Debug.Log($"ROOM UI {_role} reached {step}.");
         }
 
+        /// <summary>按固定验收控件名获取当前页面输入框。</summary>
         private static InputField Input(string name) => GameObject.Find(name).GetComponent<InputField>();
+        /// <summary>按固定验收控件名查找当前页面按钮。</summary>
         private static Button FindButton(string name) => GameObject.Find(name).GetComponent<Button>();
 
+        /// <summary>通过 EventSystem 提交一次指针点击并核对按钮可用。</summary>
         private static void Click(string name)
         {
             var button = FindButton(name);
@@ -153,6 +180,7 @@ namespace Game.Client
                 ExecuteEvents.pointerClickHandler);
         }
 
+        /// <summary>保存当前页面截图，以便关联双端运行时间点。</summary>
         private IEnumerator Capture(string marker)
         {
             ScreenCapture.CaptureScreenshot(Path.Combine(_folder, $"{_role}-{marker}.png"));

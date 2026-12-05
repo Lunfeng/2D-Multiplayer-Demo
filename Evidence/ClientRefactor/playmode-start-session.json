@@ -1,0 +1,57 @@
+{
+  "job_id": "93f1fdb86b7c430b9605808d1b784db7",
+  "status": "succeeded",
+  "mode": "PlayMode",
+  "started_unix_ms": 1796459207262,
+  "finished_unix_ms": 1796459219085,
+  "last_update_unix_ms": 1796459219085,
+  "progress": {
+    "completed": 2,
+    "total": 2,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": null,
+    "last_finished_test_full_name": "Game.Tests.RecoveryIntegrationTests.ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+    "last_finished_unix_ms": 1796459219032,
+    "stuck_suspected": false,
+    "editor_is_focused": false,
+    "run_in_background": true,
+    "focus_nudge_attempts": null,
+    "focus_nudge_limit": null,
+    "focus_nudge_status": null,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "PlayMode",
+    "summary": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 10.6896202,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "TwoSessionsReceiveSnapshotBeforeFramesAndVerifyHashes",
+        "fullName": "Game.Tests.BattleIntegrationTests.TwoSessionsReceiveSnapshotBeforeFramesAndVerifyHashes",
+        "state": "Passed",
+        "durationSeconds": 4.4729155,
+        "message": null,
+        "stackTrace": null,
+        "output": "Battle run connecting.\r\n<color=#34D399>[INFO]</color> Fantasy Version:Fantasy 2026.1.2005 Official version\r\n<color=#38BDF8>[DEBUG]</color> Fantasy Initialize Complete!\r\nBattle run connected.\r\nBattle run starting room=1409.\r\nRECOVER-05 match=1409 late=101 spriteDestroyed=True timely=108 sameSprite=True audioAtPrediction=2 audioAfterBothConfirmed=3 hash=0e6f121a854fd6d5\r\nmatch=1409 seat=0 hash=0e6f121a854fd6d5 F+3=108 use=True corrected=True\r\nmatch=1409 seat=3 hash=0e6f121a854fd6d5 F+3=108 use=True corrected=False\r\nTwo KCP sessions matched 0..112 match=1409 hash0=4976b7ff596a7d19 hash1=39e023d0b495fb19 hash90=7c5dc655d7e03f40\r\n"
+      },
+      {
+        "name": "ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+        "fullName": "Game.Tests.RecoveryIntegrationTests.ReplacedAndDisconnectedSessionsRecoverWithoutLosingSeat",
+        "state": "Passed",
+        "durationSeconds": 6.1769762,
+        "message": null,
+        "stackTrace": null,
+        "output": "SESSION-01 completed frame 96 preserved; old targets 106/107 scrubbed, new target=120, match=1410 shared hash=f9f23601957134b9\r\nRECOVER-01 regained original room=1410 and seat=3; re-login followed by exit sent one retirement. RECOVER-04 routed snapshot frame=120 verified from N+1.\r\n"
+      }
+    ]
+  }
+}
