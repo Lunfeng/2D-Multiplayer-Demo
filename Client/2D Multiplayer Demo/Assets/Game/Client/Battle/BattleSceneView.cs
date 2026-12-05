@@ -17,10 +17,13 @@ namespace Game.Client
         [SerializeField] private Button leave;
         [SerializeField] private AudioSource fireAudio;
         private readonly SpriteRenderer[] _players = new SpriteRenderer[6];
-        private readonly Dictionary<uint, SpriteRenderer> _bullets = new();
+        private readonly Dictionary<(byte Seat, int Frame), SpriteRenderer> _bullets = new();
+        private readonly HashSet<(byte Seat, int Frame)> _livingBullets = new();
+        private readonly Dictionary<int, BulletState> _pendingLocalBullets = new();
+        private readonly List<int> _resolvedLocalFrames = new();
         private readonly Dictionary<uint, SpriteRenderer> _pickups = new();
-        private readonly Dictionary<int, SpriteRenderer> _previews = new();
         private readonly HashSet<(byte Seat, int Frame)> _heard = new();
+        private int _localBulletFrame;
         public Camera Camera => mapCamera;
         public int FireEffectsPlayed { get; private set; }
 
@@ -92,9 +95,12 @@ namespace Game.Client
             BattleState verified = runner.Verified;
             BattleState predicted = runner.Predicted;
             RenderPlayers(verified, predicted, seat);
-            PlayConfirmedFire(events, seat);
-            RenderConfirmedBullets(verified);
-            RenderPredictedBullets(runner, verified, predicted, seat);
+            foreach (var item in events)
+                if (item.Kind == BattleEventKind.BulletFired)
+                    PlayFire(item);
+            foreach (var item in runner.FutureEvents)
+                PlayFire(item);
+            RenderBullets(runner, verified, predicted, seat);
             RenderPickups(verified);
             RenderHud(runner.GetHudState());
         }
@@ -139,54 +145,56 @@ namespace Game.Client
             return instance;
         }
 
-        /// <summary>播放确认开火事件，并将可复用的本地预览弹交给确认弹体集合。</summary>
-        private void PlayConfirmedFire(IReadOnlyList<BattleEvent> events, byte seat)
+        /// <summary>本地子弹沿同一条显示时间线飞行，核验态接续其生命周期。</summary>
+        private void RenderBullets(BattleFrameRunner runner, BattleState verified, BattleState predicted, byte seat)
         {
-            foreach (var battleEvent in events)
-            {
-                if (battleEvent.Kind != BattleEventKind.BulletFired)
-                    continue;
-                PlayFire(battleEvent);
-                // 本地开火获得确认时，把预览对象转入正式弹体集合，沿用原有 SpriteRenderer。
-                if (battleEvent.Seat == seat && _previews.Remove(battleEvent.Frame, out var preview))
-                    _bullets[battleEvent.ObjectId] = preview;
-            }
-        }
-
-        /// <summary>按核验态更新已确认弹体及其位置。</summary>
-        private void RenderConfirmedBullets(BattleState verified)
-        {
-            var livingBullets = new HashSet<uint>();
+            _livingBullets.Clear();
+            _localBulletFrame = Mathf.Max(_localBulletFrame, predicted.CompletedFrame);
             for (int index = 0; index < verified.BulletCount; index++)
             {
                 var bullet = verified.GetBullet(index);
-                livingBullets.Add(bullet.Id);
-                if (!_bullets.TryGetValue(bullet.Id, out var view))
-                    _bullets.Add(bullet.Id, view = Instantiate(bulletPrefab, actorRoot));
-                view.transform.position = At(bullet.Position);
+                if (bullet.ShooterSeat == seat)
+                    RenderLocalBullet(bullet, runner.Rules);
+                else
+                    RenderBullet((bullet.ShooterSeat, bullet.SpawnFrame), At(bullet.Position));
             }
-            RemoveMissing(_bullets, livingBullets);
+
+            foreach (var bullet in runner.FutureBullets)
+                _pendingLocalBullets[bullet.SpawnFrame] = bullet;
+
+            _resolvedLocalFrames.Clear();
+            foreach (var entry in _pendingLocalBullets)
+            {
+                // 预测重算可能暂时撤销一发弹。等核验追到开火帧再决定它是否存在。
+                if (entry.Key <= verified.CompletedFrame || verified.Phase == BattlePhase.Finished)
+                    _resolvedLocalFrames.Add(entry.Key);
+                else
+                    RenderLocalBullet(entry.Value, runner.Rules);
+            }
+            foreach (int frame in _resolvedLocalFrames)
+                _pendingLocalBullets.Remove(frame);
+            RemoveMissing(_bullets, _livingBullets);
         }
 
-        /// <summary>显示本地预测的开火，并清理预测纠正后消失的预览。</summary>
-        private void RenderPredictedBullets(BattleFrameRunner runner, BattleState verified, BattleState predicted, byte seat)
+        /// <summary>显示飞行时只推进弹体年龄，确认时改用核验过的起点与方向。</summary>
+        private void RenderLocalBullet(in BulletState bullet, BattleRules rules)
         {
-            foreach (var previewEvent in runner.FutureEvents)
-                PlayFire(previewEvent);
+            int flightFrames = _localBulletFrame - bullet.SpawnFrame + 1;
+            double distanceRaw = (double)rules.BulletSpeedRaw * flightFrames / rules.TickRate;
+            // 达到射程的弹体只结束一次，较早的核验位置不会让它重新出现。
+            if (distanceRaw >= rules.BulletRangeRaw)
+                return;
+            float distance = (float)(distanceRaw / FixedMath.One);
+            RenderBullet((bullet.ShooterSeat, bullet.SpawnFrame), At(bullet.Origin) + At(bullet.Direction) * distance);
+        }
 
-            var previewFrames = new HashSet<int>();
-            for (int index = 0; index < predicted.BulletCount; index++)
-            {
-                var bullet = predicted.GetBullet(index);
-                if (bullet.ShooterSeat != seat || bullet.SpawnFrame <= verified.CompletedFrame)
-                    continue;
-                previewFrames.Add(bullet.SpawnFrame);
-                if (!_previews.TryGetValue(bullet.SpawnFrame, out var view))
-                    _previews.Add(bullet.SpawnFrame, view = Instantiate(bulletPrefab, actorRoot));
-                view.transform.position = At(bullet.Position);
-            }
-            // 被预测回滚撤销或已不在场上的预览弹在这里清理。
-            RemoveMissing(_previews, previewFrames);
+        /// <summary>每座位每逻辑帧至多开火一次，预测和核验共用同一表现对象。</summary>
+        private void RenderBullet((byte Seat, int Frame) key, Vector3 position)
+        {
+            _livingBullets.Add(key);
+            if (!_bullets.TryGetValue(key, out var view))
+                _bullets.Add(key, view = Instantiate(bulletPrefab, actorRoot));
+            view.transform.position = position;
         }
 
         /// <summary>按核验态绘制地图道具。</summary>

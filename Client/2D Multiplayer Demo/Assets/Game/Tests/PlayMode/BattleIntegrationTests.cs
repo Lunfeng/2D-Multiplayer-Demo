@@ -96,10 +96,10 @@ namespace Game.Tests
             var shot = new FrameInput(1, 0, 32767, 0, FireButtons.Pressed, false);
             SpriteRenderer rejectedPreview = null;
             SpriteRenderer acceptedPreview = null;
+            Vector3 previewPosition = default;
             int effectsBefore = 0;
             int effectsWithRemote = 0;
-            var previews = ReadSprites<int>(view, "_previews");
-            var bullets = ReadSprites<uint>(view, "_bullets");
+            var bullets = ReadSprites<(byte Seat, int Frame)>(view, "_bullets");
             double deadline = Time.realtimeSinceStartupAsDouble + 12;
             while (hashes.Count < 113 && Time.realtimeSinceStartupAsDouble < deadline)
             {
@@ -130,7 +130,7 @@ namespace Game.Tests
                             Assert.That(client.SendInput(matchId, 101, 1, shot), Is.True);
                             runner.Predict(101);
                             view.Render(runner, seat, runner.Events);
-                            Assert.That(previews.ContainsKey(101), Is.False);
+                            Assert.That(bullets.ContainsKey((seat, 101)), Is.False);
                         }
                         if (frame.Commands.Inputs[seat].MoveX != 0)
                             accepted.Add(current);
@@ -141,7 +141,7 @@ namespace Game.Tests
                             runner.Predict(101);
                             Assert.That(runner.FutureEvents.Any(entry => entry.Frame == 101), Is.True);
                             view.Render(runner, seat, Array.Empty<BattleEvent>());
-                            Assert.That(previews.TryGetValue(101, out rejectedPreview), Is.True);
+                            Assert.That(bullets.TryGetValue((seat, 101), out rejectedPreview), Is.True);
                             Assert.That(view.FireEffectsPlayed, Is.EqualTo(1));
                         }
                         if (current == 105)
@@ -150,26 +150,30 @@ namespace Game.Tests
                             sent = client.SendInput(matchId, 108, 2, input);
                             Assert.That(sent, Is.True);
                             runner.Record(108, input);
-                            runner.Predict(108);
+                            runner.Predict(110);
                             if (view != null)
                             {
                                 Assert.That(rejectedPreview == null, Is.True, "Rolled-back sprite was not destroyed.");
                                 view.Render(runner, seat, Array.Empty<BattleEvent>());
-                                Assert.That(previews.TryGetValue(108, out acceptedPreview), Is.True);
+                                Assert.That(bullets.TryGetValue((seat, 108), out acceptedPreview), Is.True);
+                                previewPosition = acceptedPreview.transform.position;
                                 effectsBefore = view.FireEffectsPlayed;
                                 Assert.That(effectsBefore, Is.EqualTo(2));
+                                runner.Predict(107);
+                                view.Render(runner, seat, Array.Empty<BattleEvent>());
+                                Assert.That(bullets[(seat, 108)], Is.SameAs(acceptedPreview));
+                                Assert.That(acceptedPreview.transform.position, Is.EqualTo(previewPosition));
                             }
                             await Task.Yield();
                         }
                         if (current == 108 && view != null)
                         {
-                            var fire = runner.Events.Single(entry => entry.Kind == BattleEventKind.BulletFired && entry.Seat == seat);
                             Assert.That(runner.Events.Count(entry => entry.Kind == BattleEventKind.BulletFired), Is.EqualTo(2));
                             runner.Predict(current);
                             view.Render(runner, seat, runner.Events);
                             effectsWithRemote = view.FireEffectsPlayed;
-                            Assert.That(bullets[fire.ObjectId], Is.SameAs(acceptedPreview));
-                            Assert.That(previews, Is.Empty);
+                            Assert.That(bullets[(seat, 108)], Is.SameAs(acceptedPreview));
+                            Assert.That(acceptedPreview.transform.position, Is.EqualTo(previewPosition), "Confirmation rewound the local shot.");
                             Assert.That(effectsWithRemote, Is.EqualTo(effectsBefore + 1), "Only the remote shot should add audio.");
                             view.Render(runner, seat, runner.Events);
                             Assert.That(view.FireEffectsPlayed, Is.EqualTo(effectsWithRemote));

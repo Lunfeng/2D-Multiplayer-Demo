@@ -42,6 +42,7 @@ namespace Game.Client
         private readonly byte _seat;
         private readonly List<BattleEvent> _events = new();
         private readonly List<BattleEvent> _futureEvents = new();
+        private readonly List<BulletState> _futureBullets = new();
         private readonly List<BattleEvent> _scratch = new();
         private readonly Dictionary<int, FrameInput> _local = new();
         private readonly Dictionary<int, ulong> _predictedHashes = new();
@@ -53,6 +54,8 @@ namespace Game.Client
         public BattleState Previous { get; private set; }
         public IReadOnlyList<BattleEvent> Events => _events;
         public IReadOnlyList<BattleEvent> FutureEvents => _futureEvents;
+        internal IReadOnlyList<BulletState> FutureBullets => _futureBullets;
+        internal BattleRules Rules => _config.Rules;
         public ulong LastCalculatedHash { get; private set; }
         public int Corrections { get; private set; }
 
@@ -83,6 +86,7 @@ namespace Game.Client
             _confirmed.Clear();
             _events.Clear();
             _futureEvents.Clear();
+            _futureBullets.Clear();
             // 快照覆盖已完成帧，保留仍可能在未来帧被服务端采用的本地输入。
             for (int frame = 0; frame <= restored.CompletedFrame; frame++)
                 _local.Remove(frame);
@@ -127,6 +131,7 @@ namespace Game.Client
             // 每次从最新核验状态重演尚未确认的输入，确认结果有变化时即可重建预测结果。
             Predicted = BattleSimulation.Clone(Verified);
             _futureEvents.Clear();
+            _futureBullets.Clear();
             _predictedHashes.Clear();
             _predictedCommands.Clear();
             target = Math.Min(target, Verified.CompletedFrame + 30);
@@ -139,8 +144,19 @@ namespace Game.Client
                 _predictedCommands[frame] = command;
                 _predictedHashes[frame] = BattleStateCodec.ComputeHash(Predicted);
                 foreach (var item in _scratch)
+                {
                     if (item.Kind == BattleEventKind.BulletFired && item.Seat == _seat)
+                    {
                         _futureEvents.Add(item);
+                        // 飞行阶段可能在发射帧就移除弹体。角色的脚底位置和朝向仍是开火时的值。
+                        var shooter = Predicted.GetPlayer(_seat);
+                        _futureBullets.Add(new BulletState
+                        {
+                            Id = item.ObjectId, ShooterSeat = _seat, SpawnFrame = item.Frame,
+                            Origin = shooter.Position, Position = shooter.Position, Direction = shooter.Facing
+                        });
+                    }
+                }
             }
         }
 
