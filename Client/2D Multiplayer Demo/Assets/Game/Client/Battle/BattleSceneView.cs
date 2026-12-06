@@ -25,7 +25,6 @@ namespace Game.Client
         private readonly HashSet<(byte Seat, int Frame)> _heard = new();
         private int _localBulletFrame;
         public Camera Camera => mapCamera;
-        public int FireEffectsPlayed { get; private set; }
 
         /// <summary>建立本地图实例使用的短开火音效。</summary>
         private void Awake()
@@ -50,7 +49,6 @@ namespace Game.Client
             // 预测与确认可报告同一发开火，按座位和开火帧只播放一次音效。
             if (!_heard.Add((item.Seat, item.Frame)))
                 return;
-            FireEffectsPlayed++;
             fireAudio.PlayOneShot(fireAudio.clip);
         }
 

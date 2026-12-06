@@ -153,20 +153,7 @@ public static class MatchRecovery
         }
 
         GateBattleRoute.Install(binding, matchId, result.InputAddress);
-        if (DemoQaOptions.RevokeRace)
-        {
-            ulong previous = match.Roster.First(entry => entry.PlayerId == stamp.PlayerId).SessionVersion;
-            if (previous != 0 && previous < stamp.Version)
-                scene.TimerComponent.Net.OnceTimer(150, () => ReplayRevoke(scene, match, stamp.PlayerId, previous).Coroutine());
-        }
         return GameError.None;
-    }
-
-    /// <summary>联调时重发原版本撤销，检验 Battle 不会清除后续版本。</summary>
-    private static async FTask ReplayRevoke(Scene scene, GateMatch match, long player, ulong version)
-    {
-        using var reply = await scene.Call(match.BattleAddress, new G2B_RevokeBattleBindingRequest
-            { MatchId = match.Id, PlayerId = player, SessionVersion = version }) as B2G_RevokeBattleBindingResponse;
     }
 
     /// <summary>核对冻结入房序号、当前房间对局和座位，防止退房重进后恢复旧局。</summary>

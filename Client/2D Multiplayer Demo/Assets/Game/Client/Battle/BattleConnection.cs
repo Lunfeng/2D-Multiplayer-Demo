@@ -107,9 +107,6 @@ namespace Game.Client
         public int MapLoads { get; private set; }
         public long MatchId => Runner?.Verified.MatchId ?? 0;
         public int BufferedFrames => _pending.Count;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        public double DelayLoadUntil;
-#endif
 
         /// <summary>创建随当前应用会话运行的战斗协调器。</summary>
         public BattleConnection(GameConnection network)
@@ -290,16 +287,8 @@ namespace Game.Client
                 _resumeRequest = 0;
                 _candidate = null;
                 Phase = BattleClientPhase.LoadingMap;
-                double activateAt = 0;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (DelayLoadUntil > 0)
-                {
-                    activateAt = _now + DelayLoadUntil;
-                    DelayLoadUntil = 0;
-                }
-#endif
                 MapLoads++;
-                _sceneLoader.Load(manifest.SceneKey, activateAt, BindLoadedMap, OnMapLoadFailed);
+                _sceneLoader.Load(manifest.SceneKey, BindLoadedMap, OnMapLoadFailed);
                 if (_discardedThrough > Runner.Verified.CompletedFrame)
                     BeginResync();
             }
@@ -336,7 +325,6 @@ namespace Game.Client
         public void Tick(double now)
         {
             _now = now;
-            _sceneLoader.Tick(now);
             if (Runner == null || Failed || Phase == BattleClientPhase.WaitingForSettlement)
                 return;
             if (Recovering)

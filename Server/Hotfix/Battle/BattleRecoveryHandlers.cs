@@ -109,8 +109,6 @@ internal static class BattleRecovery
             // 只清理明确撤销的版本，较早会话的回调不能移除较新的绑定。
             if (runtime.Binding?.Version == version)
                 Drop(runtime);
-            if (DemoQaOptions.RevokeRace)
-                Log.Info($"QA revoke match={match.MatchId} seat={seat} version={version} at={match.State.CompletedFrame} current={runtime.Binding?.Version ?? 0} pending={runtime.Inputs.Count(slot => slot.Frame > 0)}");
             return true;
         });
     }

@@ -105,6 +105,9 @@ public sealed class ActivateMatchHandler : AddressRPC<Scene, G2B_ActivateMatchRe
 public sealed class BattleInputHandler : Address<BattleInputBindingComponent, C2B_BattleInput>
 {
     /// <summary>提交战斗输入，采用结果由 Battle 确认帧提供。</summary>
-    protected override FTask Run(BattleInputBindingComponent binding, C2B_BattleInput message)
-        => binding.AcceptInputAsync(message);
+    protected override async FTask Run(BattleInputBindingComponent binding, C2B_BattleInput message)
+    {
+        binding.AcceptInput(message);
+        await FTask.CompletedTask;
+    }
 }

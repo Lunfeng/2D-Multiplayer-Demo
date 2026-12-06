@@ -18,7 +18,6 @@ public readonly record struct StartMatchResult(GameError Error, long MatchId = 0
 /// <summary>编排 Gate 到 Battle 的开局请求，协调会话资格、开局回执和跨场景状态。</summary>
 public static class MatchCoordinator
 {
-    private static string _dropStartReply = DemoQaOptions.DropStartReply;
     private static long BattleRoot => SceneConfigData.Instance.Get(1002).Address;
 
     /// <summary>校验开局、冻结参赛名单并登记对局。取得 ID 后须复核，登记与房间提交之间保持同步。</summary>
@@ -153,12 +152,6 @@ public static class MatchCoordinator
         if (result == null || result.ErrorCode != 0)
             return result?.ErrorCode == (uint)GameError.MatchConflict ? MatchStatus.Failed : MatchStatus.Unknown;
         var status = (MatchStatus)result.Status;
-        if (_dropStartReply == "Create")
-        {
-            _dropStartReply = null;
-            Log.Info($"QA discarded first CreateMatch reply for match={match.Id} after commit.");
-            return MatchStatus.Unknown;
-        }
         match.BattleAddress = result.BattleAddress;
         if (status != MatchStatus.Created)
             return status;
@@ -183,12 +176,6 @@ public static class MatchCoordinator
         }
 
         using var active = await scene.Call(match.BattleAddress, activation) as B2G_ActivateMatchResponse;
-        if (_dropStartReply == "Activate" && active?.ErrorCode == 0)
-        {
-            _dropStartReply = null;
-            Log.Info($"QA discarded first ActivateMatch reply for match={match.Id} after commit.");
-            return MatchStatus.Unknown;
-        }
         return active?.ErrorCode == 0 ? (MatchStatus)active.Status : MatchStatus.Unknown;
     }
 

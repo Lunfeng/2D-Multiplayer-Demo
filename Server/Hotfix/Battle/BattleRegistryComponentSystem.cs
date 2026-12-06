@@ -183,7 +183,7 @@ public static class BattleRegistryComponentSystem
         foreach (long id in registry.Active.ToArray())
         {
             var match = registry.Matches[id];
-            long elapsed = (now - match.ActivatedAt) * DemoQaOptions.BattleClockMultiplier;
+            long elapsed = now - match.ActivatedAt;
             int due = Due(elapsed, Stopwatch.Frequency, match.State.LastBattleFrame);
             // 每次唤醒最多补四帧，剩余积压留到下一次。确认帧保持连续。
             int advance = Math.Min(4, due - match.State.CompletedFrame);

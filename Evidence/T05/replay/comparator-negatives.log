@@ -1,3 +1,0 @@
-hash => Hash first differs at frame 240: 7de142ec9f517fcf versus 0000000000000000, byte=-1.
-event => Events first differ at frame 240, index 0: {   "kind": "PickupSpawned",   "frame": 240,   "seat": 255,   "targetSeat": 255,   "objectId": 1,   "pointId": 10,   "pickup": "Score",   "amount": 0,   "health": 0,   "upper": 0,   "lower": 0,   "outcome": "Pending" } versus {   "kind": "PickupSpawned",   "frame": 240,   "seat": 255,   "targetSeat": 255,   "objectId": 999,   "pointId": 10,   "pickup": "Score",   "amount": 0,   "health": 0,   "upper": 0,   "lower": 0,   "outcome": "Pending" }.
-missing => Frame sequence first differs at 240: left=240, right=241.

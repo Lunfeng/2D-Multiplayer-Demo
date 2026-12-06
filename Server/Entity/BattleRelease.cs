@@ -21,11 +21,4 @@ public static class BattleRelease
             throw new InvalidDataException($"Battle configuration error: {error}");
         return config;
     }
-
-    /// <summary>输出经加载验证的发布清单，供双端核对版本及摘要。</summary>
-    public static void PrintInfo()
-    {
-        Load(out var manifest);
-        Console.WriteLine(manifest);
-    }
 }

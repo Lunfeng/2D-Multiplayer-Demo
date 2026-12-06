@@ -1,5 +1,4 @@
 using Fantasy;
-using Fantasy.Async;
 using Game.Network;
 using Game.Server.Battle;
 
@@ -31,28 +30,5 @@ public static class BattleInputBindingComponentSystem
             return InputDisposition.AlreadyReceived;
         seat.Inputs[index] = new InputSlot(target, message.InputSequence, binding.Version, input);
         return InputDisposition.Accepted;
-    }
-
-    /// <summary>与普通输入走同一校验入口，联调时可在撤销前暂扣一份指定序号的旧输入。</summary>
-    public static async FTask AcceptInputAsync(this BattleInputBindingComponent binding, C2B_BattleInput message)
-    {
-        if (!DemoQaOptions.RevokeRace || message.InputSequence != 4001)
-        {
-            var result = binding.AcceptInput(message);
-            if (DemoQaOptions.RevokeRace && message.InputSequence == 3 && result == InputDisposition.Accepted)
-                Log.Info($"QA buffered input match={binding.Match.MatchId} seat={binding.Seat} version={binding.Version} target={message.TargetFrame}");
-            return;
-        }
-
-        var match = binding.Match;
-        var version = binding.Version;
-        var seat = binding.Seat;
-        var target = message.TargetFrame;
-        Log.Info($"QA holding received input match={match.MatchId} seat={seat} version={version} target={target} at={match.State.CompletedFrame}");
-        while (!binding.IsDisposed && binding.Enabled && match.State.CompletedFrame <= target + 30 &&
-               match.Status == MatchStatus.Active)
-            await match.Scene.TimerComponent.Net.WaitAsync(10);
-        var disposition = binding.AcceptInput(message);
-        Log.Info($"QA released received input match={match.MatchId} seat={seat} version={version} target={target} at={match.State.CompletedFrame} disposition={disposition}");
     }
 }

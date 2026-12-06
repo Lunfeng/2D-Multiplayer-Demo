@@ -39,11 +39,9 @@ CLAUDE.md
 Fantasy.Packages/Fantasy.Cil/Resources
 Tools/ControlCenter/data/fantasy-control.db
 
-# 本地构建输出和验收时复制的可执行产物
+# 本地构建输出和验收材料
 /Build/
-/Evidence/*/Windows*/
-/Evidence/*/DotNetRunner/
-/Evidence/**/*.pid
+/Evidence/
 
 # Unity 生成的 IDE 工程与本地 IDE 设置
 /Client/2D Multiplayer Demo/*.csproj

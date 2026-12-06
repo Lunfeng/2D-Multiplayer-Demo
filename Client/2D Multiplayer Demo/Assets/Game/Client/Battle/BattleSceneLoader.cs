@@ -11,7 +11,6 @@ namespace Game.Client
         private sealed class LoadRequest
         {
             public string SceneKey;
-            public double ActivateAt;
             public Action<BattleSceneView> Ready;
             public Action<string> Failed;
             public bool Cancelled;
@@ -26,30 +25,20 @@ namespace Game.Client
         public bool IsLoading => _queued != null || _loading != null && !_loading.Cancelled;
 
         /// <summary>请求装载当前对局的地图。若上一场景尚未完全卸载，请求会排队。</summary>
-        /// <param name="activateAt">测试用激活时刻，零表示让 Unity 立即激活。</param>
-        public void Load(string sceneKey, double activateAt, Action<BattleSceneView> ready, Action<string> failed)
+        public void Load(string sceneKey, Action<BattleSceneView> ready, Action<string> failed)
         {
             Cancel();
-            _queued = new LoadRequest { SceneKey = sceneKey, ActivateAt = activateAt, Ready = ready, Failed = failed };
+            _queued = new LoadRequest { SceneKey = sceneKey, Ready = ready, Failed = failed };
             StartNextLoad();
         }
 
-        /// <summary>解除测试中的激活等待。生产加载直接走 Unity 正常激活。</summary>
-        public void Tick(double now)
-        {
-            if (_loading != null && _operation != null && now >= _loading.ActivateAt && !_operation.allowSceneActivation)
-                _operation.allowSceneActivation = true;
-        }
-
-        /// <summary>使当前加载失去绑定资格。Unity 无法撤销 Additive 加载，先放行激活，再卸载它自己的句柄。</summary>
+        /// <summary>使当前加载失去绑定资格。Additive 加载完成后会卸载对应场景。</summary>
         public void Cancel()
         {
             _queued = null;
             if (_loading != null)
             {
                 _loading.Cancelled = true;
-                if (_operation != null)
-                    _operation.allowSceneActivation = true;
                 return;
             }
             if (_operation == null)
@@ -69,7 +58,6 @@ namespace Game.Client
                 _operation = SceneManager.LoadSceneAsync(request.SceneKey, LoadSceneMode.Additive);
                 if (_operation == null)
                     throw new InvalidOperationException("Unity 没有创建场景加载操作。");
-                _operation.allowSceneActivation = request.ActivateAt <= 0;
                 _operation.completed += CompleteLoad;
             }
             catch (Exception error)

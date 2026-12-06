@@ -1,9 +1,0 @@
-ROOM-01 account=room-f84ef64346e5 majorityCount=1
-match=1281 room=1281 outcome=3 score=300:300 finalFrame=9090 results=1 rewards=4 readConcern=majority
-  player=1281 coins=5 ledgerVersion=1 current=10/2
-  player=1282 coins=5 ledgerVersion=1 current=10/2
-  player=1283 coins=5 ledgerVersion=1 current=5/1
-  player=1284 coins=5 ledgerVersion=1 current=10/2
-match=1283 room=1282 outcome=1 score=300:271 finalFrame=9090 results=1 rewards=2 readConcern=majority
-  player=1286 coins=10 ledgerVersion=1 current=15/2
-  player=1287 coins=2 ledgerVersion=1 current=7/2

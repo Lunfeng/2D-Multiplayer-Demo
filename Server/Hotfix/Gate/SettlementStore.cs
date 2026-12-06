@@ -20,8 +20,6 @@ public sealed class SettlementStore
     private readonly IMongoDatabase _database;
     private readonly IMongoCollection<AccountDocument> _accounts;
     private readonly IMongoCollection<BsonDocument> _results, _rewards;
-    private bool _abortOnce = DemoQaOptions.AbortSettlement;
-    private bool _unknownOnce = DemoQaOptions.UnknownSettlement;
 
     /// <summary>绑定 Gate 数据库及事务涉及的三个集合。</summary>
     public SettlementStore(IMongoDatabase database)
@@ -46,8 +44,6 @@ public sealed class SettlementStore
         var document = Encode(match);
         if (existingOnly)
             return await ReadCommitted(match, document);
-        var before = _abortOnce ? await ReadRollbackState(match) : null;
-        bool injectedAbort = false;
         try
         {
             using var session = await _database.Client.StartSessionAsync();
@@ -77,12 +73,6 @@ public sealed class SettlementStore
                         new FindOneAndUpdateOptions<AccountDocument> { ReturnDocument = ReturnDocument.After }, cancellation);
                     if (account == null)
                         throw new InvalidDataException($"Invalid reward account {player.PlayerId}.");
-                    if (_abortOnce)
-                    {
-                        _abortOnce = false;
-                        injectedAbort = true;
-                        throw new TimeoutException("QA aborted after the first account update.");
-                    }
                     var reward = new Reward(player.PlayerId, coins, outcome, account.Balance, account.BalanceVersion);
                     await _rewards.InsertOneAsync(transaction, new BsonDocument
                     {
@@ -93,22 +83,10 @@ public sealed class SettlementStore
                 }
                 return new SettlementReceipt(rewards.ToArray());
             }, options);
-            if (_unknownOnce)
-            {
-                _unknownOnce = false;
-                throw new TimeoutException("QA made the completed transaction outcome unavailable to its caller.");
-            }
             return result;
         }
         catch (Exception error) when (error is MongoException or TimeoutException)
         {
-            if (injectedAbort)
-            {
-                var after = await ReadRollbackState(match);
-                Log.Info($"QA rollback majority reads match={match.MatchId} before={before} after={after} identical={before == after}");
-                if (before != after)
-                    throw new InvalidDataException($"Settlement rollback changed data for {match.MatchId}.");
-            }
             // 事务超时也可能已经提交成功。先用多数派读核对结果和流水，再决定是否需要重试。
             var committed = await ReadCommitted(match, document);
             if (committed == null)
@@ -119,18 +97,6 @@ public sealed class SettlementStore
             Log.Info($"Settlement majority read confirmed match={match.MatchId}: {error.Message}");
             return committed;
         }
-    }
-
-    /// <summary>收集多数派可见的结果、流水和账号余额版本，用于核对故障注入前后的事务原子性。</summary>
-    private async Task<string> ReadRollbackState(MatchResult match)
-    {
-        var filter = Builders<AccountDocument>.Filter.In(row => row.PlayerId, match.Roster.Select(row => row.PlayerId));
-        var accounts = await _accounts.WithReadConcern(ReadConcern.Majority).Find(filter)
-            .SortBy(row => row.PlayerId).ToListAsync();
-        var results = await _results.WithReadConcern(ReadConcern.Majority).CountDocumentsAsync(Id(match.MatchId));
-        var rewards = await _rewards.WithReadConcern(ReadConcern.Majority)
-            .CountDocumentsAsync(new BsonDocument("matchId", match.MatchId));
-        return $"results:{results},rewards:{rewards},accounts:{string.Join('|', accounts.Select(row => $"{row.PlayerId}/{row.Balance}/{row.BalanceVersion}"))}";
     }
 
     /// <summary>按多数派读取原结果和奖励回执，验证冻结字段并恢复逐人余额。</summary>

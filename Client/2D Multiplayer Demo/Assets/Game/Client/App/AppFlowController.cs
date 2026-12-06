@@ -27,11 +27,6 @@ namespace Game.Client
         private SettlementData _settlement;
         private ulong _closeRequest;
         private readonly System.Collections.Generic.HashSet<long> _closedSettlements = new();
-#if DEVELOPMENT_BUILD
-        internal bool QaSnapshotFirst;
-        private RoomData _qaHeldRoom;
-#endif
-        public BattleConnection Battle => _battle;
         private long _player, _balance, _balanceVersion;
         private Guid _operation;
         private RoomData _room => _roomModel.Current;
@@ -131,30 +126,13 @@ namespace Game.Client
                         ((Action)item.Payload)();
                         break;
                     case NetEventKind.Room:
-                        var incomingRoom = (RoomData)item.Payload;
-#if DEVELOPMENT_BUILD
-                        if (QaSnapshotFirst && incomingRoom.MatchId != 0)
-                        {
-                            _qaHeldRoom = incomingRoom;
-                            break;
-                        }
-#endif
-                        ApplyRoom(incomingRoom, false);
+                        ApplyRoom((RoomData)item.Payload, false);
                         break;
                     case NetEventKind.Snapshot:
                         var snapshot = (Game.Battle.Core.BattleSnapshot)item.Payload;
                         if (_closedSettlements.Contains(snapshot.MatchId) || _settlement?.MatchId == snapshot.MatchId)
                             break;
                         _battle.OnBattleEvent(item);
-#if DEVELOPMENT_BUILD
-                        if (QaSnapshotFirst && _qaHeldRoom != null)
-                        {
-                            QaSnapshotFirst = false;
-                            ApplyRoom(_qaHeldRoom, false);
-                            _qaHeldRoom = null;
-                            Debug.Log("QA delivered frame 0 snapshot before active room view.");
-                        }
-#endif
                         break;
                     case NetEventKind.Frame:
                         _battle.OnBattleEvent(item);
@@ -408,9 +386,6 @@ namespace Game.Client
             _settlement = null;
             _closeRequest = 0;
             _closedSettlements.Clear();
-#if DEVELOPMENT_BUILD
-            _qaHeldRoom = null;
-#endif
             _battle.Clear();
             _busy = false;
             Page = ClientPage.Login;

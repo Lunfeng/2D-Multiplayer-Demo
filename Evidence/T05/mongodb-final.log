@@ -1,8 +1,0 @@
-match=1025 room=1025 outcome=3 score=300:300 finalFrame=9090 hash=6681f395327a9938 results=1 rewards=4 readConcern=majority
-  player=1025 team=1 coins=5 ledgerVersion=1 current=10/2
-  player=1026 team=2 coins=5 ledgerVersion=1 current=10/2
-  player=1027 team=1 coins=5 ledgerVersion=1 current=5/1
-  player=1028 team=2 coins=5 ledgerVersion=1 current=10/2
-match=1028 room=1027 outcome=1 score=300:291 finalFrame=9090 hash=accd1edd696bf7a2 results=1 rewards=2 readConcern=majority
-  player=1032 team=1 coins=10 ledgerVersion=1 current=15/2
-  player=1033 team=2 coins=2 ledgerVersion=1 current=7/2

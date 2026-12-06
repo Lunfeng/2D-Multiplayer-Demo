@@ -1,3 +1,0 @@
-hash - Hash first differs at frame 240: 7de142ec9f517fcf versus 0000000000000000, byte=-1.
-event - Events first differ at frame 240, index 1:  versus {   "kind": "Altered" }.
-missing - Frame sequence first differs at 240: left=240, right=241.

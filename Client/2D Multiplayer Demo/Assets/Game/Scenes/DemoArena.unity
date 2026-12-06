@@ -210,7 +210,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 12106614}
-  - component: {fileID: 12106613}
   m_Layer: 0
   m_Name: Spawn 3
   m_TagString: Untagged
@@ -218,21 +217,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &12106613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 12106612}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 3
-  PointId: 0
 --- !u!4 &12106614
 Transform:
   m_ObjectHideFlags: 0
@@ -858,7 +842,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 184947627}
-  - component: {fileID: 184947626}
   m_Layer: 0
   m_Name: Spawn 0
   m_TagString: Untagged
@@ -866,21 +849,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &184947626
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 184947625}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 0
-  PointId: 0
 --- !u!4 &184947627
 Transform:
   m_ObjectHideFlags: 0
@@ -1407,7 +1375,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 299280689}
-  - component: {fileID: 299280688}
   m_Layer: 0
   m_Name: Spawn 1
   m_TagString: Untagged
@@ -1415,21 +1382,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &299280688
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 299280687}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 1
-  PointId: 0
 --- !u!4 &299280689
 Transform:
   m_ObjectHideFlags: 0
@@ -1639,7 +1591,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 347063809}
-  - component: {fileID: 347063808}
   m_Layer: 0
   m_Name: Spawn 5
   m_TagString: Untagged
@@ -1647,21 +1598,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &347063808
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 347063807}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 5
-  PointId: 0
 --- !u!4 &347063809
 Transform:
   m_ObjectHideFlags: 0
@@ -4724,7 +4660,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1310747304}
-  - component: {fileID: 1310747303}
   m_Layer: 0
   m_Name: Maximum
   m_TagString: Untagged
@@ -4732,21 +4667,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1310747303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1310747302}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 1
-  Seat: 0
-  PointId: 0
 --- !u!4 &1310747304
 Transform:
   m_ObjectHideFlags: 0
@@ -5087,7 +5007,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1440466997}
-  - component: {fileID: 1440466996}
   m_Layer: 0
   m_Name: Minimum
   m_TagString: Untagged
@@ -5095,21 +5014,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1440466996
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1440466995}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 0
-  Seat: 0
-  PointId: 0
 --- !u!4 &1440466997
 Transform:
   m_ObjectHideFlags: 0
@@ -5253,7 +5157,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1524109920}
-  - component: {fileID: 1524109919}
   m_Layer: 0
   m_Name: Spawn 4
   m_TagString: Untagged
@@ -5261,21 +5164,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1524109919
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1524109918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 4
-  PointId: 0
 --- !u!4 &1524109920
 Transform:
   m_ObjectHideFlags: 0
@@ -6566,7 +6454,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1812135864}
-  - component: {fileID: 1812135863}
   m_Layer: 0
   m_Name: Pickup 10
   m_TagString: Untagged
@@ -6574,21 +6461,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1812135863
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1812135862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 3
-  Seat: 0
-  PointId: 10
 --- !u!4 &1812135864
 Transform:
   m_ObjectHideFlags: 0
@@ -8781,7 +8653,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2075925404}
-  - component: {fileID: 2075925403}
   m_Layer: 0
   m_Name: Spawn 2
   m_TagString: Untagged
@@ -8789,21 +8660,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2075925403
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2075925402}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 065ff1d7c29f0d14d9f314089c8dd131, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Kind: 2
-  Seat: 2
-  PointId: 0
 --- !u!4 &2075925404
 Transform:
   m_ObjectHideFlags: 0
