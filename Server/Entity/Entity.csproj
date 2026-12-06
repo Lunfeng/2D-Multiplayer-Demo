@@ -14,4 +14,9 @@
     <Compile Include="../../Client/2D Multiplayer Demo/Assets/Game/Network/BattleWire.cs" Link="Protocol/BattleWire.cs" />
     <AdditionalFiles Include="../Main/Fantasy.config" SourceItemGroup="FantasyConfig" />
   </ItemGroup>
+  <Target Name="ExcludeEntityFantasyConfigFromOutput" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Remove="Fantasy.config;$(ProjectDir)Fantasy.config" />
+    </ItemGroup>
+  </Target>
 </Project>

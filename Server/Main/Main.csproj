@@ -10,9 +10,26 @@
     <ProjectReference Include="../Entity/Entity.csproj" />
     <ProjectReference Include="../Hotfix/Hotfix.csproj" />
     <None Update="Fantasy.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Deployment/start-server.cmd" TargetPath="start-server.cmd" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Deployment/Start-LocalMongo.ps1" TargetPath="Start-LocalMongo.ps1" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../Client/2D Multiplayer Demo/Assets/Game/Config/Resources/BattleConfig/*"
              Exclude="../../Client/2D Multiplayer Demo/Assets/Game/Config/Resources/BattleConfig/*.meta"
              Link="BattleConfig/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="IncludeMongoDBInWindowsPublish" AfterTargets="ComputeFilesToPublish"
+          Condition="'$(OS)' == 'Windows_NT' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <PropertyGroup>
+      <MongoDBPackageCache>$(MSBuildProjectDirectory)\..\..\Build\MongoDBPackages</MongoDBPackageCache>
+      <MongoDBBundleDirectory>$(MongoDBPackageCache)\payload</MongoDBBundleDirectory>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Deployment\Prepare-MongoPackage.ps1&quot; -CacheDirectory &quot;$(MongoDBPackageCache)&quot; -BundleDirectory &quot;$(MongoDBBundleDirectory)&quot;" />
+    <ItemGroup>
+      <MongoDBPublishFile Include="$(MongoDBBundleDirectory)\**\*" />
+      <ResolvedFileToPublish Include="@(MongoDBPublishFile)">
+        <RelativePath>MongoDB\%(MongoDBPublishFile.RecursiveDir)%(MongoDBPublishFile.Filename)%(MongoDBPublishFile.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>

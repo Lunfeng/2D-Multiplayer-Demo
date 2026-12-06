@@ -17,7 +17,7 @@ namespace Game.Client
         [SerializeField] private LobbyPageView lobbyView;
         [SerializeField] private RoomPageView roomView;
         [SerializeField] private SettlementPageView settlementView;
-        [SerializeField] private string endpoint = "127.0.0.1:20000";
+        [SerializeField] private string endpoint = "127.0.0.1:8081";
         [SerializeField] private Text feedback;
         private readonly RoomModel _roomModel = new();
         private RoomPageController _roomController;
