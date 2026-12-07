@@ -11,9 +11,9 @@
 .\start-server.cmd
 ```
 
-1. **打包。** `publish-server.cmd` 将服务端、`Fantasy.config`、战斗配置、启动脚本和 MongoDB 工具一起输出到 `Build\Server`。首次打包会下载并校验 MongoDB，后续使用缓存。
+1. **打包。** `publish-server.cmd` 将服务端及其 .NET 运行时、`Fantasy.config`、战斗配置、启动脚本和 MongoDB 工具一起输出到 `Build\Server`。首次打包会下载并校验 MongoDB，后续使用缓存。
 2. **本机启动。** 根目录的 `start-server.cmd` 会调用 `Build\Server\start-server.cmd`。看到 `Gate account and room services are ready.` 后，客户端可以连接 `127.0.0.1:8081`（KCP / UDP）。
-3. **发布到另一台机器。** 复制整个 `Build\Server` 目录。目标 Windows x64 机器安装 **.NET 9 Runtime** 后，在复制好的目录里运行 `start-server.cmd`。服务器供其他电脑连接时，先按下文的局域网配置更新服务端和客户端地址。
+3. **发布到另一台机器。** 复制整个 `Build\Server` 目录。目标 Windows x64 机器不需要另装 .NET Runtime；在复制好的目录里运行 `start-server.cmd`。服务器供其他电脑连接时，先按下文的局域网配置更新服务端和客户端地址。
 
 默认配置下，启动脚本使用发布目录内的 `MongoDB` 工具启动或复用副本集 `multiplayer-demo`。首次启动会初始化副本集，等它可写后再启动 Fantasy。账号和金币数据保存在 `%LOCALAPPDATA%\2DMultiplayerDemo\mongo`。关闭游戏服务端后，MongoDB 仍在后台运行。
 
@@ -89,7 +89,7 @@ dotnet run --project Server/Main/Main.csproj -c Release -- -m Develop
 运行已发布的服务端时，在 `Build\Server` 目录执行：
 
 ```powershell
-dotnet Server.Main.dll -m Release --pid 1
+.\Server.Main.exe -m Release --pid 1
 ```
 
 如果配置指向其他 MongoDB，用发布目录内的 `Fantasy.config` 设置连接地址，并先确认该数据库已运行且支持事务。
