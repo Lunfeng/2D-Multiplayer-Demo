@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0" || exit /b 1
 
-dotnet publish "Server\Main\Main.csproj" -c Release -r win-x64 --self-contained false -o "Build\Server"
+dotnet publish "Server\Main\Main.csproj" -c Release -r win-x64 --self-contained true -o "Build\Server"
 set "publishExit=%errorlevel%"
 popd
 

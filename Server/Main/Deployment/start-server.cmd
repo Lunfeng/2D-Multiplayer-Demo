@@ -1,7 +1,7 @@
 @echo off
 setlocal
-if not exist "%~dp0Server.Main.dll" (
-    echo Server.Main.dll is missing. Publish the server first. >&2
+if not exist "%~dp0Server.Main.exe" (
+    echo Server.Main.exe is missing. Publish the server with publish-server.cmd first. >&2
     set "serverExit=1"
     goto startupFailed
 )
@@ -14,7 +14,7 @@ pushd "%~dp0" || (
     set "serverExit=1"
     goto startupFailed
 )
-dotnet Server.Main.dll -m Release --pid 1
+"%~dp0Server.Main.exe" -m Release --pid 1
 set "serverExit=%errorlevel%"
 popd
 if not "%serverExit%"=="0" goto startupFailed
