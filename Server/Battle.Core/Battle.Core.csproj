@@ -5,6 +5,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Runtime/**/*.cs" />
+    <Compile Include="*.cs" />
+    <Compile Include="../../Shared/com.game.battle-core/Runtime/*.cs" />
   </ItemGroup>
 </Project>

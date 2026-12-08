@@ -1,11 +1,10 @@
+using System.Collections.Concurrent;
 using Fantasy.Entitas;
 using Fantasy.Network;
 using Game.Network;
 
 namespace Game.Server.Gate;
 
-/// <summary>账号在 Gate 的余额投影，金币量与对应的持久化单调版本成对保存。</summary>
-public readonly record struct AccountBalance(long Coins, long Version);
 /// <summary>玩家、Fantasy 会话地址及 Gate 签发的版本构成连接身份，用于认证和精确清理。</summary>
 public readonly record struct SessionStamp(long PlayerId, long Address, ulong Version);
 /// <summary>Gate 的反向成员索引，房间 ID 与入房序号共同标识一次入房。</summary>
@@ -37,7 +36,7 @@ public sealed class GateSessionTagComponent : Entity
     public string PendingAccount;
 }
 
-/// <summary>Gate Scene 的账号和会话状态，同一场景负责登记、撤销及余额版本合并。</summary>
+/// <summary>Gate Scene 的账号和会话状态，同一场景负责登记、撤销及余额投影。</summary>
 public sealed class GateAccountComponent : Entity
 {
     /// <summary>签发的会话版本从 1 开始，0 表示未绑定。</summary>
@@ -50,7 +49,8 @@ public sealed class GateAccountComponent : Entity
     /// <summary>同名账号最近一次已提交的尝试，保留到该账号无在途请求和当前绑定为止。</summary>
     public readonly Dictionary<string, ulong> LatestBinding = new(StringComparer.Ordinal);
     public readonly Dictionary<string, int> InFlight = new(StringComparer.Ordinal);
-    public readonly Dictionary<long, AccountBalance> Balances = new();
+    public readonly Dictionary<long, long> Balances = new();
+    public readonly ConcurrentDictionary<long, SemaphoreSlim> BalanceLocks = new();
 }
 
 /// <summary>Gate Root 的房间、成员与回执索引，统一由房间组件系统提交。</summary>

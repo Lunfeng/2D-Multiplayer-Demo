@@ -10,7 +10,7 @@ namespace Game.Server.Hotfix.Gate;
 /// <summary>处理客户端登录 RPC，将账号组件的结果映射到协议响应。</summary>
 public sealed class LoginHandler : MessageRPC<C2G_LoginRequest, G2C_LoginResponse>
 {
-    /// <summary>从 Gate Scene 取得账号组件。登录成功时填写账号、余额版本和入口视图。</summary>
+    /// <summary>从 Gate Scene 取得账号组件。登录成功时填写账号、余额和入口视图。</summary>
     protected override async FTask Run(Session session, C2G_LoginRequest request, G2C_LoginResponse response, Action reply)
     {
         var accounts = session.Scene.GetComponent<GateAccountComponent>();
@@ -20,8 +20,7 @@ public sealed class LoginHandler : MessageRPC<C2G_LoginRequest, G2C_LoginRespons
             return;
 
         response.PlayerId = result.PlayerId;
-        response.Balance = result.Balance.Coins;
-        response.BalanceVersion = result.Balance.Version;
+        response.Balance = result.Balance;
         response.EntryPage = (uint)result.EntryPage;
         response.Room = result.Room;
         response.Settlement = result.Settlement;

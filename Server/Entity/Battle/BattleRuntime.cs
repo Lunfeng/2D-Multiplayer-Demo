@@ -6,20 +6,18 @@ namespace Game.Server.Battle;
 
 /// <summary>对局登记生命周期。含可查询的创建中、活动和回收后的终态。</summary>
 public enum MatchStatus : uint { Unknown, Creating, Created, Active, Finished, Failed, Aborted }
-/// <summary>服务端接收操作帧输入的结果，用于验证窗口、版本与重复行为。</summary>
-public enum InputDisposition : byte { Accepted, AlreadyReceived, BindingInactive, MatchMismatch, OutOfWindow, InvalidInput }
+/// <summary>服务端按绑定和输入序号接收操作的结果。</summary>
+public enum InputDisposition : byte { Accepted, AlreadyReceived, BindingInactive, MatchMismatch, InvalidInput }
 
 /// <summary>开局冻结的玩家、座位和初始会话版本。版本为 0 表示当时无登记会话。</summary>
 public readonly record struct FrozenSeat(long PlayerId, byte Seat, Team Team, ulong SessionVersion);
-/// <summary>输入环形缓冲中的一项，带目标逻辑帧和会话版本，避免槽重用或换绑误用旧输入。</summary>
-public readonly record struct InputSlot(int Frame, uint Sequence, ulong Version, FrameInput Input);
 /// <summary>当前确认帧接收者，校验会话版本并从快照帧的下一帧起发包。</summary>
 public readonly record struct BattleReceiver(long Address, ulong Version, int SendFromFrame);
 /// <summary>最后一帧广播后的一次冻结结果。结算重试重用其配置、名单、分数和哈希。</summary>
 public readonly record struct MatchResult(long MatchId, long RoomId, BattleConfigKey Config, int FinalFrame,
     ushort UpperScore, ushort LowerScore, BattleOutcome Outcome, ulong Hash, FrozenSeat[] Roster);
 
-/// <summary>Battle 单局内单个座位的版本、接收方和未来输入缓冲。</summary>
+/// <summary>Battle 单局内单个座位的版本、接收方和待结帧输入。</summary>
 public sealed class BattleSeat
 {
     /// <summary>最高已安装版本，低于该版本的迟到恢复请求无效。</summary>
@@ -27,8 +25,8 @@ public sealed class BattleSeat
     public readonly HashSet<ulong> RevokedVersions = new();
     public BattleInputBindingComponent Binding;
     public BattleReceiver Receiver;
-    /// <summary>槽数决定未来 12 帧接收窗口。</summary>
-    public readonly InputSlot[] Inputs = new InputSlot[12];
+    public FrameInput PendingInput;
+    public uint LastInputSequence;
 }
 
 /// <summary>通过 Fantasy 地址路由接收单个座位的专属会话输入，换绑或离线后销毁。</summary>
@@ -60,7 +58,9 @@ public sealed class BattleMatch
     public BattleRegistryComponent Registry;
     public BattleConfig Config;
     public BattleState State;
-    public ulong Hash;
+    public byte[] SyncBytes;
+    public ulong SyncHash;
+    public long StartAtMs, EndAtMs;
     public FrozenSeat[] Roster = Array.Empty<FrozenSeat>();
     public readonly BattleSeat[] Seats = { new(), new(), new(), new(), new(), new() };
     public readonly List<BattleEvent> Events = new();

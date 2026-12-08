@@ -69,7 +69,6 @@ public static class BattleRegistryComponentSystem
         try
         {
             match.State = BattleSimulation.CreateInitial(id, config, mask, seed);
-            match.Hash = BattleStateCodec.ComputeHash(match.State);
             var scene = await Scene.CreateSubScene(registry.Scene, registry.Scene.SceneType);
             if (scene == null)
                 throw new InvalidOperationException("Battle SubScene creation returned no scene.");
@@ -118,7 +117,11 @@ public static class BattleRegistryComponentSystem
     {
         if (match.Status != MatchStatus.Created)
             return match.Status;
-        var snapshot = BattleStateCodec.Encode(match.State);
+        long activatedAtMs = Fantasy.Helper.TimeHelper.Now;
+        int tickRate = match.Config.Rules.TickRate;
+        match.StartAtMs = activatedAtMs + ((match.State.LastPrepareFrame + 1L) * 1000 + tickRate - 1) / tickRate;
+        match.EndAtMs = activatedAtMs + (match.State.LastBattleFrame * 1000L + tickRate - 1) / tickRate;
+        BattleSystem.CaptureSyncState(match);
         foreach (var receiver in receivers)
         {
             int index = Array.FindIndex(match.Roster, player => player.PlayerId == receiver.PlayerId);
@@ -131,14 +134,14 @@ public static class BattleRegistryComponentSystem
                 runtime.RevokedVersions.Contains(binding.Version) || (match.LeftMask & (1 << seat)) != 0)
                 continue;
             // 先发送第 0 帧快照，再为该会话启用输入和第 1 帧起的广播。
-            BattleSystem.PushSnapshot(match, seat, receiver.GateSessionAddress, SnapshotPurpose.Start, 0, snapshot);
+            BattleSystem.PushSnapshot(match, seat, receiver.GateSessionAddress, SnapshotPurpose.Start, 0);
             binding.Enabled = true;
             runtime.Receiver = new BattleReceiver(receiver.GateSessionAddress, binding.Version, 1);
         }
         match.ActivatedAt = now;
         match.Status = MatchStatus.Active;
         registry.Active.Add(match.MatchId);
-        Log.Info($"Battle activated match={match.MatchId} frame=0 hash={match.Hash:x16}");
+        Log.Info($"Battle activated match={match.MatchId} frame=0 hash={match.SyncHash:x16}");
         return match.Status;
     }
 

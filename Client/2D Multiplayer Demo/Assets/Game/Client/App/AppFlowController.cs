@@ -27,7 +27,7 @@ namespace Game.Client
         private SettlementData _settlement;
         private ulong _closeRequest;
         private readonly System.Collections.Generic.HashSet<long> _closedSettlements = new();
-        private long _player, _balance, _balanceVersion;
+        private long _player, _balance;
         private Guid _operation;
         private RoomData _room => _roomModel.Current;
 
@@ -138,11 +138,10 @@ namespace Game.Client
                         _battle.OnBattleEvent(item);
                         break;
                     case NetEventKind.Balance:
-                        var balance = ((long Player, long Coins, long Version))item.Payload;
-                        if (balance.Player == _player && balance.Version > _balanceVersion)
+                        var balance = ((long Player, long Coins))item.Payload;
+                        if (balance.Player == _player)
                         {
                             _balance = balance.Coins;
-                            _balanceVersion = balance.Version;
                             Render();
                         }
                         break;
@@ -238,7 +237,6 @@ namespace Game.Client
 
             _player = result.Value.PlayerId;
             _balance = result.Value.Balance;
-            _balanceVersion = result.Value.BalanceVersion;
             Page = ClientPage.Lobby;
             if (result.Value.Room != null)
             {
@@ -430,11 +428,6 @@ namespace Game.Client
             _busy = false;
             _settlement = settlement;
             _closeRequest = 0;
-            if (settlement.BalanceVersion >= _balanceVersion)
-            {
-                _balanceVersion = settlement.BalanceVersion;
-                _balance = settlement.Balance;
-            }
             Page = ClientPage.Settlement;
             Render();
         }

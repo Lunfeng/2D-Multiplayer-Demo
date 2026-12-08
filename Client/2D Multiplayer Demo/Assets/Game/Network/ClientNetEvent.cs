@@ -62,17 +62,17 @@ namespace Game.Network
         public MemberData Find(long playerId) => Array.Find(Members, member => member.PlayerId == playerId);
     }
 
-    /// <summary>可在主线程及页面之间传递的结算结果，金额和余额版本由 Gate 提交。</summary>
+    /// <summary>可在主线程及页面之间传递的结算结果，金额和发奖时的余额由 Gate 提交。</summary>
     public sealed class SettlementData
     {
-        public long RoomId, MatchId, Balance, BalanceVersion;
+        public long RoomId, MatchId, Balance;
         public int FinalFrame, Reward;
         public uint UpperScore, LowerScore, Outcome;
 
         /// <summary>复制结算协议，无结果时返回 null。</summary>
         public static SettlementData Copy(SettlementView view) => view == null ? null : new SettlementData
         {
-            RoomId = view.RoomId, MatchId = view.MatchId, Balance = view.Balance, BalanceVersion = view.BalanceVersion,
+            RoomId = view.RoomId, MatchId = view.MatchId, Balance = view.Balance,
             FinalFrame = view.FinalFrame, Reward = view.RewardCoins, UpperScore = view.UpperScore,
             LowerScore = view.LowerScore, Outcome = view.PlayerOutcome
         };
@@ -90,7 +90,7 @@ namespace Game.Network
     /// <summary>登录成功后的入口投影，由 GameConnection 从回包复制。</summary>
     public sealed class LoginData
     {
-        public long PlayerId, Balance, BalanceVersion;
+        public long PlayerId, Balance;
         public EntryPage Entry;
         public RoomData Room;
         public SettlementData Settlement;

@@ -33,14 +33,14 @@ namespace Game.Client
         private readonly GameConnection _network;
         private readonly BattleSceneLoader _sceneLoader = new();
         private readonly BattleInputSampler _input = new();
-        private readonly SortedDictionary<int, ConfirmedFrame> _pending = new();
+        private readonly SortedDictionary<int, BattleFrameUpdate> _pending = new();
         private BattleSnapshot _candidate;
         private RoomData _room;
         private long _player;
         private uint _sequence;
-        private int _latestFrame, _lastTarget;
-        private double _frameAt;
-        private bool _manual, _resumeAck, _firstAfterRestore, _leaving, _leaveInFlight;
+        private const double InputInterval = 1.0 / 30;
+        private double _nextInputAt;
+        private bool _manual, _resumeAck, _leaving, _leaveInFlight;
         private ulong _resumeRequest, _resyncRequest;
         private int _discardedThrough, _resyncFrom;
         private double _verifiedAt, _retryAt, _now;
@@ -87,12 +87,12 @@ namespace Game.Client
             ForgetBufferedCandidate();
         }
 
-        /// <summary>清除未获得进场资格的快照、确认帧及其时钟基准。</summary>
+        /// <summary>清除未获得进场资格的快照和确认帧。</summary>
         private void ForgetBufferedCandidate()
         {
             _candidate = null;
             _pending.Clear();
-            _latestFrame = _discardedThrough = 0;
+            _discardedThrough = 0;
         }
 
         private BattleSceneView _view;
@@ -175,7 +175,7 @@ namespace Game.Client
             if (item.Kind == NetEventKind.Snapshot)
                 OnSnapshot((BattleSnapshot)item.Payload);
             else if (item.Kind == NetEventKind.Frame)
-                OnFrame((ConfirmedFrame)item.Payload);
+                OnFrame((BattleFrameUpdate)item.Payload);
         }
 
         /// <summary>按快照用途分别验证开局、手动重连和在线恢复的授权及覆盖范围。</summary>
@@ -199,9 +199,9 @@ namespace Game.Client
                 if (Recovering && Runner != null && snapshot.MatchId == MatchId && snapshot.RequestId == _resyncRequest &&
                     snapshot.CompletedFrame >= Math.Max(_discardedThrough, Runner.Verified.CompletedFrame))
                 {
-                    if (!Runner.Restore(snapshot, out var error))
+                    if (!Runner.Restore(snapshot))
                     {
-                        FailSnapshot(snapshot, error);
+                        Debug.LogWarning($"Invalid resync snapshot match={MatchId} frame={snapshot.CompletedFrame}");
                         return;
                     }
                     DropThrough(snapshot.CompletedFrame);
@@ -209,16 +209,10 @@ namespace Game.Client
                     Phase = _view == null ? BattleClientPhase.LoadingMap : BattleClientPhase.Running;
                     _resyncRequest = 0;
                     _discardedThrough = 0;
-                    _firstAfterRestore = true;
-                    _verifiedAt = _now;
-                    if (_latestFrame <= snapshot.CompletedFrame)
-                    {
-                        _latestFrame = snapshot.CompletedFrame;
-                        _frameAt = _verifiedAt;
-                    }
+                    _verifiedAt = Time.realtimeSinceStartupAsDouble;
 
                     Debug.Log($"Resync accepted match={MatchId} seat={Seat} completed={snapshot.CompletedFrame}");
-                    _view?.Render(Runner, Seat, Array.Empty<BattleEvent>());
+                    _view?.Render(Runner.Verified, Seat, Array.Empty<BattleEvent>());
                 }
                 return;
             }
@@ -234,27 +228,22 @@ namespace Game.Client
         }
 
         /// <summary>缓冲与当前对局匹配的确认帧，溢出时记录恢复快照必须覆盖的最高帧。</summary>
-        private void OnFrame(ConfirmedFrame frame)
+        private void OnFrame(BattleFrameUpdate frame)
         {
             long expected = Runner?.Verified.MatchId ?? _candidate?.MatchId ?? _room?.MatchId ?? 0;
             if ((_manual && _resumeRequest == 0) || Failed || expected == 0 || expected != frame.MatchId ||
-                frame.Commands.Frame <= (Runner?.Verified.CompletedFrame ?? 0))
+                frame.Frame <= (Runner?.Verified.CompletedFrame ?? 0))
                 return;
             // 溢出时记录丢弃上限。恢复后从快照的下一帧继续，跳过已经被快照覆盖的缺口。
-            if (_pending.Count >= 120 && !_pending.ContainsKey(frame.Commands.Frame))
+            if (_pending.Count >= 120 && !_pending.ContainsKey(frame.Frame))
             {
-                _discardedThrough = Math.Max(_discardedThrough, Math.Max(frame.Commands.Frame, _pending.Keys.Last()));
+                _discardedThrough = Math.Max(_discardedThrough, Math.Max(frame.Frame, _pending.Keys.Last()));
                 _pending.Clear();
                 if (Runner != null)
                     BeginResync();
                 return;
             }
-            _pending.TryAdd(frame.Commands.Frame, frame);
-            if (frame.Commands.Frame > _latestFrame)
-            {
-                _latestFrame = frame.Commands.Frame;
-                _frameAt = _now;
-            }
+            _pending.TryAdd(frame.Frame, frame);
         }
 
         /// <summary>匹配进场资格和权威快照后建立一次帧执行器，并请求加载地图。</summary>
@@ -269,26 +258,25 @@ namespace Game.Client
                 return;
             try
             {
-                var config = BattleRelease.Load(out var manifest);
-                var runner = new BattleFrameRunner(config, _candidate.LocalSeat);
-                if (!runner.Restore(_candidate, out var error))
+                var runner = new BattleFrameRunner(_candidate.LocalSeat);
+                if (!runner.Restore(_candidate))
                 {
-                    FailSnapshot(_candidate, error);
+                    Fail($"Invalid admission snapshot match={_candidate.MatchId} frame={_candidate.CompletedFrame}");
                     return;
                 }
+                string sceneKey = BattleRelease.SceneFor(runner.Verified);
 
                 Runner = runner;
                 AppliedSnapshots++;
                 Seat = _candidate.LocalSeat;
                 DropThrough(_candidate.CompletedFrame);
-                _latestFrame = Math.Max(_latestFrame, _candidate.CompletedFrame);
-                _verifiedAt = _frameAt = _now;
+                _verifiedAt = Time.realtimeSinceStartupAsDouble;
                 _manual = _resumeAck = false;
                 _resumeRequest = 0;
                 _candidate = null;
                 Phase = BattleClientPhase.LoadingMap;
                 MapLoads++;
-                _sceneLoader.Load(manifest.SceneKey, BindLoadedMap, OnMapLoadFailed);
+                _sceneLoader.Load(sceneKey, BindLoadedMap, OnMapLoadFailed);
                 if (_discardedThrough > Runner.Verified.CompletedFrame)
                     BeginResync();
             }
@@ -306,7 +294,7 @@ namespace Game.Client
                 Phase = BattleClientPhase.Running;
             _view.BindLeave(RaiseLeaveRequested);
             _view.SetLeaveEnabled(!_leaveInFlight);
-            _view.Render(Runner, Seat, Array.Empty<BattleEvent>());
+            _view.Render(Runner.Verified, Seat, Array.Empty<BattleEvent>());
             if (Recovering)
                 _view.SetSyncStatus("正在同步对局…");
             Debug.Log($"Battle map loaded match={MatchId} seat={Seat} buffered={_pending.Count}");
@@ -336,8 +324,7 @@ namespace Game.Client
             if (_view == null)
                 return;
 
-            var events = new List<BattleEvent>();
-            if (!VerifyBufferedFrames(events))
+            if (!ApplyBufferedFrames())
                 return;
             if (Runner.Verified.Phase != BattlePhase.Finished && now - _verifiedAt >= 1)
             {
@@ -345,8 +332,7 @@ namespace Game.Client
                 return;
             }
 
-            SendInputAndPredict();
-            _view.Render(Runner, Seat, events);
+            SendInputWhenDue();
             if (Runner.Verified.Phase == BattlePhase.Finished)
             {
                 Phase = BattleClientPhase.WaitingForSettlement;
@@ -354,57 +340,50 @@ namespace Game.Client
             }
         }
 
-        /// <summary>按预算核验连续帧。遇到缺口保留后续帧，遇到哈希失配暂停输入并请求恢复。</summary>
-        /// <returns>尚可继续预测时返回 true。</returns>
-        private bool VerifyBufferedFrames(List<BattleEvent> events)
+        /// <summary>按顺序校验和显示权威帧。遇到缺口保留后续帧。</summary>
+        private bool ApplyBufferedFrames()
         {
             for (int budget = 0; budget < 8; budget++)
             {
-                // 只核验连续确认帧。先收到的后续帧继续留在缓冲里。
                 int next = Runner.Verified.CompletedFrame + 1;
                 if (!_pending.Remove(next, out var frame))
                     break;
-                if (Runner.Confirm(frame) != ConfirmResult.Applied)
+                if (!Runner.Apply(frame))
                 {
-                    var detail = $"hash mismatch frame={next} config={Runner.Verified.Config.SimulationVersion}/{Runner.Verified.Config.MapVersion}/{Runner.Verified.Config.RulesVersion} expected={frame.StateHash:x16} actual={Runner.LastCalculatedHash:x16}";
-                    // 恢复后的第一个连续帧再失配就停止同步，避免在同一问题上循环请求快照。
-                    if (_firstAfterRestore) Fail(detail);
-                    else { Debug.LogWarning(detail); BeginResync(); }
+                    Debug.LogWarning($"Invalid authority state match={MatchId} frame={next} hash={frame.StateHash:x16}");
+                    BeginResync();
                     return false;
                 }
+
                 _verifiedAt = _now;
-                if (_firstAfterRestore)
-                    Debug.Log($"Resync confirmed match={MatchId} frame={next} hash={frame.StateHash:x16}");
-                _firstAfterRestore = false;
-                events.AddRange(Runner.Events);
+                _view.Render(Runner.Verified, Seat, frame.Events);
                 if (next == 1 || next == 90 || next % 300 == 0)
                     Debug.Log($"Battle confirmed match={MatchId} seat={Seat} frame={next} hash={frame.StateHash:x16}");
             }
-
             return true;
         }
 
-        /// <summary>只在允许发送时锁存设备输入，网络接手后记录预测输入并消费按下事件。</summary>
-        private void SendInputAndPredict()
+        /// <summary>设备状态持续采集，达到发送时间时上报最新状态和已锁存的点按。</summary>
+        private void SendInputWhenDue()
         {
             var state = Runner.Verified;
-            bool enabled = !_leaving && state.Phase == BattlePhase.Playing && state.GetPlayer(Seat).Health != 0;
+            var player = state.Players[Seat];
+            bool enabled = !_leaving && state.Phase == BattlePhase.Playing && player.Health != 0;
             _input.Read(enabled);
-            double elapsed = _now - _frameAt;
-            int estimated = _latestFrame + Mathf.Clamp((int)(elapsed * 30), 0, 8);
-            // 目标是估计的服务端帧号再加三帧。网络层接手输入后才记录预测输入并清除按下锁存。
-            int target = estimated + 3;
-            if (enabled && target > _lastTarget)
+            if (!enabled)
             {
-                var input = _input.Sample(_view.Camera, Runner.Predicted.GetPlayer(Seat).Position);
-                if (_network.SendInput(MatchId, target, ++_sequence, input))
-                {
-                    Runner.Record(target, input);
-                    _lastTarget = target;
-                    _input.Clear();
-                }
+                _nextInputAt = 0;
+                return;
             }
-            Runner.Predict(Math.Max(target, state.CompletedFrame));
+            if (_nextInputAt == 0)
+                _nextInputAt = _now;
+            if (_now < _nextInputAt)
+                return;
+            _nextInputAt += (1 + Math.Floor((_now - _nextInputAt) / InputInterval)) * InputInterval;
+
+            var input = _input.Sample(_view.Camera, player.Position);
+            if (_network.SendInput(MatchId, ++_sequence, input))
+                _input.Clear();
         }
 
         /// <summary>删除快照已覆盖的确认帧，恢复从快照后第一帧开始。</summary>
@@ -441,11 +420,6 @@ namespace Game.Client
             }
         }
 
-        /// <summary>将快照校验失败转换成同步失败，版本冲突向玩家给出专门提示。</summary>
-        private void FailSnapshot(BattleSnapshot snapshot, SnapshotError error)
-            => Fail($"snapshot match={snapshot.MatchId} frame={snapshot.CompletedFrame} error={error}",
-                error == SnapshotError.VersionMismatch ? "对局版本不兼容，请更新客户端。" : null);
-
         /// <summary>停止同步与设备输入。地图仍在加载时撤销绑定资格。</summary>
         private void Fail(string detail, string message = null)
         {
@@ -471,12 +445,12 @@ namespace Game.Client
             _pending.Clear();
             Runner = null;
             _input.Dispose();
-            _latestFrame = _lastTarget = 0;
+            _nextInputAt = 0;
             _sequence = 0;
             _discardedThrough = _resyncFrom = 0;
             AppliedSnapshots = MapLoads = 0;
             _resumeRequest = _resyncRequest = 0;
-            _manual = _resumeAck = _firstAfterRestore = _leaving = _leaveInFlight = false;
+            _manual = _resumeAck = _leaving = _leaveInFlight = false;
             SyncFailureMessage = null;
         }
     }

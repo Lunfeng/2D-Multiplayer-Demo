@@ -13,17 +13,30 @@ message BattleFrameInput
 message C2B_BattleInput // ICustomRouteMessage,BattleInputRoute
 {
     int64 MatchId = 1;
-    int32 TargetFrame = 2;
     uint32 InputSequence = 3;
     BattleFrameInput Input = 4;
+}
+message BattlePresentationEvent
+{
+    uint32 Kind = 1;
+    uint32 Seat = 2;
+    uint32 TargetSeat = 3;
+    uint32 ObjectId = 4;
+    uint32 PointId = 5;
+    uint32 Pickup = 6;
+    int32 Amount = 7;
+    int32 Health = 8;
+    uint32 UpperScore = 9;
+    uint32 LowerScore = 10;
+    uint32 Outcome = 11;
 }
 message B2C_BattleFrame // ICustomRouteMessage,BattleInputRoute
 {
     int64 MatchId = 1;
     int32 Frame = 2;
-    uint32 RetiredThisFrameMask = 3;
-    repeated BattleFrameInput Inputs = 4;
     uint64 StateHash = 5;
+    bytes StateBytes = 6;
+    repeated BattlePresentationEvent Events = 7;
 }
 message B2C_BattleSnapshot // ICustomRouteMessage,BattleInputRoute
 {

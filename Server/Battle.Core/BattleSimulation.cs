@@ -48,31 +48,6 @@ namespace Game.Battle.Core
             return state;
         }
 
-        public static BattleState Clone(BattleState source)
-        {
-            var copy = new BattleState
-            {
-                MatchId = source.MatchId,
-                Config = source.Config,
-                CompletedFrame = source.CompletedFrame,
-                Phase = source.Phase,
-                Outcome = source.Outcome,
-                LastPrepareFrame = source.LastPrepareFrame,
-                LastBattleFrame = source.LastBattleFrame,
-                UpperScore = source.UpperScore,
-                LowerScore = source.LowerScore,
-                RandomState = source.RandomState,
-                NextPickupFrame = source.NextPickupFrame,
-                NextObjectId = source.NextObjectId,
-                RosterMask = source.RosterMask,
-                RetiredMask = source.RetiredMask
-            };
-            Array.Copy(source.PlayerSlots, copy.PlayerSlots, 6);
-            copy.LiveBullets.AddRange(source.LiveBullets);
-            copy.LivePickups.AddRange(source.LivePickups);
-            return copy;
-        }
-
         public static void Step(BattleState state, BattleConfig config, in FrameCommands commands,
             List<BattleEvent> events)
         {
@@ -102,7 +77,7 @@ namespace Game.Battle.Core
             if (frame > state.LastPrepareFrame)
             {
                 state.Phase = BattlePhase.Playing;
-                // 帧内处理顺序决定最终状态和事件顺序，两端重放都遵守同一顺序。
+                // 帧内处理顺序决定最终状态和事件顺序。
                 Move(state, config, in commands, events);
                 ResolvePickups(state, config, in commands, events);
                 Fire(state, config.Rules, in commands, events);

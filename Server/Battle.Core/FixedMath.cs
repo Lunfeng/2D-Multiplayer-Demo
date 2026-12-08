@@ -5,7 +5,7 @@ namespace Game.Battle.Core
 {
     public static class FixedMath
     {
-        public const long One = 1L << 32;
+        public const long One = FixVec2.One;
 
         public static long MulRaw(long leftRaw, long rightRaw)
             => (long)((BigInteger)leftRaw * rightRaw / One);

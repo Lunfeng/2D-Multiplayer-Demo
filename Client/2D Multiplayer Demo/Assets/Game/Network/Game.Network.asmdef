@@ -3,6 +3,6 @@
   "rootNamespace": "Game.Network",
   "references": [
     "Fantasy.Unity",
-    "Battle.Core"
+    "Battle.Sync"
   ]
 }

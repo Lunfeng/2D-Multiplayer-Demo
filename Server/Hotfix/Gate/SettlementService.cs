@@ -6,7 +6,6 @@ using Game.Battle.Core;
 using Game.Network;
 using Game.Server.Battle;
 using Game.Server.Gate;
-using MongoDB.Driver;
 
 namespace Game.Server.Hotfix.Gate;
 
@@ -64,14 +63,38 @@ public static class SettlementService
     /// <summary>等待持久化回执，首次成功后发布 Gate 投影。无开局登记时仅查历史回执。</summary>
     private static async FTask<GameError> Commit(Scene scene, GateMatch known, MatchResult result)
     {
-        var persistence = scene.GetComponent<GatePersistenceComponent>();
+        var database = scene.GetComponent<GatePersistenceComponent>().Database;
         try
         {
-            var receipt = await persistence.Settlements.Commit(result, known == null);
-            if (receipt == null)
-                return GameError.MatchUnavailable;
-            if (known != null && !known.Settled)
-                Publish(scene, known, result, receipt);
+            if (known == null)
+                return await database.IsMatchComplete(result) ? GameError.None : GameError.MatchUnavailable;
+
+            await database.RecordMatchResult(result);
+            var accounts = scene.GetComponent<GateAccountComponent>();
+            var rewards = new List<Reward>(result.Roster.Length);
+            foreach (var player in result.Roster.OrderBy(entry => entry.PlayerId))
+            {
+                var balanceLock = accounts.GetBalanceLock(player.PlayerId);
+                long balance;
+                await balanceLock.WaitAsync();
+                try
+                {
+                    var reward = await database.ApplyReward(result, player);
+                    rewards.Add(reward.Receipt);
+                    balance = reward.CurrentBalance;
+                    accounts.Balances[player.PlayerId] = balance;
+                }
+                finally
+                {
+                    balanceLock.Release();
+                }
+
+                if (accounts.TryGetBinding(player.PlayerId, out var binding) && !binding.Session.IsDisposed)
+                    binding.Session.Send(new G2C_AccountBalanceChanged { PlayerId = player.PlayerId, Balance = balance });
+            }
+
+            await database.CompleteMatch(result.MatchId);
+            Publish(scene, known, result, rewards);
             return GameError.None;
         }
         catch (SettlementConflict) { return GameError.MatchConflict; }
@@ -80,7 +103,7 @@ public static class SettlementService
             Log.Error(failure);
             return GameError.MatchConflict;
         }
-        catch (Exception failure) when (failure is MongoException or TimeoutException)
+        catch (GateDatabaseException failure)
         {
             Log.Warning(failure.Message);
             return GameError.DatabaseUnavailable;
@@ -95,17 +118,16 @@ public static class SettlementService
                .SequenceEqual(result.Roster.Select(entry => (entry.PlayerId, entry.Seat, entry.Team)));
 
     /// <summary>同步投影已持久化结算并下发消息。先发 MatchFinished，再广播房间版本。</summary>
-    private static void Publish(Scene scene, GateMatch match, MatchResult result, SettlementReceipt receipt)
+    private static void Publish(Scene scene, GateMatch match, MatchResult result, List<Reward> rewards)
     {
         var accounts = scene.GetComponent<GateAccountComponent>();
         var rooms = scene.GetComponent<GateRoomComponent>();
         match.Settled = true;
         match.Status = MatchStatus.Finished;
         bool sameMatch = rooms.TryApplyMatchSettlement(match, out var room);
-        foreach (var reward in receipt.Rewards)
+        foreach (var reward in rewards)
         {
             long player = reward.Player;
-            accounts.ApplyBalance(player, new AccountBalance(reward.Balance, reward.Version));
             accounts.TryGetBinding(player, out var binding);
             if (binding != null)
                 GateBattleRoute.Remove(binding, match.Id);
@@ -114,20 +136,15 @@ public static class SettlementService
             {
                 var view = new SettlementView { MatchId = match.Id, RoomId = room.Id, FinalFrame = result.FinalFrame,
                     UpperScore = result.UpperScore, LowerScore = result.LowerScore, PlayerOutcome = reward.Outcome,
-                    RewardCoins = reward.Coins, Balance = reward.Balance, BalanceVersion = reward.Version };
+                    RewardCoins = reward.Coins, Balance = reward.Balance };
                 match.SettlementViews[player] = view;
                 if (binding != null && !binding.Session.IsDisposed)
                     binding.Session.Send(new G2C_MatchFinished { Settlement = view.DeepCopy() });
             }
-            else if (binding != null && !binding.Session.IsDisposed)
-            {
-                binding.Session.Send(new G2C_AccountBalanceChanged
-                    { PlayerId = player, Balance = reward.Balance, BalanceVersion = reward.Version });
-            }
         }
         if (sameMatch)
             rooms.Broadcast(room);
-        Log.Info($"Settlement persisted and projected match={match.Id} rewards={receipt.Rewards.Length}");
+        Log.Info($"Settlement persisted and projected match={match.Id} rewards={rewards.Count}");
     }
 }
 

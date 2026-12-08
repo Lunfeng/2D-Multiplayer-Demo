@@ -31,7 +31,8 @@ internal static class BattleRecovery
             seat.Binding = null;
         }
         seat.Receiver = default;
-        Array.Clear(seat.Inputs);
+        seat.PendingInput = default;
+        seat.LastInputSequence = 0;
     }
 
     /// <summary>匹配玩家后在帧边界换绑，先发当前快照，再启用后续确认和输入。</summary>

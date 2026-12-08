@@ -252,20 +252,20 @@ namespace Game.Network
                 new C2G_CloseSettlementRequest { RoomId = room, MatchId = match, RequestId = request },
                 reply => (reply.MatchId, RoomData.Copy(reply.Room)));
 
-        /// <summary>把输入及其目标帧和序号交给当前 Session，返回是否已接手发送。</summary>
-        public bool SendInput(long id, int frame, uint sequence, in FrameInput input)
+        /// <summary>把输入及其序号交给当前 Session，返回是否已接手发送。</summary>
+        public bool SendInput(long id, uint sequence, in FrameInput input)
         {
             if (!_connected || _session == null || _session.IsDisposed)
                 return false;
             _session.Send(new C2B_BattleInput
-                { MatchId = id, TargetFrame = frame, InputSequence = sequence, Input = BattleWire.Pack(input) });
+                { MatchId = id, InputSequence = sequence, Input = BattleWire.Pack(input) });
             return true;
         }
 
         /// <summary>登录账号并复制入口、身份、余额及可能附带的房间和结算。</summary>
         public Task<Reply<LoginData>> Login(string account)
             => Call<C2G_LoginRequest, G2C_LoginResponse, LoginData>(new C2G_LoginRequest { AccountName = account },
-                reply => new LoginData { PlayerId = reply.PlayerId, Balance = reply.Balance, BalanceVersion = reply.BalanceVersion,
+                reply => new LoginData { PlayerId = reply.PlayerId, Balance = reply.Balance,
                     Entry = (EntryPage)reply.EntryPage, Room = RoomData.Copy(reply.Room), Settlement = SettlementData.Copy(reply.Settlement) });
 
         /// <summary>以给定幂等请求 ID 创建房间。</summary>

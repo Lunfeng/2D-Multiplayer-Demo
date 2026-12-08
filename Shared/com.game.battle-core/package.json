@@ -1,7 +1,7 @@
 {
   "name": "com.game.battle-core",
   "version": "1.0.0",
-  "displayName": "Battle Core",
-  "description": "Deterministic shared battle simulation",
+  "displayName": "Battle Sync",
+  "description": "Battle input, presentation and state synchronization contracts",
   "unity": "2022.3"
 }

@@ -28,13 +28,13 @@ namespace Game.Network
         }
     }
 
-    /// <summary>接收当前账号的余额及版本通知。</summary>
+    /// <summary>接收当前账号的余额通知。</summary>
     public sealed class BalanceChangedHandler : Message<G2C_AccountBalanceChanged>
     {
-        /// <summary>复制账号 ID、余额和版本并入队。</summary>
+        /// <summary>复制账号 ID 和余额并入队。</summary>
         protected override async FTask Run(Session session, G2C_AccountBalanceChanged message)
         {
-            GameConnection.Deliver(session, NetEventKind.Balance, (message.PlayerId, message.Balance, message.BalanceVersion));
+            GameConnection.Deliver(session, NetEventKind.Balance, (message.PlayerId, message.Balance));
             await FTask.CompletedTask;
         }
     }

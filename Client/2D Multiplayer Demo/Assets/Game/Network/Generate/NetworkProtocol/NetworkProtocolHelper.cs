@@ -14,11 +14,10 @@ namespace Fantasy
 			session.Send(C2B_BattleInput_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void C2B_BattleInput(this Session session, long matchId, int targetFrame, uint inputSequence, BattleFrameInput input)
+		public static void C2B_BattleInput(this Session session, long matchId, uint inputSequence, BattleFrameInput input)
 		{
 			using var C2B_BattleInput_message = Fantasy.C2B_BattleInput.Create();
 			C2B_BattleInput_message.MatchId = matchId;
-			C2B_BattleInput_message.TargetFrame = targetFrame;
 			C2B_BattleInput_message.InputSequence = inputSequence;
 			C2B_BattleInput_message.Input = input;
 			session.Send(C2B_BattleInput_message);
@@ -29,14 +28,14 @@ namespace Fantasy
 			session.Send(B2C_BattleFrame_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void B2C_BattleFrame(this Session session, long matchId, int frame, uint retiredThisFrameMask, List<BattleFrameInput> inputs, ulong stateHash)
+		public static void B2C_BattleFrame(this Session session, long matchId, int frame, ulong stateHash, byte[] stateBytes, List<BattlePresentationEvent> events)
 		{
 			using var B2C_BattleFrame_message = Fantasy.B2C_BattleFrame.Create();
 			B2C_BattleFrame_message.MatchId = matchId;
 			B2C_BattleFrame_message.Frame = frame;
-			B2C_BattleFrame_message.RetiredThisFrameMask = retiredThisFrameMask;
-			B2C_BattleFrame_message.Inputs = inputs;
 			B2C_BattleFrame_message.StateHash = stateHash;
+			B2C_BattleFrame_message.StateBytes = stateBytes;
+			B2C_BattleFrame_message.Events = events;
 			session.Send(B2C_BattleFrame_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -238,12 +237,11 @@ namespace Fantasy
 			session.Send(G2C_AccountBalanceChanged_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void G2C_AccountBalanceChanged(this Session session, long playerId, long balance, long balanceVersion)
+		public static void G2C_AccountBalanceChanged(this Session session, long playerId, long balance)
 		{
 			using var G2C_AccountBalanceChanged_message = Fantasy.G2C_AccountBalanceChanged.Create();
 			G2C_AccountBalanceChanged_message.PlayerId = playerId;
 			G2C_AccountBalanceChanged_message.Balance = balance;
-			G2C_AccountBalanceChanged_message.BalanceVersion = balanceVersion;
 			session.Send(G2C_AccountBalanceChanged_message);
 		}
 

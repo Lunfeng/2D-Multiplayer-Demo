@@ -4,12 +4,11 @@ using Fantasy.Entitas.Interface;
 using Fantasy.Network;
 using Game.Network;
 using Game.Server.Gate;
-using MongoDB.Driver;
 
 namespace Game.Server.Hotfix.Gate;
 
 /// <summary>登录成功时携带 Gate 投影。失败时只返回协议错误码。</summary>
-public readonly record struct LoginResult(GameError Error, long PlayerId = 0, AccountBalance Balance = default,
+public readonly record struct LoginResult(GameError Error, long PlayerId = 0, long Balance = 0,
     EntryPage EntryPage = EntryPage.Lobby, RoomView Room = null, SettlementView Settlement = null);
 
 /// <summary>管理 Gate 的登录尝试、会话归属和账号余额投影。</summary>
@@ -39,12 +38,9 @@ public static class GateAccountComponentSystem
         return accounts is not null && accounts.Current.TryGetValue(playerId, out binding);
     }
 
-    /// <summary>用持久化版本合并余额。登录查库和结算可能交错，旧版本不可覆盖已应用的余额。</summary>
-    public static void ApplyBalance(this GateAccountComponent accounts, long playerId, AccountBalance balance)
-    {
-        if (!accounts.Balances.TryGetValue(playerId, out var current) || balance.Version > current.Version)
-            accounts.Balances[playerId] = balance;
-    }
+    /// <summary>登录和结算共享同一把玩家锁，锁随 Gate 组件存活。</summary>
+    public static SemaphoreSlim GetBalanceLock(this GateAccountComponent accounts, long playerId)
+        => accounts.BalanceLocks.GetOrAdd(playerId, static _ => new SemaphoreSlim(1, 1));
 
     /// <summary>清除精确匹配销毁标识的绑定并撤销战斗路由。原房成员由房间系统保留，迟到销毁不能影响新会话。</summary>
     public static void OnSessionDisposed(this GateAccountComponent accounts, SessionStamp stamp)
@@ -69,17 +65,14 @@ public static class GateAccountComponentSystem
         var name = accountName?.Trim();
         if (string.IsNullOrEmpty(name) || name.Length > 32 || name.Any(char.IsControl))
             return new LoginResult(GameError.InvalidAccount);
-        if (accounts.TryGetCurrent(session, out var previous))
-        {
-            if (!StringComparer.Ordinal.Equals(name, previous.AccountName))
-                return new LoginResult(GameError.RequestConflict);
-            return BuildLoginResult(accounts, previous);
-        }
+        accounts.TryGetCurrent(session, out var previous);
+        if (previous != null && !StringComparer.Ordinal.Equals(name, previous.AccountName))
+            return new LoginResult(GameError.RequestConflict);
 
         var tag = session.GetOrAddComponent<GateSessionTagComponent>(false);
         if (tag.Attempt != 0)
             return new LoginResult(GameError.GateNotReady);
-        if (tag.Stamp.PlayerId != 0)
+        if (previous == null && tag.Stamp.PlayerId != 0)
             return new LoginResult(GameError.SessionReplaced);
 
         var address = session.Address;
@@ -91,30 +84,43 @@ public static class GateAccountComponentSystem
 
         try
         {
-            var document = await persistence.Store.FindOrCreate(name);
-            // 数据库返回时重新检查连接和登录尝试。较早的请求可能在较新的请求绑定成功后才返回。
-            if (scene.IsDisposed || session.IsDisposed || session.Address != address || tag.Attempt != attempt ||
-                (accounts.LatestBinding.TryGetValue(name, out ulong latest) && latest > attempt))
-                return new LoginResult(GameError.SessionReplaced);
-
-            var stamp = new SessionStamp(document.PlayerId, address, accounts.NextVersion++);
-            var binding = new SessionBinding { Session = session, Stamp = stamp, AccountName = name };
-            accounts.TryGetBinding(document.PlayerId, out var replaced);
-            // 先登记新会话，再撤销旧会话。旧会话延迟销毁时会按会话标识重新检查。
-            accounts.Current[document.PlayerId] = binding;
-            accounts.LatestBinding[name] = attempt;
-            tag.Stamp = stamp;
-            accounts.ApplyBalance(document.PlayerId, new AccountBalance(document.Balance, document.BalanceVersion));
-            var result = BuildLoginResult(accounts, binding);
-            if (replaced != null && !replaced.Session.IsDisposed)
+            var database = persistence.Database;
+            long playerId = previous?.Stamp.PlayerId ?? await database.FindOrCreateAccount(name);
+            var balanceLock = accounts.GetBalanceLock(playerId);
+            await balanceLock.WaitAsync();
+            try
             {
-                MatchRecovery.Revoke(scene, replaced);
-                replaced.Session.Send(new G2C_SessionReplaced { Reason = (uint)GameError.SessionReplaced });
-                CloseReplaced(replaced).Coroutine();
+                long balance = await database.ReadBalance(playerId);
+                // 读库期间，可能已有较新的登录尝试完成绑定。
+                if (scene.IsDisposed || session.IsDisposed || session.Address != address || tag.Attempt != attempt ||
+                    (accounts.LatestBinding.TryGetValue(name, out ulong latest) && latest > attempt))
+                    return new LoginResult(GameError.SessionReplaced);
+
+                accounts.Balances[playerId] = balance;
+                if (previous != null)
+                    return BuildLoginResult(accounts, previous);
+
+                var stamp = new SessionStamp(playerId, address, accounts.NextVersion++);
+                var binding = new SessionBinding { Session = session, Stamp = stamp, AccountName = name };
+                accounts.TryGetBinding(playerId, out var replaced);
+                accounts.Current[playerId] = binding;
+                accounts.LatestBinding[name] = attempt;
+                tag.Stamp = stamp;
+                var result = BuildLoginResult(accounts, binding);
+                if (replaced != null && !replaced.Session.IsDisposed)
+                {
+                    MatchRecovery.Revoke(scene, replaced);
+                    replaced.Session.Send(new G2C_SessionReplaced { Reason = (uint)GameError.SessionReplaced });
+                    CloseReplaced(replaced).Coroutine();
+                }
+                return result;
             }
-            return result;
+            finally
+            {
+                balanceLock.Release();
+            }
         }
-        catch (Exception error) when (error is MongoException or TimeoutException)
+        catch (GateDatabaseException error)
         {
             Log.Error(error);
             return new LoginResult(GameError.DatabaseUnavailable);

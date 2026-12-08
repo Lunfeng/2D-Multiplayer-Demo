@@ -5,7 +5,6 @@ using Game.Server.Battle;
 using Game.Server.Gate;
 using Game.Server.Hotfix.Battle;
 using Game.Server.Hotfix.Gate;
-using MongoDB.Driver;
 
 namespace Game.Server.Hotfix;
 
@@ -38,20 +37,17 @@ public sealed class RootLifecycle : AsyncEventSystem<OnCreateScene>
         scene.AddComponent<GateRoomComponent>(false);
         scene.AddComponent<GateMatchesComponent>(false);
         var persistence = scene.AddComponent<GatePersistenceComponent>(false);
-        var database = (IMongoDatabase)scene.World.Database.GetDatabaseInstance;
-        persistence.Store = new GateMongoStore(database);
-        persistence.Settlements = new SettlementStore(database);
+        persistence.Database = new GateDatabaseService(scene.World.Database);
         while (!scene.IsDisposed)
         {
             try
             {
-                await persistence.Store.Initialize();
-                await persistence.Settlements.Initialize();
+                await persistence.Database.Initialize();
                 accounts.Ready = true;
                 Log.Info("Gate account and room services are ready.");
                 return;
             }
-            catch (Exception error) when (error is MongoException or TimeoutException)
+            catch (GateDatabaseException error)
             {
                 Log.Error(error);
                 await scene.TimerComponent.Net.WaitAsync(1000);

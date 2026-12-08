@@ -4,7 +4,19 @@ using Game.Battle.Core;
 
 namespace Game.Network
 {
-    /// <summary>战斗共享模拟结构与 Fantasy 协议之间的转换入口。</summary>
+    public readonly struct BattleFrameUpdate
+    {
+        public readonly long MatchId;
+        public readonly int Frame;
+        public readonly ulong StateHash;
+        public readonly byte[] StateBytes;
+        public readonly BattleEvent[] Events;
+
+        public BattleFrameUpdate(long matchId, int frame, ulong stateHash, byte[] stateBytes, BattleEvent[] events)
+            => (MatchId, Frame, StateHash, StateBytes, Events) = (matchId, frame, stateHash, stateBytes, events);
+    }
+
+    /// <summary>战斗同步数据与 Fantasy 协议之间的转换入口。</summary>
     public static class BattleWire
     {
         /// <summary>校验协议输入范围并转换成共享模拟输入。</summary>
@@ -28,22 +40,22 @@ namespace Game.Network
             Fire = (byte)input.Fire, UsePickupPressed = input.UsePickupPressed
         };
 
-        /// <summary>复制合法的确认帧及六个座位的输入，格式错误时返回 false。</summary>
-        public static bool TryFrame(B2C_BattleFrame source, out ConfirmedFrame frame)
+        /// <summary>取出权威状态并复制消息池中的事件。</summary>
+        public static bool TryFrame(B2C_BattleFrame source, out BattleFrameUpdate frame)
         {
             frame = default;
-            if (source.MatchId <= 0 || source.Frame <= 0 || source.RetiredThisFrameMask > 63 ||
-                source.Inputs == null || source.Inputs.Count != 6)
+            if (source.MatchId <= 0 || source.Frame <= 0 || source.StateBytes == null)
                 return false;
 
-            Span<FrameInput> inputs = stackalloc FrameInput[6];
-            for (int seat = 0; seat < 6; seat++)
-                if (!TryInput(source.Inputs[seat], out inputs[seat]))
-                    return false;
-
-            frame = new ConfirmedFrame(source.MatchId, new FrameCommands(source.Frame,
-                new FrameInputs(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5]),
-                (byte)source.RetiredThisFrameMask), source.StateHash);
+            var events = source.Events.Count == 0 ? Array.Empty<BattleEvent>() : new BattleEvent[source.Events.Count];
+            for (int i = 0; i < events.Length; i++)
+            {
+                var item = source.Events[i];
+                events[i] = new BattleEvent((BattleEventKind)item.Kind, source.Frame, (byte)item.Seat,
+                    (byte)item.TargetSeat, item.ObjectId, item.PointId, (PickupKind)item.Pickup, item.Amount,
+                    item.Health, (ushort)item.UpperScore, (ushort)item.LowerScore, (BattleOutcome)item.Outcome);
+            }
+            frame = new BattleFrameUpdate(source.MatchId, source.Frame, source.StateHash, source.StateBytes, events);
             return true;
         }
 

@@ -7,7 +7,6 @@ using Game.Battle.Core;
 using Game.Network;
 using Game.Server.Battle;
 using Game.Server.Gate;
-using MongoDB.Driver;
 using System.Security.Cryptography;
 
 namespace Game.Server.Hotfix.Gate;
@@ -41,8 +40,8 @@ public static class MatchCoordinator
         if (error != GameError.None)
             return new StartMatchResult(error);
         long id;
-        try { id = await scene.GetComponent<GatePersistenceComponent>().Store.NextId("matchId"); }
-        catch (Exception failure) when (failure is MongoException or TimeoutException) { return new StartMatchResult(GameError.DatabaseUnavailable); }
+        try { id = await scene.GetComponent<GatePersistenceComponent>().Database.NextId("matchId"); }
+        catch (GateDatabaseException) { return new StartMatchResult(GameError.DatabaseUnavailable); }
 
         // 取对局 ID 期间房间或会话可能变化，冻结参赛名单前需要重新核验。
         if (!accounts.TryGetCurrent(session, out var current) || current.Stamp != binding.Stamp)

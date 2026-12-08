@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Entity", "Server\Entity\Ent
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hotfix", "Server\Hotfix\Hotfix.csproj", "{66DFAFA4-ACD6-4E20-A728-DFCBCE442C61}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Battle.Core", "Shared\com.game.battle-core\Battle.Core.csproj", "{39BFECB3-CCD0-4A8A-9951-A886A907EEA9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Battle.Core", "Server\Battle.Core\Battle.Core.csproj", "{39BFECB3-CCD0-4A8A-9951-A886A907EEA9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

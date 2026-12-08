@@ -1,5 +1,5 @@
 {
-  "name": "Battle.Core",
+  "name": "Battle.Sync",
   "rootNamespace": "Game.Battle.Core",
   "noEngineReferences": true
 }

@@ -3,7 +3,6 @@ using Fantasy.Async;
 using Fantasy.Network;
 using Game.Network;
 using Game.Server.Gate;
-using MongoDB.Driver;
 
 namespace Game.Server.Hotfix.Gate;
 
@@ -26,9 +25,9 @@ public static class GateRoomComponentSystem
         {
             try
             {
-                id = await scene.GetComponent<GatePersistenceComponent>().Store.NextId("roomId");
+                id = await scene.GetComponent<GatePersistenceComponent>().Database.NextId("roomId");
             }
-            catch (Exception error) when (error is MongoException or TimeoutException)
+            catch (GateDatabaseException)
             {
                 return new RoomResult(GameError.DatabaseUnavailable, null);
             }

@@ -136,7 +136,6 @@ namespace Fantasy
         {
             if (!IsPool()) return; 
             MatchId = default;
-            TargetFrame = default;
             InputSequence = default;
             if (Input != null)
             {
@@ -153,7 +152,6 @@ namespace Fantasy
                 other = Create(false);
             }
             other.MatchId = MatchId;
-            other.TargetFrame = TargetFrame;
             other.InputSequence = InputSequence;
             other.Input = Input?.DeepCopy();
 
@@ -170,12 +168,107 @@ namespace Fantasy
         public int RouteType => Fantasy.RouteType.BattleInputRoute;
         [ProtoMember(1)]
         public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public int TargetFrame { get; set; }
         [ProtoMember(3)]
         public uint InputSequence { get; set; }
         [ProtoMember(4)]
         public BattleFrameInput Input { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class BattlePresentationEvent : AMessage, IDisposable
+    {
+        public static BattlePresentationEvent Create(bool autoReturn = true)
+        {
+            var battlePresentationEvent = MessageObjectPool<BattlePresentationEvent>.Rent();
+            battlePresentationEvent.AutoReturn = autoReturn;
+            
+            if (!autoReturn)
+            {
+                battlePresentationEvent.SetIsPool(false);
+            }
+            
+            return battlePresentationEvent;
+        }
+        
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return; 
+            Kind = default;
+            Seat = default;
+            TargetSeat = default;
+            ObjectId = default;
+            PointId = default;
+            Pickup = default;
+            Amount = default;
+            Health = default;
+            UpperScore = default;
+            LowerScore = default;
+            Outcome = default;
+            MessageObjectPool<BattlePresentationEvent>.Return(this);
+        }
+
+        public void CopyTo(ref BattlePresentationEvent other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.Kind = Kind;
+            other.Seat = Seat;
+            other.TargetSeat = TargetSeat;
+            other.ObjectId = ObjectId;
+            other.PointId = PointId;
+            other.Pickup = Pickup;
+            other.Amount = Amount;
+            other.Health = Health;
+            other.UpperScore = UpperScore;
+            other.LowerScore = LowerScore;
+            other.Outcome = Outcome;
+
+        }
+
+        public BattlePresentationEvent DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public uint Kind { get; set; }
+        [ProtoMember(2)]
+        public uint Seat { get; set; }
+        [ProtoMember(3)]
+        public uint TargetSeat { get; set; }
+        [ProtoMember(4)]
+        public uint ObjectId { get; set; }
+        [ProtoMember(5)]
+        public uint PointId { get; set; }
+        [ProtoMember(6)]
+        public uint Pickup { get; set; }
+        [ProtoMember(7)]
+        public int Amount { get; set; }
+        [ProtoMember(8)]
+        public int Health { get; set; }
+        [ProtoMember(9)]
+        public uint UpperScore { get; set; }
+        [ProtoMember(10)]
+        public uint LowerScore { get; set; }
+        [ProtoMember(11)]
+        public uint Outcome { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -213,10 +306,10 @@ namespace Fantasy
             if (!IsPool()) return; 
             MatchId = default;
             Frame = default;
-            RetiredThisFrameMask = default;
-            foreach (var __t in Inputs) __t.Dispose();
-            Inputs.Clear();
             StateHash = default;
+            StateBytes = null;
+            foreach (var __t in Events) __t.Dispose();
+            Events.Clear();
             MessageObjectPool<B2C_BattleFrame>.Return(this);
         }
 
@@ -228,10 +321,10 @@ namespace Fantasy
             }
             other.MatchId = MatchId;
             other.Frame = Frame;
-            other.RetiredThisFrameMask = RetiredThisFrameMask;
-            other.Inputs = new List<BattleFrameInput>(Inputs.Count);
-            foreach (var __item in Inputs) other.Inputs.Add(__item.DeepCopy());
             other.StateHash = StateHash;
+            other.StateBytes = StateBytes?.Clone() as byte[];
+            other.Events = new List<BattlePresentationEvent>(Events.Count);
+            foreach (var __item in Events) other.Events.Add(__item.DeepCopy());
 
         }
 
@@ -248,12 +341,12 @@ namespace Fantasy
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public int Frame { get; set; }
-        [ProtoMember(3)]
-        public uint RetiredThisFrameMask { get; set; }
-        [ProtoMember(4)]
-        public List<BattleFrameInput> Inputs { get; set; } = new List<BattleFrameInput>();
         [ProtoMember(5)]
         public ulong StateHash { get; set; }
+        [ProtoMember(6)]
+        public byte[] StateBytes { get; set; }
+        [ProtoMember(7)]
+        public List<BattlePresentationEvent> Events { get; set; } = new List<BattlePresentationEvent>();
     }
     [Serializable]
     [ProtoContract]
@@ -809,7 +902,6 @@ namespace Fantasy
             PlayerOutcome = default;
             RewardCoins = default;
             Balance = default;
-            BalanceVersion = default;
             MessageObjectPool<SettlementView>.Return(this);
         }
 
@@ -827,7 +919,6 @@ namespace Fantasy
             other.PlayerOutcome = PlayerOutcome;
             other.RewardCoins = RewardCoins;
             other.Balance = Balance;
-            other.BalanceVersion = BalanceVersion;
 
         }
 
@@ -853,8 +944,6 @@ namespace Fantasy
         public int RewardCoins { get; set; }
         [ProtoMember(8)]
         public long Balance { get; set; }
-        [ProtoMember(9)]
-        public long BalanceVersion { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -964,7 +1053,7 @@ namespace Fantasy
                 Settlement.Dispose();
                 Settlement = null;
             }
-            BalanceVersion = default;
+            ErrorCode = default;
             MessageObjectPool<G2C_LoginResponse>.Return(this);
         }
 
@@ -974,13 +1063,12 @@ namespace Fantasy
             {
                 other = Create(false);
             }
-            other.ErrorCode = ErrorCode;
             other.PlayerId = PlayerId;
             other.Balance = Balance;
             other.EntryPage = EntryPage;
             other.Room = Room?.DeepCopy();
             other.Settlement = Settlement?.DeepCopy();
-            other.BalanceVersion = BalanceVersion;
+            other.ErrorCode = ErrorCode;
 
         }
 
@@ -991,8 +1079,6 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return OuterOpcode.G2C_LoginResponse; } 
-        [ProtoMember(7)]
-        public uint ErrorCode { get; set; }
         [ProtoMember(1)]
         public long PlayerId { get; set; }
         [ProtoMember(2)]
@@ -1003,8 +1089,8 @@ namespace Fantasy
         public RoomView Room { get; set; }
         [ProtoMember(5)]
         public SettlementView Settlement { get; set; }
-        [ProtoMember(6)]
-        public long BalanceVersion { get; set; }
+        [ProtoMember(7)]
+        public uint ErrorCode { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -2178,7 +2264,6 @@ namespace Fantasy
             if (!IsPool()) return; 
             PlayerId = default;
             Balance = default;
-            BalanceVersion = default;
             MessageObjectPool<G2C_AccountBalanceChanged>.Return(this);
         }
 
@@ -2190,7 +2275,6 @@ namespace Fantasy
             }
             other.PlayerId = PlayerId;
             other.Balance = Balance;
-            other.BalanceVersion = BalanceVersion;
 
         }
 
@@ -2205,7 +2289,5 @@ namespace Fantasy
         public long PlayerId { get; set; }
         [ProtoMember(2)]
         public long Balance { get; set; }
-        [ProtoMember(3)]
-        public long BalanceVersion { get; set; }
     }
 }

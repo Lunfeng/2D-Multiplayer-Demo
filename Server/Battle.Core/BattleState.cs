@@ -3,43 +3,11 @@ using System.Collections.Generic;
 
 namespace Game.Battle.Core
 {
-    public enum BattlePhase : byte { Prepare = 1, Playing = 2, Finished = 3 }
-    public enum Team : byte { Upper = 1, Lower = 2 }
-    public enum BattleOutcome : byte { Pending = 0, Upper = 1, Lower = 2, Draw = 3 }
-    public enum PickupKind : byte { None = 0, Score = 1, Health = 2 }
-    public enum SnapshotPurpose : byte { Start = 1, Resume = 2, Resync = 3 }
-
-    [Flags]
-    public enum FireButtons : byte { None = 0, Pressed = 1, Held = 2 }
-
-    public readonly struct FixVec2
-    {
-        public readonly long XRaw;
-        public readonly long YRaw;
-        public FixVec2(long xRaw, long yRaw) => (XRaw, YRaw) = (xRaw, yRaw);
-    }
-
     public readonly struct BattleConfigKey
     {
         public readonly uint SimulationVersion, MapId, MapVersion, RulesVersion;
         public BattleConfigKey(uint sim, uint map, uint mapVersion, uint rules)
             => (SimulationVersion, MapId, MapVersion, RulesVersion) = (sim, map, mapVersion, rules);
-    }
-
-    public readonly struct FrameInput
-    {
-        public readonly sbyte MoveX, MoveY;
-        public readonly short AimX, AimY;
-        public readonly FireButtons Fire;
-        public readonly bool UsePickupPressed;
-
-        public bool IsValid => MoveX >= -1 && MoveX <= 1 && MoveY >= -1 && MoveY <= 1
-            && AimX != short.MinValue && AimY != short.MinValue && (byte)Fire <= 3;
-
-        public FrameInput(sbyte moveX, sbyte moveY, short aimX, short aimY,
-            FireButtons fire, bool usePickupPressed)
-            => (MoveX, MoveY, AimX, AimY, Fire, UsePickupPressed)
-            = (moveX, moveY, aimX, aimY, fire, usePickupPressed);
     }
 
     public readonly struct FrameInputs
@@ -70,16 +38,6 @@ namespace Game.Battle.Core
 
         public FrameCommands(int frame, FrameInputs inputs, byte retiredThisFrameMask)
             => (Frame, Inputs, RetiredThisFrameMask) = (frame, inputs, retiredThisFrameMask);
-    }
-
-    public readonly struct ConfirmedFrame
-    {
-        public readonly long MatchId;
-        public readonly FrameCommands Commands;
-        public readonly ulong StateHash;
-
-        public ConfirmedFrame(long matchId, FrameCommands commands, ulong stateHash)
-            => (MatchId, Commands, StateHash) = (matchId, commands, stateHash);
     }
 
     public struct PlayerState
@@ -134,30 +92,5 @@ namespace Game.Battle.Core
         public BulletState GetBullet(int index) => LiveBullets[index];
         public int PickupCount => LivePickups.Count;
         public PickupState GetPickup(int index) => LivePickups[index];
-    }
-
-    public sealed class BattleSnapshot
-    {
-        private readonly byte[] _stateBytes;
-
-        public long MatchId { get; }
-        public int CompletedFrame { get; }
-        public ulong StateHash { get; }
-        public SnapshotPurpose Purpose { get; }
-        public ulong RequestId { get; }
-        public byte LocalSeat { get; }
-        public ReadOnlyMemory<byte> StateBytes => _stateBytes;
-
-        public BattleSnapshot(long matchId, int completedFrame, ulong stateHash,
-            SnapshotPurpose purpose, ulong requestId, byte localSeat, ReadOnlySpan<byte> stateBytes)
-        {
-            MatchId = matchId;
-            CompletedFrame = completedFrame;
-            StateHash = stateHash;
-            Purpose = purpose;
-            RequestId = requestId;
-            LocalSeat = localSeat;
-            _stateBytes = stateBytes.ToArray();
-        }
     }
 }

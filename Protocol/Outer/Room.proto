@@ -31,7 +31,7 @@ message SettlementView
     uint32 PlayerOutcome = 6;
     int32 RewardCoins = 7;
     int64 Balance = 8;
-    int64 BalanceVersion = 9;
+    // Retired field 9: BalanceVersion.
 }
 message C2G_LoginRequest // IRequest,G2C_LoginResponse
 {
@@ -44,7 +44,8 @@ message G2C_LoginResponse // IResponse
     uint32 EntryPage = 3;
     RoomView Room = 4;
     SettlementView Settlement = 5;
-    int64 BalanceVersion = 6;
+    // Retired field 6: BalanceVersion.
+    uint32 ErrorCode = 7;
 }
 message C2G_CreateRoomRequest // IRequest,G2C_CreateRoomResponse
 {
@@ -138,6 +139,6 @@ message G2C_AccountBalanceChanged // IMessage
 {
     int64 PlayerId = 1;
     int64 Balance = 2;
-    int64 BalanceVersion = 3;
+    // Retired field 3: BalanceVersion.
 }
 
