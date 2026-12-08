@@ -37,7 +37,7 @@ public sealed class RootLifecycle : AsyncEventSystem<OnCreateScene>
         scene.AddComponent<GateRoomComponent>(false);
         scene.AddComponent<GateMatchesComponent>(false);
         var persistence = scene.AddComponent<GatePersistenceComponent>(false);
-        persistence.Database = new GateDatabaseService(scene.World.Database);
+        persistence.Database = new DatabaseService(scene.World.Database);
         while (!scene.IsDisposed)
         {
             try

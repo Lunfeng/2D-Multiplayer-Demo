@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Fantasy.Entitas;
 using Fantasy.Network;
 using Game.Network;
@@ -23,9 +22,41 @@ public sealed class SessionBinding
 {
     public required Session Session;
     public required SessionStamp Stamp;
-    public required string AccountName;
+    public required GatePlayer Player { private get; init; }
+    public string AccountName => Player.AccountName;
     public long RoutedMatchId;
     public long InputAddress;
+}
+
+/// <summary>玩家在 Gate 内的余额与会话状态，断线后继续用于结算和重登。</summary>
+public sealed class GatePlayer(long playerId)
+{
+    public long PlayerId { get; } = playerId;
+    public string AccountName { get; private set; }
+    public long Balance { get; set; }
+    public SemaphoreSlim BalanceLock { get; } = new(1, 1);
+    public SessionBinding CurrentBinding { get; private set; }
+
+    public SessionBinding AttachSession(Session session, SessionStamp stamp, string accountName)
+    {
+        var replaced = CurrentBinding;
+        AccountName = accountName;
+        CurrentBinding = new SessionBinding { Session = session, Stamp = stamp, Player = this };
+        return replaced;
+    }
+
+    public bool TryDetachSession(SessionStamp stamp, out SessionBinding detached)
+    {
+        if (CurrentBinding is not { } current || current.Stamp != stamp)
+        {
+            detached = null;
+            return false;
+        }
+
+        detached = current;
+        CurrentBinding = null;
+        return true;
+    }
 }
 
 /// <summary>挂在连接上，保存登录尝试和已提交绑定的标识，销毁时交给 Gate 账号组件核对。</summary>
@@ -45,12 +76,27 @@ public sealed class GateAccountComponent : Entity
     public ulong NextAttempt = 1;
     /// <summary>账号与结算存储初始化成功后置为真，启动期间用它拒绝登录。</summary>
     public bool Ready;
-    public readonly Dictionary<long, SessionBinding> Current = new();
+    private readonly Dictionary<long, GatePlayer> _players = new();
     /// <summary>同名账号最近一次已提交的尝试，保留到该账号无在途请求和当前绑定为止。</summary>
     public readonly Dictionary<string, ulong> LatestBinding = new(StringComparer.Ordinal);
     public readonly Dictionary<string, int> InFlight = new(StringComparer.Ordinal);
-    public readonly Dictionary<long, long> Balances = new();
-    public readonly ConcurrentDictionary<long, SemaphoreSlim> BalanceLocks = new();
+
+    public bool TryGetPlayer(long playerId, out GatePlayer player)
+        => _players.TryGetValue(playerId, out player);
+
+    public GatePlayer GetOrCreatePlayer(long playerId)
+    {
+        if (!_players.TryGetValue(playerId, out var player))
+        {
+            player = new GatePlayer(playerId);
+            _players.Add(playerId, player);
+        }
+
+        return player;
+    }
+
+    public bool HasCurrentBinding(string accountName)
+        => _players.Values.Any(player => player.CurrentBinding != null && player.AccountName == accountName);
 }
 
 /// <summary>Gate Root 的房间、成员与回执索引，统一由房间组件系统提交。</summary>

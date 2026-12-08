@@ -74,7 +74,8 @@ public static class SettlementService
             var rewards = new List<Reward>(result.Roster.Length);
             foreach (var player in result.Roster.OrderBy(entry => entry.PlayerId))
             {
-                var balanceLock = accounts.GetBalanceLock(player.PlayerId);
+                var gatePlayer = accounts.GetOrCreatePlayer(player.PlayerId);
+                var balanceLock = gatePlayer.BalanceLock;
                 long balance;
                 await balanceLock.WaitAsync();
                 try
@@ -82,14 +83,14 @@ public static class SettlementService
                     var reward = await database.ApplyReward(result, player);
                     rewards.Add(reward.Receipt);
                     balance = reward.CurrentBalance;
-                    accounts.Balances[player.PlayerId] = balance;
+                    gatePlayer.Balance = balance;
                 }
                 finally
                 {
                     balanceLock.Release();
                 }
 
-                if (accounts.TryGetBinding(player.PlayerId, out var binding) && !binding.Session.IsDisposed)
+                if (gatePlayer.CurrentBinding is { } binding && !binding.Session.IsDisposed)
                     binding.Session.Send(new G2C_AccountBalanceChanged { PlayerId = player.PlayerId, Balance = balance });
             }
 

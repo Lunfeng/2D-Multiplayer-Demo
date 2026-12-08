@@ -34,24 +34,22 @@ public static class GateAccountComponentSystem
     /// <summary>按玩家读取已登记的绑定。发包或安装路由前由调用方检查连接是否仍存活。</summary>
     public static bool TryGetBinding(this GateAccountComponent accounts, long playerId, out SessionBinding binding)
     {
-        binding = null;
-        return accounts is not null && accounts.Current.TryGetValue(playerId, out binding);
+        binding = accounts is not null && accounts.TryGetPlayer(playerId, out var player)
+            ? player.CurrentBinding
+            : null;
+        return binding != null;
     }
-
-    /// <summary>登录和结算共享同一把玩家锁，锁随 Gate 组件存活。</summary>
-    public static SemaphoreSlim GetBalanceLock(this GateAccountComponent accounts, long playerId)
-        => accounts.BalanceLocks.GetOrAdd(playerId, static _ => new SemaphoreSlim(1, 1));
 
     /// <summary>清除精确匹配销毁标识的绑定并撤销战斗路由。原房成员由房间系统保留，迟到销毁不能影响新会话。</summary>
     public static void OnSessionDisposed(this GateAccountComponent accounts, SessionStamp stamp)
     {
-        if (!accounts.TryGetBinding(stamp.PlayerId, out var binding) || binding.Stamp != stamp)
+        if (accounts is null || !accounts.TryGetPlayer(stamp.PlayerId, out var player) ||
+            !player.TryDetachSession(stamp, out var detached))
             return;
 
-        accounts.Current.Remove(stamp.PlayerId);
-        MatchRecovery.Revoke(accounts.Scene, binding);
-        if (!accounts.InFlight.ContainsKey(binding.AccountName))
-            accounts.LatestBinding.Remove(binding.AccountName);
+        MatchRecovery.Revoke(accounts.Scene, detached);
+        if (!accounts.InFlight.ContainsKey(player.AccountName))
+            accounts.LatestBinding.Remove(player.AccountName);
     }
 
     /// <summary>查建账号并登记当前会话。数据库等待前登记尝试，返回后按尝试顺序和会话身份复核，再读取入口视图。</summary>
@@ -82,11 +80,13 @@ public static class GateAccountComponentSystem
         accounts.InFlight.TryGetValue(name, out int waiting);
         accounts.InFlight[name] = waiting + 1;
 
+        GatePlayer player = null;
         try
         {
             var database = persistence.Database;
             long playerId = previous?.Stamp.PlayerId ?? await database.FindOrCreateAccount(name);
-            var balanceLock = accounts.GetBalanceLock(playerId);
+            player = accounts.GetOrCreatePlayer(playerId);
+            var balanceLock = player.BalanceLock;
             await balanceLock.WaitAsync();
             try
             {
@@ -96,17 +96,15 @@ public static class GateAccountComponentSystem
                     (accounts.LatestBinding.TryGetValue(name, out ulong latest) && latest > attempt))
                     return new LoginResult(GameError.SessionReplaced);
 
-                accounts.Balances[playerId] = balance;
+                player.Balance = balance;
                 if (previous != null)
-                    return BuildLoginResult(accounts, previous);
+                    return BuildLoginResult(accounts, player);
 
                 var stamp = new SessionStamp(playerId, address, accounts.NextVersion++);
-                var binding = new SessionBinding { Session = session, Stamp = stamp, AccountName = name };
-                accounts.TryGetBinding(playerId, out var replaced);
-                accounts.Current[playerId] = binding;
+                var replaced = player.AttachSession(session, stamp, name);
                 accounts.LatestBinding[name] = attempt;
                 tag.Stamp = stamp;
-                var result = BuildLoginResult(accounts, binding);
+                var result = BuildLoginResult(accounts, player);
                 if (replaced != null && !replaced.Session.IsDisposed)
                 {
                     MatchRecovery.Revoke(scene, replaced);
@@ -140,7 +138,10 @@ public static class GateAccountComponentSystem
                 {
                     accounts.InFlight.Remove(name);
                     // 只有同名在途尝试和当前绑定均已消失，才可丢弃已提交尝试的顺序记录。
-                    if (!accounts.Current.Values.Any(entry => entry.AccountName == name))
+                    bool hasBinding = player is null
+                        ? accounts.HasCurrentBinding(name)
+                        : player.CurrentBinding != null;
+                    if (!hasBinding)
                         accounts.LatestBinding.Remove(name);
                 }
             }
@@ -148,10 +149,10 @@ public static class GateAccountComponentSystem
     }
 
     /// <summary>读取房间与对局当前投影。复制待结算视图，使协议响应可独立回收而不影响已保存的视图。</summary>
-    private static LoginResult BuildLoginResult(GateAccountComponent accounts, SessionBinding binding)
+    private static LoginResult BuildLoginResult(GateAccountComponent accounts, GatePlayer player)
     {
-        long id = binding.Stamp.PlayerId;
-        var balance = accounts.Balances[id];
+        long id = player.PlayerId;
+        long balance = player.Balance;
         var rooms = accounts.Scene.GetComponent<GateRoomComponent>();
         if (!rooms.Memberships.TryGetValue(id, out var membership) ||
             !rooms.Rooms.TryGetValue(membership.RoomId, out var room))

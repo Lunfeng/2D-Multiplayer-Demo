@@ -8,13 +8,13 @@ namespace Game.Server.Hotfix.Gate;
 internal sealed record Reward(long Player, int Coins, uint Outcome, long Balance);
 internal sealed class SettlementConflict : Exception { }
 
-public sealed class GateDatabaseService
+public sealed class DatabaseService
 {
     private const int IdBlockSize = 128;
     private readonly MongoAccess _mongo;
     private readonly Dictionary<string, IdBlock> _blocks = new();
 
-    public GateDatabaseService(IDatabase database) => _mongo = new MongoAccess(database);
+    public DatabaseService(IDatabase database) => _mongo = new MongoAccess(database);
 
     public async FTask Initialize()
     {
