@@ -114,7 +114,7 @@ namespace Game.Client
         }
 
         /// <summary>请求恢复原对局。核对当前会话、对局 ID 和请求 ID 后才确认进场资格。</summary>
-        public Task<GameError> Resume(ulong request) => Resume(request, _network.Resume);
+        public Task<GameError> Resume(ulong request) => Resume(request, _network.Api.Resume);
 
         /// <summary>请求恢复原对局。核对当前会话、对局 ID 和请求 ID 后才确认进场资格。</summary>
         public async Task<GameError> Resume(ulong request, Func<long, ulong, Task<Reply<(long Match, ulong Request)>>> send)
@@ -285,7 +285,7 @@ namespace Game.Client
             _nextInputAt += (1 + Math.Floor((_now - _nextInputAt) / InputInterval)) * InputInterval;
 
             var input = _input.Sample(_view.Camera, player.Position);
-            if (_network.SendInput(MatchId, input))
+            if (_network.Api.SendInput(MatchId, input))
                 _input.Clear();
         }
 

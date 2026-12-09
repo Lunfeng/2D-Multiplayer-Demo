@@ -13,6 +13,7 @@ namespace Game.Client
         private readonly BattleSession _battle;
         private readonly RoomModel _model = new();
         private GameConnection Connection => _session.Connection;
+        private GameApi Api => Connection.Api;
 
         internal event Action<bool> Changed;
         internal event Action Left;
@@ -28,10 +29,10 @@ namespace Game.Client
         }
 
         internal Task CreateAsync()
-            => _state.Page == ClientPage.Lobby ? RequestRoomAsync(Connection.Create, attach: true) : Task.CompletedTask;
+            => _state.Page == ClientPage.Lobby ? RequestRoomAsync(Api.Create, attach: true) : Task.CompletedTask;
 
         internal Task JoinAsync(int number)
-            => _state.Page == ClientPage.Lobby ? RequestRoomAsync(() => Connection.Join(number), attach: true) : Task.CompletedTask;
+            => _state.Page == ClientPage.Lobby ? RequestRoomAsync(() => Api.Join(number), attach: true) : Task.CompletedTask;
 
         internal Task SelectSeatAsync(int seat)
         {
@@ -41,14 +42,14 @@ namespace Game.Client
                 (room.Seats[seat] != 0 && room.Seats[seat] != player))
                 return Task.CompletedTask;
 
-            return RequestRoomAsync(() => Connection.Seat(room.Id, seat), attach: false);
+            return RequestRoomAsync(() => Api.Seat(room.Id, seat), attach: false);
         }
 
         internal Task SetReadyAsync(bool ready)
         {
             var room = Current;
             return CanEditWaitingRoom(room, _state.PlayerId)
-                ? RequestRoomAsync(() => Connection.Ready(room.Id, ready), attach: false)
+                ? RequestRoomAsync(() => Api.Ready(room.Id, ready), attach: false)
                 : Task.CompletedTask;
         }
 
@@ -76,7 +77,7 @@ namespace Game.Client
                 return;
 
             ulong generation = Connection.Generation;
-            var reply = await Connection.StartMatch(room);
+            var reply = await Api.StartMatch(room);
             if (!OwnsRoomReply(operation, generation, room.Id))
                 return;
 
@@ -103,7 +104,7 @@ namespace Game.Client
             ulong generation = Connection.Generation;
             if (room.MatchId != 0 || _battle.MatchId != 0)
                 _battle.BeginLeave(true);
-            var reply = await Connection.Leave(room.Id);
+            var reply = await Api.Leave(room.Id);
             if (!OwnsRoomReply(operation, generation, room.Id))
                 return;
 

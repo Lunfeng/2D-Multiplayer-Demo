@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using Fantasy;
 
 namespace Game.Network
 {
@@ -25,10 +23,9 @@ namespace Game.Network
         public readonly string AccountName;
         public readonly int Seat;
         public readonly bool Ready;
-        /// <summary>从池化协议复制当前房间成员信息。</summary>
-        internal MemberData(RoomMemberView source)
+        internal MemberData(long playerId, long pendingSettlementMatchId, string accountName, int seat, bool ready)
             => (PlayerId, PendingSettlementMatchId, AccountName, Seat, Ready) =
-                (source.PlayerId, source.PendingSettlementMatchId, source.AccountName, source.Seat, source.Ready);
+                (playerId, pendingSettlementMatchId, accountName, seat, ready);
     }
 
     /// <summary>服务端某版本的房间投影，包含房主、活动对局和六座归属。</summary>
@@ -40,20 +37,12 @@ namespace Game.Network
         public readonly RoomPhase Phase;
         public readonly long[] Seats;
         public readonly MemberData[] Members;
-        /// <summary>复制房间协议，无投影时返回 null。</summary>
-        public static RoomData Copy(RoomView source) => source == null ? null : new RoomData(source);
-
-        /// <summary>从协议复制数组与成员，保证回收消息后投影仍有效。</summary>
-        private RoomData(RoomView source)
+        internal RoomData(long id, long host, long matchId, int number, ulong revision, RoomPhase phase,
+            long[] seats, MemberData[] members)
         {
-            Id = source.RoomId;
-            Host = source.HostPlayerId;
-            MatchId = source.ActiveMatchId;
-            Number = source.RoomNo;
-            Revision = source.Revision;
-            Phase = (RoomPhase)source.Phase;
-            Seats = source.SeatOwners.ToArray();
-            Members = source.Members.ConvertAll(member => new MemberData(member)).ToArray();
+            (Id, Host, MatchId, Number, Revision, Phase) = (id, host, matchId, number, revision, phase);
+            Seats = seats;
+            Members = members;
         }
 
         /// <summary>按玩家 ID 查找当前版本的成员，缺席时返回 null。</summary>
@@ -66,14 +55,6 @@ namespace Game.Network
         public long RoomId, MatchId, Balance;
         public int Reward;
         public uint UpperScore, LowerScore, Outcome;
-
-        /// <summary>复制结算协议，无结果时返回 null。</summary>
-        public static SettlementData Copy(SettlementView view) => view == null ? null : new SettlementData
-        {
-            RoomId = view.RoomId, MatchId = view.MatchId, Balance = view.Balance,
-            Reward = view.RewardCoins, UpperScore = view.UpperScore,
-            LowerScore = view.LowerScore, Outcome = view.PlayerOutcome
-        };
     }
 
     /// <summary>一次 RPC 的错误码和独立回包投影，没有业务结果时使用默认值。</summary>
@@ -85,12 +66,26 @@ namespace Game.Network
         public Reply(GameError error, T value = default) => (Error, Value) = (error, value);
     }
 
-    /// <summary>登录成功后的入口投影，由 GameConnection 从回包复制。</summary>
+    /// <summary>登录成功后的入口投影。</summary>
     public sealed class LoginData
     {
         public long PlayerId, Balance;
         public EntryPage Entry;
         public RoomData Room;
         public SettlementData Settlement;
+    }
+
+    public readonly struct BattleFrameUpdate
+    {
+        public BattleSyncState State { get; }
+        public BattleEvent[] Events { get; }
+        public long MatchId => State.MatchId;
+        public int Frame => State.CompletedFrame;
+
+        public BattleFrameUpdate(BattleSyncState state, BattleEvent[] events)
+        {
+            State = state;
+            Events = events;
+        }
     }
 }

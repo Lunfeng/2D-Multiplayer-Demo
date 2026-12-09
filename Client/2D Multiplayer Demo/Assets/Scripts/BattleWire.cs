@@ -3,20 +3,6 @@ using Fantasy;
 
 namespace Game.Network
 {
-    public readonly struct BattleFrameUpdate
-    {
-        public BattleSyncState State { get; }
-        public BattleEvent[] Events { get; }
-        public long MatchId => State.MatchId;
-        public int Frame => State.CompletedFrame;
-
-        public BattleFrameUpdate(BattleSyncState state, BattleEvent[] events)
-        {
-            State = state;
-            Events = events;
-        }
-    }
-
     /// <summary>战斗同步数据与 Fantasy 协议之间的转换入口。</summary>
     public static class BattleWire
     {

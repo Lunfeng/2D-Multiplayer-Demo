@@ -32,7 +32,7 @@ namespace Game.Client
             }
 
             ulong generation = Connection.Generation;
-            var reply = await Connection.Login(account);
+            var reply = await Connection.Api.Login(account);
             if (!OwnsReply(operation, generation))
                 return;
 

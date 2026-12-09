@@ -24,7 +24,13 @@ namespace Game.Network
 
         /// <summary>创建独占会话的连接。页面流程可将 RPC 回包和推送交给同一个主线程队列。</summary>
         /// <param name="dispatchRepliesFromQueue">由 GameManager 消费回包时启用。直接调用者直接等待结果。</param>
-        public GameConnection(bool dispatchRepliesFromQueue = false) => _dispatchRepliesFromQueue = dispatchRepliesFromQueue;
+        public GameConnection(bool dispatchRepliesFromQueue = false)
+        {
+            _dispatchRepliesFromQueue = dispatchRepliesFromQueue;
+            Api = new GameApi(this);
+        }
+
+        public GameApi Api { get; }
 
         /// <summary>当前会话仍属于指定连接代数且可以提交回包。</summary>
         public bool IsCurrentSession(ulong generation) => generation == Generation && _connected;
@@ -162,7 +168,7 @@ namespace Game.Network
         }
 
         /// <summary>等待当前会话的一次 RPC。界面超时最多等待五秒，协议响应仍由接收任务负责清理。</summary>
-        public async Task<Reply<TValue>> Call<TRequest, TResponse, TValue>(TRequest request, Func<TResponse, TValue> copy)
+        internal async Task<Reply<TValue>> Call<TRequest, TResponse, TValue>(TRequest request, Func<TResponse, TValue> copy)
             where TRequest : class, IRequest
             where TResponse : class, IResponse
         {
@@ -228,56 +234,16 @@ namespace Game.Network
             return await completion.Task;
         }
 
-        /// <summary>按当前房间 ID 和版本提交开局。</summary>
-        public Task<Reply<(long Match, ulong Revision, uint Status)>> StartMatch(RoomData room)
-            => Call<C2G_StartMatchRequest, G2C_StartMatchResponse, (long, ulong, uint)>(
-                new C2G_StartMatchRequest { RoomId = room.Id, ExpectedRevision = room.Revision },
-                reply => (reply.MatchId, reply.RoomRevision, reply.StartStatus));
-
-        /// <summary>提交手动重连，回包确认当前对局和请求 ID。</summary>
-        public Task<Reply<(long Match, ulong Request)>> Resume(long match, ulong request)
-            => Call<C2G_ResumeBattleRequest, G2C_ResumeBattleResponse, (long, ulong)>(
-                new C2G_ResumeBattleRequest { MatchId = match, RequestId = request }, reply => (reply.MatchId, reply.RequestId));
-
-        /// <summary>提交关闭指定房间与对局的结算，复制当前房间投影。</summary>
-        public Task<Reply<(long Match, RoomData Room)>> CloseSettlement(long room, long match)
-            => Call<C2G_CloseSettlementRequest, G2C_CloseSettlementResponse, (long, RoomData)>(
-                new C2G_CloseSettlementRequest { RoomId = room, MatchId = match },
-                reply => (reply.MatchId, RoomData.Copy(reply.Room)));
-
-        /// <summary>把输入及其序号交给当前 Session，返回是否已接手发送。</summary>
-        public bool SendInput(long id, in FrameInput input)
+        internal bool TrySend<T>(T message) where T : IMessage
         {
             if (!_connected || _session == null || _session.IsDisposed)
+            {
+                message.Dispose();
                 return false;
-            _session.Send(new C2B_BattleInput
-                { MatchId = id, Input = BattleWire.Pack(input) });
+            }
+
+            _session.Send(message);
             return true;
         }
-
-        /// <summary>登录账号并复制入口、身份、余额及可能附带的房间和结算。</summary>
-        public Task<Reply<LoginData>> Login(string account)
-            => Call<C2G_LoginRequest, G2C_LoginResponse, LoginData>(new C2G_LoginRequest { AccountName = account },
-                reply => new LoginData { PlayerId = reply.PlayerId, Balance = reply.Balance,
-                    Entry = (EntryPage)reply.EntryPage, Room = RoomData.Copy(reply.Room), Settlement = SettlementData.Copy(reply.Settlement) });
-
-        public Task<Reply<RoomData>> Create()
-            => Call<C2G_CreateRoomRequest, G2C_CreateRoomResponse, RoomData>(new C2G_CreateRoomRequest(), reply => RoomData.Copy(reply.Room));
-
-        public Task<Reply<RoomData>> Join(int code)
-            => Call<C2G_JoinRoomRequest, G2C_JoinRoomResponse, RoomData>(
-                new C2G_JoinRoomRequest { RoomNo = code }, reply => RoomData.Copy(reply.Room));
-
-        public Task<Reply<RoomData>> Seat(long roomId, int seat)
-            => Call<C2G_SelectSeatRequest, G2C_SelectSeatResponse, RoomData>(
-                new C2G_SelectSeatRequest { RoomId = roomId, Seat = seat }, reply => RoomData.Copy(reply.Room));
-
-        public Task<Reply<RoomData>> Ready(long roomId, bool ready)
-            => Call<C2G_SetReadyRequest, G2C_SetReadyResponse, RoomData>(
-                new C2G_SetReadyRequest { RoomId = roomId, Ready = ready }, reply => RoomData.Copy(reply.Room));
-
-        public Task<Reply<long>> Leave(long roomId)
-            => Call<C2G_LeaveRoomRequest, G2C_LeaveRoomResponse, long>(
-                new C2G_LeaveRoomRequest { RoomId = roomId }, reply => reply.RoomId);
     }
 }

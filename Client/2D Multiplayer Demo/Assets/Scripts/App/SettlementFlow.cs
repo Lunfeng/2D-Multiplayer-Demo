@@ -49,7 +49,7 @@ namespace Game.Client
 
             var connection = _session.Connection;
             ulong generation = connection.Generation;
-            var reply = await connection.CloseSettlement(settlement.RoomId, settlement.MatchId);
+            var reply = await connection.Api.CloseSettlement(settlement.RoomId, settlement.MatchId);
             if (!_session.OwnsReply(operation, generation) || Current != settlement || _state.Page != ClientPage.Settlement ||
                 _room.Current?.Id != settlement.RoomId)
                 return;
