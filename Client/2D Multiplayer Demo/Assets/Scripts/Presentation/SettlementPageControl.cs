@@ -67,10 +67,13 @@ namespace Game.Client
 
         private GameManager Game { get; set; }
 
+        /// <summary>余额变化时刷新结算页，并保留当前操作状态。</summary>
         private void OnBalanceChanged(long balance) => Refresh(balance, Game.pageManager.Busy);
 
+        /// <summary>忙碌状态变化时刷新结算页，并保留当前余额。</summary>
         private void OnBusyChanged(bool busy) => Refresh(Game.pageManager.Balance, busy);
 
+        /// <summary>按当前结算、余额和忙碌状态更新结算内容及按钮。</summary>
         private void Refresh(long balance, bool busy)
             => Render(Game.Settlement, balance, busy, Game.CurrentRoom?.Find(Game.PlayerId)?.Seat ?? -1);
     }

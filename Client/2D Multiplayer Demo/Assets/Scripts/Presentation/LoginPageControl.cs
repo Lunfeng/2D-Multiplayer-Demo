@@ -13,6 +13,7 @@ namespace Game.Client
         /// <summary>显示时监听登录按钮、回车和退出按钮。</summary>
         private GameManager Game { get; set; }
 
+        /// <summary>在登录页启动时绑定按钮与输入框，并订阅忙碌状态。</summary>
         private void Start()
         {
             login.onClick.AddListener(RaiseLogin);

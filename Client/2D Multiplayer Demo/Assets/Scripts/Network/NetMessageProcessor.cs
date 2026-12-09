@@ -7,6 +7,7 @@ namespace Game.Network
     /// <summary>在池化消息回收前复制应用流程需要的数据。</summary>
     internal static class NetMessageProcessor
     {
+        /// <summary>将协议房间视图复制为客户端使用的房间投影。</summary>
         internal static RoomData CopyRoom(RoomView view)
         {
             if (view == null)
@@ -24,6 +25,7 @@ namespace Game.Network
                 (RoomPhase)view.Phase, view.SeatOwners.ToArray(), members);
         }
 
+        /// <summary>将协议结算视图复制为客户端结算信息。</summary>
         internal static SettlementData CopySettlement(SettlementView view) => view == null ? null : new SettlementData
         {
             RoomId = view.RoomId, MatchId = view.MatchId, Balance = view.Balance,
@@ -31,6 +33,7 @@ namespace Game.Network
             RedScore = view.LowerScore, Outcome = view.PlayerOutcome
         };
 
+        /// <summary>从登录回包复制账号、房间和待处理结算。</summary>
         internal static LoginData CopyLogin(G2C_LoginResponse reply) => new LoginData
         {
             PlayerId = reply.PlayerId,
@@ -40,6 +43,7 @@ namespace Game.Network
             Settlement = CopySettlement(reply.Settlement)
         };
 
+        /// <summary>从余额推送中提取玩家编号和最新余额。</summary>
         internal static (long Player, long Coins) CopyBalance(G2C_AccountBalanceChanged message)
             => (message.PlayerId, message.Balance);
 

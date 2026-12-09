@@ -10,25 +10,9 @@ namespace Game.Client
         internal const string BootScene = "Assets/Scenes/Boot.unity";
         internal const string BattleScene = "Assets/Scenes/Battle.unity";
 
-        //public Action<SceneEnum> OnSceneLoaded;
-
-        //private (string Key, Action<Scene> Ready, Action<string> Failed)? _pending;
-        //private bool _loading;
-        //private bool _disposed;
-
-        //internal static Scene GetActiveScene() => UnityScenes.GetActiveScene();
-
-        //internal void LoadBoot(Action<string> failed) => Load(BootScene, null, failed);
-
-        //internal void Load(string sceneKey, Action<Scene> ready, Action<string> failed)
-        //{
-        //    _pending = (sceneKey, ready, failed);
-        //    if (!_loading)
-        //        LoadNext();
-        //}
-
         public SceneEnum CurrentScene = SceneEnum.Boot;
 
+        /// <summary>按场景枚举加载单场景，并通过传入的回调通知加载结果。</summary>
         public void LoadScene(SceneEnum scene, Action<SceneEnum> ready = default, Action<SceneEnum> failed = default)
         {
             AsyncOperation operation;
@@ -62,55 +46,6 @@ namespace Game.Client
                 });
             }
         }
-
-
-        //private void LoadNext()
-        //{
-        //    var request = _pending.Value;
-        //    _pending = null;
-        //    var active = GetActiveScene();
-        //    if (request.Key == BootScene && active.path == BootScene)
-        //    {
-        //        request.Ready?.Invoke(active);
-        //        return;
-        //    }
-
-        //    AsyncOperation operation;
-        //    try
-        //    {
-        //        operation = UnityScenes.LoadSceneAsync(request.Key, LoadSceneMode.Single);
-        //    }
-        //    catch (Exception error)
-        //    {
-        //        request.Failed(error.Message);
-        //        return;
-        //    }
-
-        //    if (operation == null)
-        //    {
-        //        request.Failed($"Could not load {request.Key}.");
-        //        return;
-        //    }
-
-        //    _loading = true;
-        //    operation.completed += _ =>
-        //    {
-        //        _loading = false;
-        //        if (_disposed)
-        //            return;
-
-        //        if (_pending.HasValue)
-        //            LoadNext();
-        //        else
-        //            request.Ready?.Invoke(GetActiveScene());
-        //    };
-        //}
-
-        //public void Dispose()
-        //{
-        //    _disposed = true;
-        //    _pending = null;
-        //}
     }
 
     public enum SceneEnum

@@ -42,6 +42,7 @@ namespace Game.Client
         public BattleClientPhase Phase { get; private set; }
 
         public bool RequiresResume => _resumeMatch != 0 && _resumeMatch == _roomMatch;
+        /// <summary>标记下次进场需要先收到指定对局的恢复确认。</summary>
         internal void RequireResume(long matchId) => _resumeMatch = matchId;
 
         public bool Recovering => Phase == BattleClientPhase.Recovering;
@@ -59,6 +60,7 @@ namespace Game.Client
 
         internal long SettlementMatchId => CurrentFrame?.MatchId ?? ConfirmedStartMatchId;
 
+        /// <summary>记录房主开局响应中的对局编号，并尝试与候选帧会合。</summary>
         internal void ConfirmStartMatch(long matchId)
         {
             if (_roomId == 0 || RequiresResume || CurrentFrame != null)
@@ -70,6 +72,7 @@ namespace Game.Client
             TryEnterBattle();
         }
 
+        /// <summary>在尚未进场时清除开局确认和候选帧。</summary>
         internal void ForgetStartCandidate()
         {
             if (CurrentFrame != null)
@@ -95,6 +98,7 @@ namespace Game.Client
             this.clientSession = clientSession;
         }
 
+        /// <summary>同步房间、目标对局和本地座位，并报告是否离开了原对局。</summary>
         internal bool SetRoom(long roomId, long matchId, int localSeat)
         {
             bool changed = _roomId != 0 && (_roomId != roomId || (_roomMatch != 0 && _roomMatch != matchId));
@@ -133,6 +137,7 @@ namespace Game.Client
             return reply.Error;
         }
 
+        /// <summary>接收服务端帧，推进匹配的权威状态或暂存进场候选。</summary>
         internal void OnFrame(ServerFrameUpdate frame, double now)
         {
             if (_roomId == 0 || Failed || Phase == BattleClientPhase.WaitingForSettlement)
@@ -192,6 +197,7 @@ namespace Game.Client
             AdmissionReady?.Invoke(CurrentFrame);
         }
 
+        /// <summary>标记地图已就绪，开始核验帧超时并发布当前画面。</summary>
         internal void BindLoadedMap(double now)
         {
             _mapBound = true;
@@ -201,6 +207,7 @@ namespace Game.Client
             FrameReady?.Invoke(CurrentFrame, Seat, Array.Empty<BattleEvent>());
         }
 
+        /// <summary>解除地图绑定、暂停输入并通知表现层清理。</summary>
         internal void UnbindLoadedMap()
         {
             if (!_mapBound)
@@ -214,48 +221,6 @@ namespace Game.Client
         /// <summary>根据权威状态和同步时间更新本帧输入许可，维持原有发送节奏。</summary>
         public void Tick(double now, long serverNow)
         {
-            //var input = _input.Sample(CurrentFrame.Players[Seat].Position);
-            //if (clientSession.SendInput(MatchId, input))
-            //    _input.Clear();
-
-            //InputDue = false;
-            //if (!_mapBound || Failed || Phase == BattleClientPhase.WaitingForSettlement)
-            //    return;
-
-            //if (CurrentFrame.Phase == BattlePhase.Finished)
-            //{
-            //    Phase = BattleClientPhase.WaitingForSettlement;
-            //    PauseInput();
-            //    return;
-            //}
-
-            //if (now - _verifiedAt >= 1)
-            //{
-            //    if (!Recovering)
-            //    {
-            //        Phase = BattleClientPhase.Recovering;
-            //        PauseInput();
-            //        SyncStalled?.Invoke();
-            //    }
-            //    return;
-            //}
-
-            //var state = CurrentFrame;
-            //InputEnabled = !_leaving && state.Phase == BattlePhase.Playing && serverNow < state.EndAtMs &&
-            //    state.Players[Seat].Health != 0 && (state.RetiredMask & (1 << Seat)) == 0;
-            //if (!InputEnabled)
-            //{
-            //    PauseInput();
-            //    return;
-            //}
-
-            //if (_nextInputAt == 0)
-            //    _nextInputAt = now;
-            //if (now < _nextInputAt)
-            //    return;
-
-            //_nextInputAt += (1 + Math.Floor((now - _nextInputAt) / InputInterval)) * InputInterval;
-            //InputDue = true;
             if (!_mapBound || Failed || Phase == BattleClientPhase.WaitingForSettlement)
                 return;
 
@@ -305,14 +270,7 @@ namespace Game.Client
             
         }
 
-        //internal bool TrySendInput(in FrameInput input)
-        //{
-        //    if (!InputDue)
-        //        return false;
-        //    InputDue = false;
-        //    return clientSession.SendInput(MatchId, input);
-        //}
-
+        /// <summary>关闭输入动作并清零发送节流时间。</summary>
         private void PauseInput()
         {
             InputEnabled = false;
@@ -321,6 +279,7 @@ namespace Game.Client
             _nextInputAt = 0;
         }
 
+        /// <summary>将对局置为同步失败并暂停输入。</summary>
         internal void FailAdmission()
         {
             Phase = BattleClientPhase.SyncFailed;
@@ -340,6 +299,7 @@ namespace Game.Client
             _nextInputAt = 0;
             _resumeAck = _leaving = false;
         }
+        /// <summary>释放会话时清理当前对局和地图绑定。</summary>
         internal void Dispose() => Clear();
     }
     public struct MatchState

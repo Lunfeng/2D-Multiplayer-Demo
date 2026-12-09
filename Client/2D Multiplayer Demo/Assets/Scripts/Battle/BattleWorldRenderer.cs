@@ -17,11 +17,13 @@ namespace Game.Client
         private readonly HashSet<uint> _present = new();
         private readonly List<uint> _removed = new();
 
+        /// <summary>启用渲染组件时订阅战斗帧。</summary>
         public void OnEnable()
         {
             GameManager.Instance.BindBattle(Render);
         }
 
+        /// <summary>按当前权威帧刷新角色、子弹和道具表现。</summary>
         internal void Render(BattleState state, byte seat, BattleEvent[] events)
         {
             RenderPlayers(state, seat);
@@ -29,6 +31,7 @@ namespace Game.Client
             RenderPickups(state);
         }
 
+        /// <summary>按座位同步角色位置与存活显示，并按需创建角色实例。</summary>
         private void RenderPlayers(BattleState state, byte seat)
         {
             for (int index = 0; index < state.Players.Length; index++)
@@ -53,6 +56,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>按服务端编号创建或移动子弹实例，回收已经消失的子弹。</summary>
         private void RenderBullets(BattleState state)
         {
             _present.Clear();
@@ -66,6 +70,7 @@ namespace Game.Client
             RemoveMissing(_bullets);
         }
 
+        /// <summary>按服务端编号同步道具的位置和种类，回收已经消失的道具。</summary>
         private void RenderPickups(BattleState state)
         {
             _present.Clear();

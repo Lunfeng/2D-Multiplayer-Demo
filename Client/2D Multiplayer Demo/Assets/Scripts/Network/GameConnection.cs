@@ -28,6 +28,7 @@ namespace Game.Network
             return _events.TryDequeue(out item);
         }
 
+        /// <summary>建立到服务端的 KCP 会话，连接成功后启动心跳。</summary>
         public async Task<bool> Connect()
         {
             Disconnect();
@@ -59,11 +60,13 @@ namespace Game.Network
             }
         }
 
+        /// <summary>初始化 Unity 端的 Fantasy 网络运行环境。</summary>
         private static async Task Initialize()
         {
             await Fantasy.Platform.Unity.Entry.Initialize();
         }
 
+        /// <summary>结束连接等待、销毁网络场景并清空本地事件队列。</summary>
         public void Disconnect()
         {
             _connecting?.TrySetResult(false);
@@ -78,23 +81,27 @@ namespace Game.Network
             _events.Clear();
         }
 
+        /// <summary>在网络断开时结束待定连接，并将断线事件交给客户端主循环。</summary>
         private void OnDisconnected()
         {
             _connecting?.TrySetResult(false);
             _events.Enqueue(new ClientNetEvent(NetEventKind.Disconnected));
         }
 
+        /// <summary>释放连接对象持有的会话和事件。</summary>
         public void Dispose()
         {
             Disconnect();
         }
 
+        /// <summary>按消息来源的网络场景找到所属连接，并将事件入队。</summary>
         internal static void Deliver(Session source, NetEventKind kind, object data = null)
         {
             if (source.Scene != null && Connections.TryGetValue(source.Scene, out var owner))
                 owner._events.Enqueue(new ClientNetEvent(kind, data));
         }
 
+        /// <summary>发起带超时的请求，并把回包转换为调用方需要的数据。</summary>
         internal async Task<Reply<TValue>> Call<TRequest, TResponse, TValue>(TRequest request, Func<TResponse, TValue> copy)
             where TRequest : class, IRequest
             where TResponse : class, IResponse
@@ -111,6 +118,7 @@ namespace Game.Network
                 : new Reply<TValue>(GameError.RequestTimedOut);
         }
 
+        /// <summary>接收并释放协议回包，在释放前复制所需数据。</summary>
         private static async Task<Reply<TValue>> ReadReply<TRequest, TResponse, TValue>(
             Session session, TRequest request, Func<TResponse, TValue> copy)
             where TRequest : class, IRequest
@@ -130,6 +138,7 @@ namespace Game.Network
             }
         }
 
+        /// <summary>在会话可用时发送消息，发送条件不满足时释放消息并报告失败。</summary>
         internal bool TrySend<T>(T message) where T : IMessage
         {
             if (_session == null || _session.IsDisposed)

@@ -6,6 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
+# 计算归档文件的 SHA-256，供下载和缓存校验使用。
 function Get-ArchiveSha256([string]$path) {
     $stream = [IO.File]::OpenRead($path)
     $sha256 = [Security.Cryptography.SHA256]::Create()

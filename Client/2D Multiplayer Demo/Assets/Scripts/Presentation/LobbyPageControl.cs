@@ -16,6 +16,7 @@ namespace Game.Client
         /// <summary>大厅显示时建立本页 uGUI 订阅。</summary>
         private GameManager Game { get; set; }
 
+        /// <summary>大厅显示时绑定操作和状态监听，并刷新当前页面。</summary>
         private void OnEnable()
         {
             create.onClick.AddListener(RaiseCreate);
@@ -93,8 +94,10 @@ namespace Game.Client
             UpdateButtons(busy);
         }
 
+        /// <summary>将最新余额更新到大厅文本。</summary>
         private void RenderBalance(long balance) => balanceText.text = $"金币  {balance}";
 
+        /// <summary>读取输入的房间号，校验后发起入房。</summary>
         private void JoinRoom(string roomNumber)
         {
             if (!int.TryParse(roomNumber, out int number) || number <= 0)

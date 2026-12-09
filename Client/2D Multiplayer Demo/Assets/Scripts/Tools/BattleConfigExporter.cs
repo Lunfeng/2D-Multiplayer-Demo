@@ -32,6 +32,7 @@ namespace Game.Client
         private const string RelativeConfigPath = "../../../Server/Main/BattleConfig/BattleConfig.json";
         private const int SeatCount = 6;
 
+        /// <summary>从编辑器菜单导出当前战斗场景的服务端配置。</summary>
         [MenuItem("Tools/ExportBattleConfig")]
         public static void ExportBattleConfig()
         {
@@ -48,6 +49,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>定位活动场景中唯一的战斗配置导出组件。</summary>
         private static BattleConfigExporter FindActiveSceneExporter()
         {
             var scene = UnityScenes.GetActiveScene();
@@ -64,6 +66,7 @@ namespace Game.Client
             return exporters[0];
         }
 
+        /// <summary>将场景标记转换为配置并写入仓库的服务端配置路径。</summary>
         internal void ExportToServer()
         {
             try
@@ -78,6 +81,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>读取现有配置，从场景提取标记数据并写出更新后的配置。</summary>
         internal static void Export(BattleConfigExporter exporter, string sourcePath, string outputPath)
         {
             var config = JObject.Parse(File.ReadAllText(sourcePath));
@@ -136,6 +140,7 @@ namespace Game.Client
             WriteConfig(outputPath, config.ToString(Formatting.Indented) + Environment.NewLine);
         }
 
+        /// <summary>按指定前缀解析场景标记名称中的编号。</summary>
         private static uint ReadId(Transform marker, string prefix)
         {
             if (!marker.name.StartsWith(prefix, StringComparison.Ordinal) ||
@@ -144,6 +149,7 @@ namespace Game.Client
             return id;
         }
 
+        /// <summary>读取场景标记的世界位置，并检查它是否位于战斗边界内。</summary>
         private static FixVec2 ReadPoint(Transform marker, FixVec2 min, FixVec2 max)
         {
             var point = ToFixed(marker.position);
@@ -152,16 +158,19 @@ namespace Game.Client
             return point;
         }
 
+        /// <summary>将 Unity 世界坐标转换为服务端使用的二维定点值。</summary>
         private static FixVec2 ToFixed(Vector3 point) => new FixVec2(
             checked((long)Math.Round((double)point.x * FixVec2.One, MidpointRounding.AwayFromZero)),
             checked((long)Math.Round((double)point.y * FixVec2.One, MidpointRounding.AwayFromZero)));
 
+        /// <summary>把二维定点坐标编码为配置中的 JSON 对象。</summary>
         private static JObject WritePosition(FixVec2 point) => new JObject
         {
             ["XRaw"] = point.XRaw,
             ["YRaw"] = point.YRaw
         };
 
+        /// <summary>将 JSON 内容写入目标配置路径。</summary>
         private static void WriteConfig(string path, string json)
         {
             var temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

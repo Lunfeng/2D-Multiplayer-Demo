@@ -21,6 +21,7 @@ namespace Game.Client
         public long PlayerId => pageManager.PlayerId;
         public RoomData CurrentRoom => _room.Current;
 
+        /// <summary>将应用入口保留在场景切换之间，并创建网络会话与战斗会话。</summary>
         protected override void Init()
         {
             DontDestroyOnLoad(gameObject);
@@ -31,8 +32,10 @@ namespace Game.Client
 
         internal SettlementData Settlement => _room.CurrentSettlement;
         internal bool RequiresResume => _battle.RequiresResume;
+        /// <summary>将提示或错误文本交给页面状态发布。</summary>
         internal void SetFeedback(string message) => pageManager.SetFeedback(message);
 
+        /// <summary>应用登录回包，根据已有房间和待处理结算选择页面。</summary>
         private void AcceptLogin(LoginData login)
         {
             pageManager.SetPlayer(login.PlayerId, login.Balance);
@@ -87,6 +90,7 @@ namespace Game.Client
             _battle.Tick(Time.realtimeSinceStartupAsDouble, TimeHelper.ServerNow);
         }
 
+        /// <summary>切换到加载页，并在战斗场景加载完成后绑定对局。</summary>
         private void EnterBattle(BattleState state)
         {
             pageManager.SetPage(ClientPage.LoadingBattle);
@@ -99,19 +103,7 @@ namespace Game.Client
             BattleLoadFailed);
         }
 
-        //private void BindBattle(Scene scene)
-        //{
-        //    var control = FindBattleControl(scene);
-        //    if (control == null)
-        //    {
-        //        BattleLoadFailed($"Scene {scene.path} is missing {nameof(BattleSceneControl)}.");
-        //        return;
-        //    }
-
-        //    control.BindBattle(_battle, OnLeaveBattleRequested);
-        //    pageManager.SetPage(ClientPage.Battle);
-        //}
-
+        /// <summary>为当前战斗会话添加调用方传入的事件监听。</summary>
         public void BindBattle(Action<BattleState, byte, BattleEvent[]> OnFrameReady, Action OnSyncStalled = default, Action<bool> OnLeaveAvailabilityChanged = default, Action OnMapUnbound = default)
         {
             if(OnFrameReady != default)
@@ -124,6 +116,7 @@ namespace Game.Client
                 _battle.MapUnbound += OnMapUnbound;
         }
 
+        /// <summary>从当前战斗会话移除调用方传入的事件监听。</summary>
         public void UnbindBattle(Action<BattleState, byte, BattleEvent[]> OnFrameReady, Action OnSyncStalled = default, Action<bool> OnLeaveAvailabilityChanged = default, Action OnMapUnbound = default)
         {
             if (OnFrameReady != default)
@@ -136,6 +129,7 @@ namespace Game.Client
                 _battle.MapUnbound -= OnMapUnbound;
         }
 
+        /// <summary>标记进场失败，显示错误并返回房间页。</summary>
         private void BattleLoadFailed(SceneEnum scene)
         {
             _battle.FailAdmission();
@@ -144,30 +138,14 @@ namespace Game.Client
             ReturnToBoot(ClientPage.Room);
         }
 
+        /// <summary>设置返回后的页面并加载 Boot 场景。</summary>
         private void ReturnToBoot(ClientPage destination)
         {
             pageManager.SetPage(destination);
             _scenes.LoadScene(SceneEnum.Boot);
         }
 
-        //private void ShowReturnFailure(string error)
-        //{
-        //    Debug.LogError(error);
-        //    SetFeedback("无法返回大厅。");
-        //    //FindBattleControl(SceneManager.GetActiveScene())?.SetSyncStatus("无法返回大厅。");
-        //}
-
-        //private static BattleSceneControl BattleSceneControl(Scene scene)
-        //{
-        //    foreach (var root in scene.GetRootGameObjects())
-        //    {
-        //        var control = root.GetComponentInChildren<BattleSceneControl>();
-        //        if (control != null)
-        //            return control;
-        //    }
-        //    return null;
-        //}
-
+        /// <summary>从登录页发起连接和登录，并应用服务端返回的账号状态。</summary>
         internal Task LoginAsync(string account) => RunAsync(async () =>
         {
             if (Page != ClientPage.Login)
@@ -180,12 +158,15 @@ namespace Game.Client
                 ShowError(reply.Error);
         });
 
+        /// <summary>从大厅发起建房，成功后附着到返回的房间。</summary>
         internal Task CreateRoomAsync()
             => Page == ClientPage.Lobby ? RequestRoomAsync(_session.Create, attach: true) : Task.CompletedTask;
 
+        /// <summary>按房间号从大厅发起入房。</summary>
         internal Task JoinRoomAsync(int number)
             => Page == ClientPage.Lobby ? RequestRoomAsync(() => _session.Join(number), attach: true) : Task.CompletedTask;
 
+        /// <summary>在房间允许选座时，向服务端提交座位变更。</summary>
         internal Task SelectSeatAsync(int seat)
         {
             var room = CurrentRoom;
@@ -194,6 +175,7 @@ namespace Game.Client
                 : Task.CompletedTask;
         }
 
+        /// <summary>在等待阶段为当前房间成员提交准备状态。</summary>
         internal Task SetReadyAsync(bool ready)
         {
             var room = CurrentRoom;
@@ -203,6 +185,7 @@ namespace Game.Client
             return RequestRoomAsync(() => _session.Ready(room.Id, ready), attach: false);
         }
 
+        /// <summary>执行房间请求，显示请求错误并按需应用返回的房间投影。</summary>
         private Task RequestRoomAsync(Func<Task<Reply<RoomData>>> request, bool attach) => RunAsync(async () =>
         {
             var reply = await request();
@@ -213,6 +196,7 @@ namespace Game.Client
                 pageManager.SetPage(ClientPage.Room);
         });
 
+        /// <summary>由房主发送开局请求，并把返回的对局编号交给战斗会话。</summary>
         internal Task StartMatchAsync() => RunAsync(async () =>
         {
             var room = CurrentRoom;
@@ -229,6 +213,7 @@ namespace Game.Client
             }
         });
 
+        /// <summary>从房间请求恢复已有对局，并显示失败原因。</summary>
         internal Task ResumeMatchAsync() => RunAsync(async () =>
         {
             if (Page != ClientPage.Room)
@@ -239,6 +224,7 @@ namespace Game.Client
                 ShowError(error);
         });
 
+        /// <summary>确认关闭本局结算，应用返回的房间状态并切回房间页。</summary>
         internal Task CloseSettlementAsync() => RunAsync(async () =>
         {
             var settlement = Settlement;
@@ -257,6 +243,7 @@ namespace Game.Client
             pageManager.SetPage(ClientPage.Room);
         });
 
+        /// <summary>暂停本地战斗输入后请求离房，根据结果恢复输入或返回大厅。</summary>
         internal Task LeaveRoomAsync() => RunAsync(async () =>
         {
             var room = CurrentRoom;
@@ -278,6 +265,7 @@ namespace Game.Client
             ReturnToBoot(ClientPage.Lobby);
         });
 
+        /// <summary>执行一项客户端操作，并在完成或异常后释放忙碌状态。</summary>
         private async Task RunAsync(Func<Task> action)
         {
             if (pageManager.Busy)
@@ -300,6 +288,7 @@ namespace Game.Client
             }
         }
 
+        /// <summary>根据操作类型尝试附着或更新房间投影，成功时同步关联状态。</summary>
         private bool ApplyRoom(RoomData snapshot, bool attach)
         {
             bool applied = attach
@@ -310,6 +299,7 @@ namespace Game.Client
             return applied;
         }
 
+        /// <summary>将最新房间和本地座位同步给战斗会话，并通知房间页面刷新。</summary>
         private void SyncRoom()
         {
             var room = CurrentRoom;
@@ -345,6 +335,7 @@ namespace Game.Client
             return true;
         }
 
+        /// <summary>处理房间操作错误，连接丢失或结果超时时要求重新登录。</summary>
         private void ShowRoomError(GameError error)
         {
             if (error is GameError.RequestTimedOut or GameError.ConnectionLost)
@@ -370,6 +361,7 @@ namespace Game.Client
             });
         }
 
+        /// <summary>在应用入口销毁时清理战斗监听和会话资源。</summary>
         protected override void OnDestroy()
         {
             if (SingletonMono<GameManager>.Instance != this)

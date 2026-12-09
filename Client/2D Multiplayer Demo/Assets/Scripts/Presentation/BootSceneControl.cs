@@ -10,10 +10,10 @@ namespace Game.Client
         [SerializeField] private LobbyPageControl lobbyView;
         [SerializeField] private RoomPageControl roomView;
         [SerializeField] private SettlementPageControl settlementView;
-        //[SerializeField] private string endpoint = "127.0.0.1:8081"; 
         [SerializeField] private Text feedback;
         private GameManager _game;
 
+        /// <summary>在场景启动时订阅页面与反馈状态，并渲染当前值。</summary>
         private void Start()
         {
             _game = GameManager.Instance;
@@ -25,6 +25,7 @@ namespace Game.Client
             RenderFeedback(_game.pageManager.Feedback);
         }
 
+        /// <summary>场景组件禁用时解除页面和反馈订阅。</summary>
         private void OnDisable()
         {
             if (_game == null)
@@ -34,8 +35,10 @@ namespace Game.Client
             _game.pageManager.FeedbackChanged -= RenderFeedback;
         }
 
+        /// <summary>将最新反馈文本写入场景提示控件。</summary>
         private void RenderFeedback(string message) => feedback.text = message;
 
+        /// <summary>按当前页面切换背景和对应的页面视图。</summary>
         private void RenderPage(ClientPage page)
         {
             background.SetActive(page != ClientPage.Battle);

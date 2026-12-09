@@ -36,6 +36,7 @@ namespace Game.Client
         /// <summary>监听本页按钮并保留各座位委托，以便隐藏时逐一解除。</summary>
         private GameManager Game { get; set; }
 
+        /// <summary>房间页显示时订阅页面、房间和操作状态。</summary>
         private void OnEnable()
         {
             primary.onClick.AddListener(RaisePrimary);
@@ -162,6 +163,7 @@ namespace Game.Client
         internal RoomPrimaryButton GetPrimaryButton() => GetPrimaryButton(Game.CurrentRoom, Game.pageManager.PlayerId,
             Game.pageManager.Busy || Game.pageManager.Page != ClientPage.Room);
 
+        /// <summary>根据当前成员、房间阶段和忙碌状态计算主按钮内容。</summary>
         private RoomPrimaryButton GetPrimaryButton(RoomData room, long player, bool busy)
         {
             var member = room?.Find(player);
@@ -202,12 +204,16 @@ namespace Game.Client
                 ? "等待其他玩家准备" : null;
         }
 
+        /// <summary>页面变化时用新页面和当前忙碌状态刷新房间控件。</summary>
         private void OnPageChanged(ClientPage page) => Refresh(page, Game.pageManager.Busy);
 
+        /// <summary>操作状态变化时用当前页面和新忙碌状态刷新房间控件。</summary>
         private void OnBusyChanged(bool busy) => Refresh(Game.pageManager.Page, busy);
 
+        /// <summary>读取当前页面和忙碌状态，重新渲染房间。</summary>
         private void Refresh() => Refresh(Game.pageManager.Page, Game.pageManager.Busy);
 
+        /// <summary>用给定页面和忙碌状态计算座位与操作按钮的可用性。</summary>
         private void Refresh(ClientPage page, bool busy)
         {
             var room = Game.CurrentRoom;

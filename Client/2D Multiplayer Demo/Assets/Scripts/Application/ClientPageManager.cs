@@ -15,12 +15,14 @@ namespace Game.Client
         internal string Feedback { get; private set; } = "";
         internal bool Busy { get; private set; }
 
+        /// <summary>更新当前玩家身份，并通过余额入口同步账号余额。</summary>
         internal void SetPlayer(long playerId, long balance)
         {
             PlayerId = playerId;
             SetBalance(balance);
         }
 
+        /// <summary>切换当前页面，仅在页面变化时通知订阅者。</summary>
         internal void SetPage(ClientPage page)
         {
             if (Page == page)
@@ -29,6 +31,7 @@ namespace Game.Client
             PageChanged?.Invoke(page);
         }
 
+        /// <summary>更新操作忙碌状态，并通知页面刷新交互。</summary>
         internal void SetBusy(bool busy)
         {
             if (Busy == busy)
@@ -37,6 +40,7 @@ namespace Game.Client
             BusyChanged?.Invoke(busy);
         }
 
+        /// <summary>更新余额，仅在数值变化时通知订阅者。</summary>
         internal void SetBalance(long balance)
         {
             if (Balance == balance)
@@ -45,6 +49,7 @@ namespace Game.Client
             BalanceChanged?.Invoke(balance);
         }
 
+        /// <summary>更新页面反馈，仅在反馈文本变化时通知订阅者。</summary>
         internal void SetFeedback(string feedback)
         {
             if (Feedback == feedback)

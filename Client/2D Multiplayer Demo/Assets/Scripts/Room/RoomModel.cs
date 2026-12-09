@@ -37,13 +37,16 @@ namespace Game.Client
             return true;
         }
 
+        /// <summary>判断等待阶段的未准备成员是否可以选择目标座位。</summary>
         public bool CanSelectSeat(int seat, long playerId)
             => Current?.Phase == RoomPhase.Waiting && Current.Find(playerId) is { Ready: false } &&
                 Current.IsSeatAvailable(seat);
 
+        /// <summary>判断对局是否正在结算或已关闭结算，从而过滤迟到的战斗帧。</summary>
         public bool BlocksFrame(long matchId)
             => CurrentSettlement?.MatchId == matchId || _closedMatches.Contains(matchId);
 
+        /// <summary>校验结算所属房间和对局，接收尚未处理的有效结果。</summary>
         public bool TryAcceptSettlement(SettlementData settlement, long playerId, long battleMatchId, bool fromLogin)
         {
             if (settlement == null || Current == null || Current.Id != settlement.RoomId || BlocksFrame(settlement.MatchId))
@@ -58,6 +61,7 @@ namespace Game.Client
             return true;
         }
 
+        /// <summary>记录该对局已关闭结算，并尝试提交回包中的较新房间投影。</summary>
         public void CompleteSettlement(long matchId, RoomData snapshot, long playerId)
         {
             _closedMatches.Add(matchId);
@@ -65,6 +69,7 @@ namespace Game.Client
             TryUpdate(snapshot, playerId);
         }
 
+        /// <summary>清空当前房间、待展示结算和已关闭对局记录。</summary>
         public void Detach()
         {
             Current = null;
@@ -79,6 +84,7 @@ namespace Game.Client
         public readonly string AccountName;
         public readonly int Seat;
         public readonly bool Ready;
+        /// <summary>构造房间成员快照，记录账号、座位、准备状态和待处理结算。</summary>
         internal MemberData(long playerId, long pendingSettlementMatchId, string accountName, int seat, bool ready)
             => (PlayerId, PendingSettlementMatchId, AccountName, Seat, Ready) =
                 (playerId, pendingSettlementMatchId, accountName, seat, ready);
@@ -95,6 +101,7 @@ namespace Game.Client
         public readonly RoomPhase Phase;
         public readonly long[] Seats;
         public readonly MemberData[] Members;
+        /// <summary>构造带版本号的房间快照，包含房主、座位和成员。</summary>
         internal RoomData(long id, long host, long matchId, int number, ulong revision, RoomPhase phase,
             long[] seats, MemberData[] members)
         {
@@ -106,8 +113,10 @@ namespace Game.Client
         /// <summary>按玩家 ID 查找当前版本的成员，缺席时返回 null。</summary>
         public MemberData Find(long playerId) => Array.Find(Members, member => member.PlayerId == playerId);
 
+        /// <summary>将座位编号映射到蓝队或红队。</summary>
         internal static Team TeamForSeat(int seat) => seat < SeatsPerTeam ? Team.Blue : Team.Red;
 
+        /// <summary>判断座位编号是否合法，以及对应占用者是否仍在房间中。</summary>
         public bool IsSeatAvailable(int seat)
         {
             if (seat < 0 || seat >= Seats.Length)

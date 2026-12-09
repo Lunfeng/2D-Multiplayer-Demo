@@ -67,6 +67,7 @@ namespace Game.Network
         public readonly ushort UpperScore, LowerScore;
         public readonly BattleOutcome Outcome;
 
+        /// <summary>构造一条战斗表现事件，携带参与座位、对象和结果等可选数据。</summary>
         public BattleEvent(BattleEventKind kind, int frame, byte seat = NoSeat, byte targetSeat = NoSeat,
             uint objectId = 0, uint pointId = 0, PickupKind pickup = PickupKind.None, int amount = 0,
             int health = 0, ushort upperScore = 0, ushort lowerScore = 0,

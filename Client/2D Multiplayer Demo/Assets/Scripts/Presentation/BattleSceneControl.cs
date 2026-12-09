@@ -10,21 +10,17 @@ namespace Game.Client
     /// <summary>持有战斗地图的相机、表现节点和 HUD，每个地图实例有独立的绘制状态。</summary>
     public sealed class BattleSceneControl : MonoBehaviour
     {
-        //[SerializeField] private Camera mapCamera;
         [SerializeField] private Transform actorRoot;
         [SerializeField] private Text blueScore, redScore, time, status, held, pickupKey, syncStatus;
         [SerializeField] private Image healthFill;
         [SerializeField] private Button leave;
         [SerializeField] private AudioSource fireAudio;
-        //private readonly BattleInputSampler _input = new();
-        //private BattleWorldRenderer _world;
-        //private BattleSession _battle;
+
         private BattleState state;
 
         /// <summary>建立本地图实例使用的短开火音效。</summary>
         private void Awake()
         {
-            //_world = new BattleWorldRenderer(actorRoot, characterPrefab, bulletPrefab, pickupPrefab);
             if (fireAudio == null)
                 fireAudio = gameObject.AddComponent<AudioSource>();
             const int sampleRate = 22050;
@@ -42,12 +38,10 @@ namespace Game.Client
         /// <summary>销毁本地图创建的运行时音频资源。</summary>
         private void OnDestroy()
         {
-            //_battle?.UnbindLoadedMap();
-            //_input.Dispose();
+
             if (fireAudio != null)
                 Destroy(fireAudio.clip);
         }
-        //private UnityAction _leaveAction;
 
         /// <summary>显示地图时监听战斗退出按钮。</summary>
         private void OnEnable()
@@ -68,55 +62,16 @@ namespace Game.Client
         /// <summary>点击事件交给本局战斗流程。</summary>
         private void RaiseLeave() => GameManager.Instance.LeaveRoomAsync();
 
-        //internal void BindBattle(BattleSession battle, UnityAction leaveAction)
-        //{
-        //    _battle = battle;
-        //    BindLeave(leaveAction);
-        //    battle.FrameReady += Render;
-        //    battle.SyncStalled += ShowSyncStalled;
-        //    battle.LeaveAvailabilityChanged += SetLeaveEnabled;
-        //    battle.MapUnbound += UnbindBattle;
-        //    battle.BindLoadedMap(Time.realtimeSinceStartupAsDouble);
-        //}
-
-        //private void UnbindBattle()
-        //{
-        //    _battle.FrameReady -= Render;
-        //    _battle.SyncStalled -= ShowSyncStalled;
-        //    _battle.LeaveAvailabilityChanged -= SetLeaveEnabled;
-        //    _battle.MapUnbound -= UnbindBattle;
-        //    _battle = null;
-        //    BindLeave(null);
-        //    _input.Dispose();
-        //}
-
+        /// <summary>在战斗帧同步停滞时显示等待提示。</summary>
         private void ShowSyncStalled() => SetSyncStatus("正在等待对局数据…");
 
+        /// <summary>在已有战斗快照时刷新 HUD 倒计时。</summary>
         private void LateUpdate()
         {
-            //if (_battle == null)
-            //    return;
-
-            //var state = _battle.CurrentFrame;
-            //if (_battle.Phase == BattleClientPhase.Running ||
-            //    (_battle.Phase == BattleClientPhase.Recovering && syncStatus != null))
             if(state != null)
                 RenderClock(state);
-
-            //_input.Read(_battle.InputEnabled);
-            //if (_battle.InputDue && _battle.TrySendInput(_input.Sample(mapCamera, state.Players[_battle.Seat].Position)))
-            //    _input.Clear();
         }
-
-        /////// <summary>绑定当前战斗生命周期的退房入口。</summary>
-        ////public void BindLeave(UnityAction action) => _leaveAction = action;
-        ///// <summary>按退房等待状态设置战斗 HUD 的退出按钮。</summary>
-        //public void SetLeaveEnabled(bool enabled)
-        //{
-        //    leave.interactable = enabled;
-        //    if (!enabled)
-        //        _input.Read(false);
-        //}
+        
         /// <summary>在等待恢复或同步失败时显示状态消息。</summary>
         public void SetSyncStatus(string message)
         {
@@ -142,6 +97,7 @@ namespace Game.Client
                     fireAudio.PlayOneShot(fireAudio.clip);
         }
 
+        /// <summary>根据战斗阶段和服务器时钟显示准备或对局剩余时间。</summary>
         internal void RenderClock(BattleState state)
         {
             long endAt = state.Phase == BattlePhase.Prepare ? state.StartAtMs : state.EndAtMs;
@@ -154,6 +110,7 @@ namespace Game.Client
             };
         }
 
+        /// <summary>刷新本地座位的生命、复活和道具显示，以及双方得分。</summary>
         private void RenderHud(BattleState state, byte seat)
         {
             var player = state.Players[seat];

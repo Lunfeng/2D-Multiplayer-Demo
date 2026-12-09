@@ -17,6 +17,7 @@ namespace Game.Client
         public BattleSyncBullet[] Bullets = Array.Empty<BattleSyncBullet>();
         public BattleSyncPickup[] Pickups = Array.Empty<BattleSyncPickup>();
 
+        /// <summary>判断候选帧是否属于同局同地图且比当前帧更新，终局帧拒绝推进。</summary>
         internal bool CanAdvanceTo(BattleState next)
             => next != null && Phase != BattlePhase.Finished && next.MatchId == MatchId &&
                 next.CompletedFrame > CompletedFrame && next.SceneKey == SceneKey;

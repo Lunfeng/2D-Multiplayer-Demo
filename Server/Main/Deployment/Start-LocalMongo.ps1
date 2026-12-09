@@ -7,6 +7,7 @@ if (!$database -or $database.GetAttribute('dbConnection') -notmatch '^mongodb://
     exit 0
 }
 
+# 优先使用发布包内的 MongoDB 工具，未找到时从 PATH 查找。
 function Resolve-MongoTool([string]$name) {
     $bundledPath = Join-Path $PSScriptRoot "MongoDB/$name"
     if (Test-Path -LiteralPath $bundledPath -PathType Leaf) {
