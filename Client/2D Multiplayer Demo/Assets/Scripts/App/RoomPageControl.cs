@@ -48,9 +48,9 @@ namespace Game.Client
                 seats[index].onClick.AddListener(_seatListeners[index]);
             }
             Game = GameManager.GetOrCreate();
-            Game.PageChanged += Refresh;
+            Game.State.PageChanged += Refresh;
             Game.RoomChanged += Refresh;
-            Game.BusyChanged += Refresh;
+            Game.State.BusyChanged += Refresh;
             Refresh();
         }
 
@@ -63,9 +63,9 @@ namespace Game.Client
                 seats[index].onClick.RemoveListener(_seatListeners[index]);
             if (Game != null)
             {
-                Game.PageChanged -= Refresh;
+                Game.State.PageChanged -= Refresh;
                 Game.RoomChanged -= Refresh;
-                Game.BusyChanged -= Refresh;
+                Game.State.BusyChanged -= Refresh;
             }
         }
 
@@ -73,7 +73,7 @@ namespace Game.Client
         private void RaisePrimary()
         {
             var button = GetPrimaryButton();
-            if (Game.Page != ClientPage.Room || !button.Enabled)
+            if (Game.State.Page != ClientPage.Room || !button.Enabled)
                 return;
 
             switch (button.Action)
@@ -85,7 +85,7 @@ namespace Game.Client
                     _ = Game.StartMatchAsync();
                     break;
                 case RoomPrimaryAction.ToggleReady:
-                    _ = Game.SetReadyAsync(!Game.CurrentRoom.Find(Game.PlayerId).Ready);
+                    _ = Game.SetReadyAsync(!Game.CurrentRoom.Find(Game.State.PlayerId).Ready);
                     break;
             }
         }
@@ -161,8 +161,8 @@ namespace Game.Client
         internal RoomPrimaryButton GetPrimaryButton()
         {
             var room = Game.CurrentRoom;
-            long player = Game.PlayerId;
-            bool busy = Game.Busy || Game.Page != ClientPage.Room;
+            long player = Game.State.PlayerId;
+            bool busy = Game.State.Busy || Game.State.Page != ClientPage.Room;
             var member = room?.Find(player);
             if (member == null)
                 return default;
@@ -201,7 +201,7 @@ namespace Game.Client
                 ? "等待其他玩家准备" : null;
         }
 
-        private void Refresh() => Render(Game.CurrentRoom, Game.PlayerId, GetPrimaryButton(), !Game.Busy,
-                !Game.Busy && Game.Page == ClientPage.Room && Game.CurrentRoom?.Phase == RoomPhase.Waiting);
+        private void Refresh() => Render(Game.CurrentRoom, Game.State.PlayerId, GetPrimaryButton(), !Game.State.Busy,
+                !Game.State.Busy && Game.State.Page == ClientPage.Room && Game.CurrentRoom?.Phase == RoomPhase.Waiting);
     }
 }

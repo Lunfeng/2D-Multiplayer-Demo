@@ -19,7 +19,7 @@ namespace Game.Client
             accountInput.onEndEdit.AddListener(SubmitOnReturn);
             quit.onClick.AddListener(Application.Quit);
             Game = GameManager.GetOrCreate();
-            Game.BusyChanged += Refresh;
+            Game.State.BusyChanged += Refresh;
             Refresh();
         }
 
@@ -31,7 +31,7 @@ namespace Game.Client
             quit.onClick.RemoveListener(Application.Quit);
             if (Game != null)
             {
-                Game.BusyChanged -= Refresh;
+                Game.State.BusyChanged -= Refresh;
             }
         }
 
@@ -65,6 +65,6 @@ namespace Game.Client
             _ = Game.LoginAsync(name);
         }
 
-        private void Refresh() => Render(Game.Busy);
+        private void Refresh() => Render(Game.State.Busy);
     }
 }

@@ -25,8 +25,8 @@ namespace Game.Client
             back.onClick.AddListener(RaiseBack);
             quit.onClick.AddListener(Application.Quit);
             Game = GameManager.GetOrCreate();
-            Game.BalanceChanged += Refresh;
-            Game.BusyChanged += Refresh;
+            Game.State.BalanceChanged += Refresh;
+            Game.State.BusyChanged += Refresh;
             Refresh();
         }
 
@@ -43,8 +43,8 @@ namespace Game.Client
             joinDialog.SetActive(false);
             if (Game != null)
             {
-                Game.BalanceChanged -= Refresh;
-                Game.BusyChanged -= Refresh;
+                Game.State.BalanceChanged -= Refresh;
+                Game.State.BusyChanged -= Refresh;
             }
         }
 
@@ -103,6 +103,6 @@ namespace Game.Client
             _ = Game.JoinRoomAsync(number);
         }
 
-        private void Refresh() => Render(Game.Balance, Game.Busy);
+        private void Refresh() => Render(Game.State.Balance, Game.State.Busy);
     }
 }

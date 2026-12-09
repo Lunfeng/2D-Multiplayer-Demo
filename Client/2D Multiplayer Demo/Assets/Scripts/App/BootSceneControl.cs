@@ -19,8 +19,8 @@ namespace Game.Client
             _game = GameManager.GetOrCreate();
             _game.SetEndpoint(endpoint);
 
-            _game.PageChanged += RenderPage;
-            _game.FeedbackChanged += RenderFeedback;
+            _game.State.PageChanged += RenderPage;
+            _game.State.FeedbackChanged += RenderFeedback;
             RenderPage();
             RenderFeedback();
         }
@@ -30,15 +30,15 @@ namespace Game.Client
             if (_game == null)
                 return;
 
-            _game.PageChanged -= RenderPage;
-            _game.FeedbackChanged -= RenderFeedback;
+            _game.State.PageChanged -= RenderPage;
+            _game.State.FeedbackChanged -= RenderFeedback;
         }
 
-        private void RenderFeedback() => feedback.text = _game.Feedback;
+        private void RenderFeedback() => feedback.text = _game.State.Feedback;
 
         private void RenderPage()
         {
-            var page = _game.Page;
+            var page = _game.State.Page;
             background.SetActive(page != ClientPage.Battle);
             loginView.gameObject.SetActive(page == ClientPage.Login);
             lobbyView.gameObject.SetActive(page == ClientPage.Lobby);

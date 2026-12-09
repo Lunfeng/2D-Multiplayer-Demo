@@ -16,8 +16,8 @@ namespace Game.Client
         {
             closeSettlement.onClick.AddListener(RaiseClose);
             Game = GameManager.GetOrCreate();
-            Game.BalanceChanged += Refresh;
-            Game.BusyChanged += Refresh;
+            Game.State.BalanceChanged += Refresh;
+            Game.State.BusyChanged += Refresh;
             Refresh();
         }
 
@@ -27,8 +27,8 @@ namespace Game.Client
             closeSettlement.onClick.RemoveListener(RaiseClose);
             if (Game != null)
             {
-                Game.BalanceChanged -= Refresh;
-                Game.BusyChanged -= Refresh;
+                Game.State.BalanceChanged -= Refresh;
+                Game.State.BusyChanged -= Refresh;
             }
         }
 
@@ -67,6 +67,6 @@ namespace Game.Client
         private GameManager Game { get; set; }
 
         /// <summary>请求关闭当前待展示结算。</summary>
-        private void Refresh() => Render(Game.Settlement, Game.Balance, Game.Busy, Game.CurrentRoom?.Find(Game.PlayerId)?.Seat ?? -1);
+        private void Refresh() => Render(Game.Settlement, Game.State.Balance, Game.State.Busy, Game.CurrentRoom?.Find(Game.State.PlayerId)?.Seat ?? -1);
     }
 }
