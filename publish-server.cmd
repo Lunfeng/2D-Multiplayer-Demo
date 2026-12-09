@@ -1,11 +1,9 @@
 @echo off
 setlocal
-pushd "%~dp0" || exit /b 1
 
-dotnet publish "Server\Main\Main.csproj" -c Release -r win-x64 --self-contained true -o "Build\Server"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Server\Main\Deployment\Publish-Server.ps1" %*
 set "publishExit=%errorlevel%"
-popd
 
-if not "%publishExit%"=="0" exit /b %publishExit%
-echo Server published to "%~dp0Build\Server".
-pause
+if not "%publishExit%"=="0" echo Server publish failed. Exit code: %publishExit%. >&2
+if not defined SERVER_NO_PAUSE pause
+exit /b %publishExit%

@@ -44,10 +44,10 @@ namespace Game.Client
         private void PressUse(InputAction.CallbackContext _) => _use = true;
 
         /// <summary>使用战斗相机及权威角色位置把设备状态量化成可发送的帧输入。</summary>
-        public FrameInput Sample(Camera camera, FixVec2 feet)
+        public FrameInput Sample(FixVec2 feet)
         {
             var move = _move.ReadValue<Vector2>();
-            var point = camera.ScreenToWorldPoint(_aim.ReadValue<Vector2>());
+            var point = Camera.main.ScreenToWorldPoint(_aim.ReadValue<Vector2>());
             float aimX = point.x - (float)((double)feet.XRaw / FixVec2.One);
             float aimY = point.y - (float)((double)feet.YRaw / FixVec2.One);
             // 把鼠标相对角色脚底的方向量化为协议允许的整数范围。

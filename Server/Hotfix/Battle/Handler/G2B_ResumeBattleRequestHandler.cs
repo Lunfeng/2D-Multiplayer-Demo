@@ -8,6 +8,7 @@ namespace Game.Server.Hotfix.Battle.Handler;
 
 public sealed class G2B_ResumeBattleRequestHandler : AddressRPC<Scene, G2B_ResumeBattleRequest, B2G_ResumeBattleResponse>
 {
+    /// <summary>处理 Gate 的回场请求，校验请求编号并返回重新绑定后的输入地址。</summary>
     protected override async FTask Run(Scene scene, G2B_ResumeBattleRequest request, B2G_ResumeBattleResponse response, Action reply)
     {
         response.MatchId = request.MatchId;

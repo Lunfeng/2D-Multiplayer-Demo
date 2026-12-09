@@ -15,10 +15,10 @@ namespace Game.Client
         private void OnEnable()
         {
             closeSettlement.onClick.AddListener(RaiseClose);
-            Game = GameManager.GetOrCreate();
-            Game.State.BalanceChanged += Refresh;
-            Game.State.BusyChanged += Refresh;
-            Refresh();
+            Game = GameManager.Instance;
+            Game.pageManager.BalanceChanged += OnBalanceChanged;
+            Game.pageManager.BusyChanged += OnBusyChanged;
+            Refresh(Game.pageManager.Balance, Game.pageManager.Busy);
         }
 
         /// <summary>隐藏结算时撤销关闭按钮监听。</summary>
@@ -27,8 +27,8 @@ namespace Game.Client
             closeSettlement.onClick.RemoveListener(RaiseClose);
             if (Game != null)
             {
-                Game.State.BalanceChanged -= Refresh;
-                Game.State.BusyChanged -= Refresh;
+                Game.pageManager.BalanceChanged -= OnBalanceChanged;
+                Game.pageManager.BusyChanged -= OnBusyChanged;
             }
         }
 
@@ -46,7 +46,7 @@ namespace Game.Client
             string result = settlement.Outcome == 1 ? "胜利" : settlement.Outcome == 2 ? "失败" : "平局";
             if (blueScore == null)
             {
-                settlementText.text = $"{result}\n\n蓝队  {settlement.UpperScore}    {settlement.LowerScore}  红队\n\n奖励  +{settlement.Reward}\n金币  {balance}";
+                settlementText.text = $"{result}\n\n蓝队  {settlement.BlueScore}    {settlement.RedScore}  红队\n\n奖励  +{settlement.Reward}\n金币  {balance}";
                 return;
             }
 
@@ -54,19 +54,24 @@ namespace Game.Client
             localTeam.gameObject.SetActive(localSeat >= 0);
             if (localSeat >= 0)
             {
-                localTeam.text = $"你的队伍 · {CompetitionTheme.TeamName(RoomSeat.TeamFor(localSeat))}";
-                localTeam.color = CompetitionTheme.TeamColor(RoomSeat.TeamFor(localSeat));
+                var team = RoomData.TeamForSeat(localSeat);
+                localTeam.text = $"你的队伍 · {CompetitionTheme.TeamName(team)}";
+                localTeam.color = CompetitionTheme.TeamColor(team);
             }
 
-            blueScore.text = settlement.UpperScore.ToString();
-            redScore.text = settlement.LowerScore.ToString();
+            blueScore.text = settlement.BlueScore.ToString();
+            redScore.text = settlement.RedScore.ToString();
             reward.text = $"本局奖励  +{settlement.Reward}";
             coinBalance.text = $"金币余额  {balance}";
         }
 
         private GameManager Game { get; set; }
 
-        /// <summary>请求关闭当前待展示结算。</summary>
-        private void Refresh() => Render(Game.Settlement, Game.State.Balance, Game.State.Busy, Game.CurrentRoom?.Find(Game.State.PlayerId)?.Seat ?? -1);
+        private void OnBalanceChanged(long balance) => Refresh(balance, Game.pageManager.Busy);
+
+        private void OnBusyChanged(bool busy) => Refresh(Game.pageManager.Balance, busy);
+
+        private void Refresh(long balance, bool busy)
+            => Render(Game.Settlement, balance, busy, Game.CurrentRoom?.Find(Game.PlayerId)?.Seat ?? -1);
     }
 }

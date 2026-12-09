@@ -14,6 +14,7 @@ public static class BattleConfigLoader
         Converters = { new FixedVectorConverter() }
     };
 
+    /// <summary>读取发布目录的 JSON，将地图坐标和规则转换为权威战斗配置。</summary>
     public static BattleConfig Load()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "BattleConfig", "BattleConfig.json");
@@ -52,12 +53,14 @@ public static class BattleConfigLoader
 
     private sealed class FixedVectorConverter : JsonConverter<FixVec2>
     {
+        /// <summary>从 JSON 的原始整数分量恢复定点向量。</summary>
         public override FixVec2 Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             var vector = JsonSerializer.Deserialize<Vector>(ref reader, options);
             return new FixVec2(vector.XRaw, vector.YRaw);
         }
 
+        /// <summary>把定点向量写成包含原始整数分量的 JSON 对象。</summary>
         public override void Write(Utf8JsonWriter writer, FixVec2 value, JsonSerializerOptions options)
             => JsonSerializer.Serialize(writer, new Vector { XRaw = value.XRaw, YRaw = value.YRaw }, options);
 

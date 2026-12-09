@@ -2534,6 +2534,7 @@ GameObject:
   - component: {fileID: 833584127}
   - component: {fileID: 833584126}
   - component: {fileID: 833584128}
+  - component: {fileID: 833584129}
   m_Layer: 0
   m_Name: Battle View
   m_TagString: Untagged
@@ -2553,11 +2554,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c397d8fb2b8ce6c4bbcc1a047126e888, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mapCamera: {fileID: 2023760679}
   actorRoot: {fileID: 1850842341}
-  characterPrefab: {fileID: 6032010447077613766, guid: 7b20753e1516f204b9b951fb54625834, type: 3}
-  bulletPrefab: {fileID: 2090587171440561811, guid: 74af7c9639b002146ad3457b990a3277, type: 3}
-  pickupPrefab: {fileID: 6303237913462889230, guid: 3da5824c25b88754f83b96fe1ac7fd52, type: 3}
   blueScore: {fileID: 2064498016}
   redScore: {fileID: 1490560064}
   time: {fileID: 1145294800}
@@ -2577,7 +2574,7 @@ Transform:
   m_GameObject: {fileID: 833584124}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 5.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2620,13 +2617,28 @@ MonoBehaviour:
   m_GameObject: {fileID: 833584124}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 082fd3d528eac084a86ab95ccbd079ca, type: 3}
+  m_Script: {fileID: 11500000, guid: 9dbfa83fb9071904fa205f8ba2a712e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   spawns: {fileID: 638272782}
   pickups: {fileID: 1759467832}
   boundsMin: {fileID: 1440466997}
   boundsMax: {fileID: 1310747304}
+--- !u!114 &833584129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 833584124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b543106cb9509584aae89e79a6ad4230, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _characterPrefab: {fileID: 2973258591635309805, guid: 7624189b5f6536843b9b696cdae04a49, type: 3}
+  _bulletPrefab: {fileID: 7738440806746200158, guid: 74af7c9639b002146ad3457b990a3277, type: 3}
+  _pickupPrefab: {fileID: 3944992474030143229, guid: 3da5824c25b88754f83b96fe1ac7fd52, type: 3}
 --- !u!21 &873903958
 Material:
   serializedVersion: 8
@@ -7221,7 +7233,7 @@ GameObject:
   - component: {fileID: 2023760679}
   m_Layer: 0
   m_Name: Arena Camera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

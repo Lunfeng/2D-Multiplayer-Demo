@@ -10,6 +10,7 @@ namespace Game.Battle.Core
         public readonly uint Id;
         public readonly FixVec2 Position;
 
+        /// <summary>将道具点的稳定编号与定点坐标关联。</summary>
         public PickupPoint(uint id, FixVec2 position) => (Id, Position) = (id, position);
     }
 
@@ -22,6 +23,7 @@ namespace Game.Battle.Core
         public IReadOnlyList<PickupPoint> PickupPoints { get; }
         public BattleRules Rules { get; }
 
+        /// <summary>构建战斗配置，复制出生点并按编号排序道具点，校验地图与规则的组合。</summary>
         public BattleConfig(string sceneKey, FixVec2 min, FixVec2 max,
             FixVec2[] spawns, PickupPoint[] points, BattleRules rules)
         {
@@ -43,6 +45,7 @@ namespace Game.Battle.Core
                 throw new ArgumentException("Battle configuration has invalid bounds, positions or rules.");
         }
 
+        /// <summary>校验边界、出生点、道具点、比分和朝向，确保模拟中的定点运算不会超出支持范围。</summary>
         private bool IsValid()
         {
             if (BoundsMin.XRaw >= BoundsMax.XRaw || BoundsMin.YRaw >= BoundsMax.YRaw ||
@@ -68,9 +71,11 @@ namespace Game.Battle.Core
                 (BigInteger)Rules.BulletRangeRaw * Rules.TickRate <= (BigInteger)Rules.BulletSpeedRaw * int.MaxValue;
         }
 
+        /// <summary>判断世界坐标是否位于地图矩形内，边界上的点也有效。</summary>
         internal bool Contains(FixVec2 position) => position.XRaw >= BoundsMin.XRaw &&
             position.YRaw >= BoundsMin.YRaw && position.XRaw <= BoundsMax.XRaw && position.YRaw <= BoundsMax.YRaw;
 
+        /// <summary>在按编号排序的道具点列表中二分查找指定点。</summary>
         internal bool TryGetPoint(uint id, out PickupPoint point)
         {
             int left = 0;

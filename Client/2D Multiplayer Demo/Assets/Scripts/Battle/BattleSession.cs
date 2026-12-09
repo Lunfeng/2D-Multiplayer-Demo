@@ -26,18 +26,18 @@ namespace Game.Client
     /// <summary>协调当前对局的进场、恢复、退出与结算交接。</summary>
     public sealed class BattleSession
     {
-        private readonly GameConnection _network;
-        private BattleSyncState _candidate;
+        private readonly ClientSession clientSession;
+        private BattleState _candidate;
         private long _roomId, _roomMatch, _resumeMatch;
         private int _localSeat;
         private const double InputInterval = 1.0 / 30;
         private double _nextInputAt;
         private bool _resumeAck, _leaving;
-        private ulong _resumeRequest;
         private double _verifiedAt;
         private bool _mapBound;
+        private readonly BattleInputSampler _input = new();
         internal bool InputEnabled { get; private set; }
-        internal bool InputDue { get; private set; }
+        //internal bool InputDue { get; private set; }
         /// <summary>当前对局生命周期阶段。</summary>
         public BattleClientPhase Phase { get; private set; }
 
@@ -53,52 +53,55 @@ namespace Game.Client
                 PauseInput();
             LeaveAvailabilityChanged?.Invoke(!leaving);
         }
-        /// <summary>房主在当前房间收到开局响应后确认的对局 ID。</summary>
-        public long ConfirmedStartMatchId { get; private set; }
 
-        /// <summary>把当前房主的有效回包作为进场资格，与匹配的开局帧会合。</summary>
-        public void ConfirmStartMatch(long matchId)
+        /// <summary>房主在当前房间收到开局响应后确认的对局 ID。</summary>
+        private long ConfirmedStartMatchId { get; set; }
+
+        internal long SettlementMatchId => CurrentFrame?.MatchId ?? ConfirmedStartMatchId;
+
+        internal void ConfirmStartMatch(long matchId)
         {
-            if (_roomId == 0 || RequiresResume || Runner != null)
+            if (_roomId == 0 || RequiresResume || CurrentFrame != null)
                 return;
+
             ConfirmedStartMatchId = matchId;
-            if (_candidate != null && _candidate.MatchId != matchId)
+            if (_candidate?.MatchId != matchId)
                 _candidate = null;
             TryEnterBattle();
         }
 
-        /// <summary>确定开局失败后丢弃尚未用于进场的帧。</summary>
-        public void ForgetStartCandidate()
+        internal void ForgetStartCandidate()
         {
-            if (Runner != null)
+            if (CurrentFrame != null)
                 return;
+
             ConfirmedStartMatchId = 0;
             _candidate = null;
         }
 
-        public BattleState Runner { get; private set; }
+        public BattleState CurrentFrame { get; private set; }
         public byte Seat { get; private set; }
         public bool Failed => Phase == BattleClientPhase.SyncFailed;
-        internal event Action<BattleSyncState> AdmissionReady;
-        internal event Action<BattleSyncState, byte, BattleEvent[]> FrameReady;
+        internal event Action<BattleState> AdmissionReady;
+        internal event Action<BattleState, byte, BattleEvent[]> FrameReady;
         internal event Action SyncStalled;
         internal event Action<bool> LeaveAvailabilityChanged;
         internal event Action MapUnbound;
-        public long MatchId => Runner?.Verified.MatchId ?? 0;
+        public long MatchId => CurrentFrame?.MatchId ?? 0;
 
         /// <summary>创建随当前应用会话运行的战斗协调器。</summary>
-        public BattleSession(GameConnection network)
+        public BattleSession(ClientSession clientSession)
         {
-            _network = network;
+            this.clientSession = clientSession;
         }
 
-        /// <summary>更新当前房间与本地成员，房间或旧对局变更时清理原进场上下文。</summary>
-        public bool SetRoom(long roomId, long matchId, int localSeat)
+        internal bool SetRoom(long roomId, long matchId, int localSeat)
         {
             bool changed = _roomId != 0 && (_roomId != roomId || (_roomMatch != 0 && _roomMatch != matchId));
-            bool leftBattle = changed && Runner != null;
+            bool leftBattle = changed && CurrentFrame != null;
             if (changed)
                 Clear();
+
             if (matchId != 0 && ((_candidate != null && _candidate.MatchId != matchId) ||
                 (ConfirmedStartMatchId != 0 && ConfirmedStartMatchId != matchId)))
                 ForgetStartCandidate();
@@ -108,79 +111,52 @@ namespace Game.Client
             _localSeat = localSeat;
             if (matchId == 0)
                 _resumeMatch = 0;
-            if (Runner == null && !Failed)
+            if (CurrentFrame == null && !Failed)
                 Phase = BattleClientPhase.AwaitingAdmission;
             TryEnterBattle();
             return leftBattle;
         }
 
-        /// <summary>请求恢复原对局。核对当前会话、对局 ID 和请求 ID 后才确认进场资格。</summary>
-        public Task<GameError> Resume(ulong request) => Resume(request, _network.Api.Resume);
-
-        /// <summary>请求恢复原对局。核对当前会话、对局 ID 和请求 ID 后才确认进场资格。</summary>
-        public async Task<GameError> Resume(ulong request, Func<long, ulong, Task<Reply<(long Match, ulong Request)>>> send)
+        /// <summary>请求恢复原对局，成功后与收到的权威帧会合。</summary>
+        public async Task<GameError> Resume()
         {
-            if (_roomId == 0 || !RequiresResume || _roomMatch == 0 || Runner != null)
+            if (!RequiresResume || CurrentFrame != null)
                 return GameError.MatchUnavailable;
-            // 重试沿用原请求 ID，让迟到的回包继续匹配当前恢复请求。
-            if (_resumeRequest == 0)
-                _resumeRequest = request;
-            ulong active = _resumeRequest;
-            long match = _roomMatch;
-            ulong generation = _network.Generation;
-            var reply = await send(match, active);
-            if (_resumeRequest != active || !_network.IsCurrentSession(generation) || _roomMatch != match)
-                return GameError.ConnectionLost;
-            if (reply.Error != GameError.None)
+
+            ulong request = BitConverter.ToUInt64(Guid.NewGuid().ToByteArray(), 0);
+            var reply = await clientSession.Resume(_roomMatch, request == 0 ? 1 : request);
+            if (reply.Error == GameError.None)
             {
-                if (reply.Error != GameError.ConnectionLost && reply.Error != GameError.RoomUnavailable &&
-                    reply.Error != GameError.RequestTimedOut)
-                {
-                    _resumeRequest = 0;
-                    _resumeAck = false;
-                    _candidate = null;
-                }
-                return reply.Error;
+                _resumeAck = true;
+                TryEnterBattle();
             }
-
-            if (reply.Value.Match != match || reply.Value.Request != active)
-                return GameError.ConnectionLost;
-            _resumeAck = true;
-            TryEnterBattle();
-            return GameError.None;
+            return reply.Error;
         }
 
-        /// <summary>只消费当前连接代数的权威帧。</summary>
-        public void OnBattleEvent(ClientNetEvent item, double now)
-        {
-            if (item.Generation == _network.Generation && item.Kind == NetEventKind.Frame)
-                OnFrame((BattleFrameUpdate)item.Payload, now);
-        }
-
-        private void OnFrame(BattleFrameUpdate frame, double now)
+        internal void OnFrame(ServerFrameUpdate frame, double now)
         {
             if (_roomId == 0 || Failed || Phase == BattleClientPhase.WaitingForSettlement)
                 return;
 
-            if (Runner != null)
+            if (CurrentFrame != null)
             {
-                int previous = Runner.Verified.CompletedFrame;
-                if (!Runner.Apply(frame))
+                int previous = CurrentFrame.CompletedFrame;
+                if (!CurrentFrame.CanAdvanceTo(frame.State))
                     return;
 
+                CurrentFrame = frame.State;
                 _verifiedAt = now;
                 if (_mapBound)
                 {
                     var events = !Recovering && frame.Frame == previous + 1 ? frame.Events : Array.Empty<BattleEvent>();
                     Phase = BattleClientPhase.Running;
-                    FrameReady?.Invoke(Runner.Verified, Seat, events);
+                    FrameReady?.Invoke(CurrentFrame, Seat, events);
                 }
                 return;
             }
 
             long expected = _roomMatch != 0 ? _roomMatch : ConfirmedStartMatchId;
-            if ((RequiresResume && _resumeRequest == 0) ||
-                (expected == 0 ? frame.Frame != 0 && frame.MatchId != _candidate?.MatchId : expected != frame.MatchId) ||
+            if ((expected == 0 ? frame.Frame != 0 && frame.MatchId != _candidate?.MatchId : expected != frame.MatchId) ||
                 (_candidate?.MatchId == frame.MatchId && frame.Frame <= _candidate.CompletedFrame))
                 return;
 
@@ -192,7 +168,7 @@ namespace Game.Client
         /// <summary>进场资格与有效帧均已到达后，建立执行器并加载一次地图。</summary>
         private void TryEnterBattle()
         {
-            if (_candidate == null || _roomId == 0 || Runner != null || Failed ||
+            if (_candidate == null || _roomId == 0 || CurrentFrame != null || Failed ||
                 (_roomMatch != _candidate.MatchId && ConfirmedStartMatchId != _candidate.MatchId) ||
                 (RequiresResume && !_resumeAck))
                 return;
@@ -207,14 +183,13 @@ namespace Game.Client
                 return;
             }
 
-            Runner = new BattleState(_candidate);
+            CurrentFrame = _candidate;
             Seat = seat;
             _resumeMatch = 0;
             _resumeAck = false;
-            _resumeRequest = 0;
             _candidate = null;
             Phase = BattleClientPhase.LoadingMap;
-            AdmissionReady?.Invoke(Runner.Verified);
+            AdmissionReady?.Invoke(CurrentFrame);
         }
 
         internal void BindLoadedMap(double now)
@@ -223,7 +198,7 @@ namespace Game.Client
             _verifiedAt = now;
             Phase = BattleClientPhase.Running;
             LeaveAvailabilityChanged?.Invoke(!_leaving);
-            FrameReady?.Invoke(Runner.Verified, Seat, Array.Empty<BattleEvent>());
+            FrameReady?.Invoke(CurrentFrame, Seat, Array.Empty<BattleEvent>());
         }
 
         internal void UnbindLoadedMap()
@@ -239,11 +214,53 @@ namespace Game.Client
         /// <summary>根据权威状态和同步时间更新本帧输入许可，维持原有发送节奏。</summary>
         public void Tick(double now, long serverNow)
         {
-            InputDue = false;
+            //var input = _input.Sample(CurrentFrame.Players[Seat].Position);
+            //if (clientSession.SendInput(MatchId, input))
+            //    _input.Clear();
+
+            //InputDue = false;
+            //if (!_mapBound || Failed || Phase == BattleClientPhase.WaitingForSettlement)
+            //    return;
+
+            //if (CurrentFrame.Phase == BattlePhase.Finished)
+            //{
+            //    Phase = BattleClientPhase.WaitingForSettlement;
+            //    PauseInput();
+            //    return;
+            //}
+
+            //if (now - _verifiedAt >= 1)
+            //{
+            //    if (!Recovering)
+            //    {
+            //        Phase = BattleClientPhase.Recovering;
+            //        PauseInput();
+            //        SyncStalled?.Invoke();
+            //    }
+            //    return;
+            //}
+
+            //var state = CurrentFrame;
+            //InputEnabled = !_leaving && state.Phase == BattlePhase.Playing && serverNow < state.EndAtMs &&
+            //    state.Players[Seat].Health != 0 && (state.RetiredMask & (1 << Seat)) == 0;
+            //if (!InputEnabled)
+            //{
+            //    PauseInput();
+            //    return;
+            //}
+
+            //if (_nextInputAt == 0)
+            //    _nextInputAt = now;
+            //if (now < _nextInputAt)
+            //    return;
+
+            //_nextInputAt += (1 + Math.Floor((now - _nextInputAt) / InputInterval)) * InputInterval;
+            //InputDue = true;
             if (!_mapBound || Failed || Phase == BattleClientPhase.WaitingForSettlement)
                 return;
 
-            if (Runner.Verified.Phase == BattlePhase.Finished)
+            var state = CurrentFrame;
+            if (state.Phase == BattlePhase.Finished)
             {
                 Phase = BattleClientPhase.WaitingForSettlement;
                 PauseInput();
@@ -258,17 +275,19 @@ namespace Game.Client
                     PauseInput();
                     SyncStalled?.Invoke();
                 }
+
                 return;
             }
-
-            var state = Runner.Verified;
-            InputEnabled = !_leaving && state.Phase == BattlePhase.Playing && serverNow < state.EndAtMs &&
-                state.Players[Seat].Health != 0 && (state.RetiredMask & (1 << Seat)) == 0;
-            if (!InputEnabled)
+            var player = state.Players[Seat];
+            if (_leaving || state.Phase != BattlePhase.Playing ||
+                serverNow >= state.EndAtMs || player.Health == 0 ||
+                (state.RetiredMask & (1 << Seat)) != 0)
             {
                 PauseInput();
                 return;
             }
+
+            _input.Read(true);
 
             if (_nextInputAt == 0)
                 _nextInputAt = now;
@@ -276,21 +295,29 @@ namespace Game.Client
                 return;
 
             _nextInputAt += (1 + Math.Floor((now - _nextInputAt) / InputInterval)) * InputInterval;
-            InputDue = true;
+
+            if (SceneManager.Instance.CurrentScene == SceneEnum.Battle)
+            {
+                var input = _input.Sample(player.Position);
+                if (clientSession.SendInput(state.MatchId, input))
+                    _input.Clear();
+            }
+            
         }
 
-        internal bool TrySendInput(in FrameInput input)
-        {
-            if (!InputDue)
-                return false;
-            InputDue = false;
-            return _network.Api.SendInput(MatchId, input);
-        }
+        //internal bool TrySendInput(in FrameInput input)
+        //{
+        //    if (!InputDue)
+        //        return false;
+        //    InputDue = false;
+        //    return clientSession.SendInput(MatchId, input);
+        //}
 
         private void PauseInput()
         {
             InputEnabled = false;
-            InputDue = false;
+            //InputDue = false;
+            _input.Read(false);
             _nextInputAt = 0;
         }
 
@@ -309,11 +336,17 @@ namespace Game.Client
             _roomId = _roomMatch = _resumeMatch = 0;
             ConfirmedStartMatchId = 0;
             _candidate = null;
-            Runner = null;
+            CurrentFrame = null;
             _nextInputAt = 0;
-            _resumeRequest = 0;
             _resumeAck = _leaving = false;
         }
         internal void Dispose() => Clear();
+    }
+    public struct MatchState
+    {
+        public BattlePhase Phase;
+        public long StartAtMs;
+        public long EndAtMs;
+        public long ServerNowMs;
     }
 }

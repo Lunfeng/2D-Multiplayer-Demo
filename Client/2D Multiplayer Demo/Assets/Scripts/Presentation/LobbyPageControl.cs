@@ -24,10 +24,10 @@ namespace Game.Client
             closeJoin.onClick.AddListener(CloseJoinDialog);
             back.onClick.AddListener(RaiseBack);
             quit.onClick.AddListener(Application.Quit);
-            Game = GameManager.GetOrCreate();
-            Game.State.BalanceChanged += Refresh;
-            Game.State.BusyChanged += Refresh;
-            Refresh();
+            Game = GameManager.Instance;
+            Game.pageManager.BalanceChanged += RenderBalance;
+            Game.pageManager.BusyChanged += UpdateButtons;
+            Render(Game.pageManager.Balance, Game.pageManager.Busy);
         }
 
         /// <summary>离开大厅时清理监听和弹窗，下次进入从大厅首页开始。</summary>
@@ -43,8 +43,8 @@ namespace Game.Client
             joinDialog.SetActive(false);
             if (Game != null)
             {
-                Game.State.BalanceChanged -= Refresh;
-                Game.State.BusyChanged -= Refresh;
+                Game.pageManager.BalanceChanged -= RenderBalance;
+                Game.pageManager.BusyChanged -= UpdateButtons;
             }
         }
 
@@ -89,9 +89,11 @@ namespace Game.Client
         /// <summary>显示服务器余额和本次请求是否仍在等待。</summary>
         public void Render(long balance, bool busy)
         {
-            balanceText.text = $"金币  {balance}";
+            RenderBalance(balance);
             UpdateButtons(busy);
         }
+
+        private void RenderBalance(long balance) => balanceText.text = $"金币  {balance}";
 
         private void JoinRoom(string roomNumber)
         {
@@ -102,7 +104,5 @@ namespace Game.Client
             }
             _ = Game.JoinRoomAsync(number);
         }
-
-        private void Refresh() => Render(Game.State.Balance, Game.State.Busy);
     }
 }

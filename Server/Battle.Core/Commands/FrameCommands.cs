@@ -12,6 +12,7 @@ namespace Game.Battle.Core
 
         private readonly FrameInput _seat0, _seat1, _seat2, _seat3, _seat4, _seat5;
 
+        /// <summary>按座位编号读取本帧输入，编号超出 0 至 5 时抛出异常。</summary>
         public FrameInput this[int seat] => seat switch
         {
             0 => _seat0,
@@ -23,9 +24,11 @@ namespace Game.Battle.Core
             _ => throw new ArgumentOutOfRangeException(nameof(seat))
         };
 
+        /// <summary>创建没有座位输入的帧指令，适用于超时结算等只推进时序的帧。</summary>
         public FrameCommands(int frame, byte retiredThisFrameMask, BattleFrameTiming timing = BattleFrameTiming.UseFrameLimits)
             : this(frame, retiredThisFrameMask, timing, default, default, default, default, default, default) { }
 
+        /// <summary>按座位 0 至 5 保存本帧输入，同时记录退场掩码和时序指令。</summary>
         public FrameCommands(int frame, byte retiredThisFrameMask, BattleFrameTiming timing,
             FrameInput seat0, FrameInput seat1, FrameInput seat2, FrameInput seat3, FrameInput seat4, FrameInput seat5)
         {

@@ -18,6 +18,7 @@ public sealed class GatePlayer(long playerId)
     public long RoutedMatchId { get; set; }
     public long InputAddress { get; set; }
 
+    /// <summary>清除旧连接及战斗路由后绑定新会话，并记录会话版本和登录尝试号。</summary>
     public void AttachSession(Session session, long address, ulong version, string accountName, ulong attempt)
     {
         ResetSession();
@@ -28,6 +29,7 @@ public sealed class GatePlayer(long playerId)
         LastBoundAttempt = attempt;
     }
 
+    /// <summary>清除当前会话和输入路由，保留用于重登与结算的玩家状态。</summary>
     public void ResetSession()
     {
         Session = null;

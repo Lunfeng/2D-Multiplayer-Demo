@@ -4,6 +4,7 @@ namespace Game.Battle.Core
 {
     public static class BattleCollision
     {
+        /// <summary>沿子弹本帧行进线段查找最先接触的存活敌方座位。</summary>
         public static bool TryFindFirstHit(BattleState state, BattleConfig config,
             in BulletState bullet, in FixVec2 start, in FixVec2 end, out byte targetSeat)
         {
@@ -63,6 +64,7 @@ namespace Game.Battle.Core
             return targetSeat != byte.MaxValue;
         }
 
+        /// <summary>求线段上与目标碰撞圆首次接触的定点行程比例。</summary>
         private static long Contact(BigInteger a, BigInteger b, BigInteger discriminant)
         {
             const long scale = FixedMath.One;
@@ -70,6 +72,7 @@ namespace Game.Battle.Core
             return (long)((-b * scale - root) / a);
         }
 
+        /// <summary>选出拾取半径内最近的空道具槽玩家，距离相同时优先较小的座位编号。</summary>
         public static bool TryFindPickupWinner(BattleState state,
             in PickupState pickup, long pickupRadiusRaw, out byte targetSeat)
         {

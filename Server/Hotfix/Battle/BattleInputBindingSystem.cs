@@ -8,6 +8,7 @@ namespace Game.Server.Hotfix.Battle;
 /// <summary>将当前输入地址收到的操作写入参赛者的待处理输入。</summary>
 public static class BattleInputBindingSystem
 {
+    /// <summary>校验输入确实来自当前有效绑定后写入待处理状态，并保留本帧已收到的按下动作。</summary>
     public static void AcceptInput(this BattleInputBinding binding, C2B_BattleInput message)
     {
         var player = binding.Player;

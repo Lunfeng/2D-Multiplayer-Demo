@@ -13,9 +13,11 @@ public sealed class GateAccountComponent : Entity
     public bool Ready;
     private readonly Dictionary<long, GatePlayer> _players = new();
 
+    /// <summary>从当前 Gate 的内存索引查找指定玩家。</summary>
     public bool TryGetPlayer(long playerId, out GatePlayer player)
         => _players.TryGetValue(playerId, out player);
 
+    /// <summary>取得已缓存的玩家，首次见到该玩家时创建并登记状态。</summary>
     public GatePlayer GetOrCreatePlayer(long playerId)
     {
         if (!_players.TryGetValue(playerId, out var player))

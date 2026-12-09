@@ -47,10 +47,10 @@ namespace Game.Client
                 _seatListeners[index] = () => RaiseSeat(seat);
                 seats[index].onClick.AddListener(_seatListeners[index]);
             }
-            Game = GameManager.GetOrCreate();
-            Game.State.PageChanged += Refresh;
+            Game = GameManager.Instance;
+            Game.pageManager.PageChanged += OnPageChanged;
             Game.RoomChanged += Refresh;
-            Game.State.BusyChanged += Refresh;
+            Game.pageManager.BusyChanged += OnBusyChanged;
             Refresh();
         }
 
@@ -63,9 +63,9 @@ namespace Game.Client
                 seats[index].onClick.RemoveListener(_seatListeners[index]);
             if (Game != null)
             {
-                Game.State.PageChanged -= Refresh;
+                Game.pageManager.PageChanged -= OnPageChanged;
                 Game.RoomChanged -= Refresh;
-                Game.State.BusyChanged -= Refresh;
+                Game.pageManager.BusyChanged -= OnBusyChanged;
             }
         }
 
@@ -73,7 +73,7 @@ namespace Game.Client
         private void RaisePrimary()
         {
             var button = GetPrimaryButton();
-            if (Game.State.Page != ClientPage.Room || !button.Enabled)
+            if (Game.pageManager.Page != ClientPage.Room || !button.Enabled)
                 return;
 
             switch (button.Action)
@@ -85,7 +85,7 @@ namespace Game.Client
                     _ = Game.StartMatchAsync();
                     break;
                 case RoomPrimaryAction.ToggleReady:
-                    _ = Game.SetReadyAsync(!Game.CurrentRoom.Find(Game.State.PlayerId).Ready);
+                    _ = Game.SetReadyAsync(!Game.CurrentRoom.Find(Game.pageManager.PlayerId).Ready);
                     break;
             }
         }
@@ -114,7 +114,7 @@ namespace Game.Client
                 long owner = room.Seats[index];
                 if (owner != 0)
                 {
-                    if (RoomSeat.TeamFor(index) == Team.Blue)
+                    if (RoomData.TeamForSeat(index) == Team.Blue)
                         blueCount++;
                     else
                         redCount++;
@@ -124,11 +124,11 @@ namespace Game.Client
             }
 
             if (occupancy != null)
-                occupancy.text = $"{blueCount + redCount:00} / 06";
+                occupancy.text = $"{blueCount + redCount:00} / {room.Seats.Length:00}";
             if (blueOccupancy != null)
-                blueOccupancy.text = $"{blueCount} / 3";
+                blueOccupancy.text = $"{blueCount} / {RoomData.SeatsPerTeam}";
             if (redOccupancy != null)
-                redOccupancy.text = $"{redCount} / 3";
+                redOccupancy.text = $"{redCount} / {RoomData.SeatsPerTeam}";
         }
 
         /// <summary>用队色、形状、本人高亮和独立状态行标识一个座位。</summary>
@@ -145,8 +145,9 @@ namespace Game.Client
             detail.text = occupant == null ? "" : host ? (local ? "你 · 房主" : "房主")
                 : occupant.Ready ? (local ? "你 · 已准备" : "✓ 已准备") : local ? "你 · 未准备" : "未准备";
             detail.color = occupant?.Ready == true ? CompetitionTheme.Accent : CompetitionTheme.Muted;
-            seatMarks[index].text = occupant == null ? "+" : RoomSeat.TeamFor(index) == Team.Blue ? "●" : "◆";
-            var teamColor = CompetitionTheme.TeamColor(RoomSeat.TeamFor(index));
+            var team = RoomData.TeamForSeat(index);
+            seatMarks[index].text = occupant == null ? "+" : team == Team.Blue ? "●" : "◆";
+            var teamColor = CompetitionTheme.TeamColor(team);
             seatMarks[index].color = teamColor;
             seatBorders[index].color = local ? teamColor : CompetitionTheme.Border;
             seatHighlights[index].enabled = local;
@@ -158,11 +159,11 @@ namespace Game.Client
         }
 
         /// <summary>根据房间投影生成主按钮的唯一动作和显示。</summary>
-        internal RoomPrimaryButton GetPrimaryButton()
+        internal RoomPrimaryButton GetPrimaryButton() => GetPrimaryButton(Game.CurrentRoom, Game.pageManager.PlayerId,
+            Game.pageManager.Busy || Game.pageManager.Page != ClientPage.Room);
+
+        private RoomPrimaryButton GetPrimaryButton(RoomData room, long player, bool busy)
         {
-            var room = Game.CurrentRoom;
-            long player = Game.State.PlayerId;
-            bool busy = Game.State.Busy || Game.State.Page != ClientPage.Room;
             var member = room?.Find(player);
             if (member == null)
                 return default;
@@ -189,9 +190,9 @@ namespace Game.Client
         /// <summary>按 Gate 的同一组开局条件生成首个阻塞原因。返回 null 表示双方均满足开局条件。</summary>
         private static string GetStartBlockReason(RoomData room)
         {
-            if (!room.Seats.Take(RoomSeat.TeamSize).Any(id => id != 0))
+            if (!room.Seats.Take(RoomData.SeatsPerTeam).Any(id => id != 0))
                 return "等待蓝队入座";
-            if (!room.Seats.Skip(RoomSeat.TeamSize).Any(id => id != 0))
+            if (!room.Seats.Skip(RoomData.SeatsPerTeam).Any(id => id != 0))
                 return "等待红队入座";
             if (room.Members.Any(member => member.Seat < 0))
                 return "等待所有玩家入座";
@@ -201,7 +202,19 @@ namespace Game.Client
                 ? "等待其他玩家准备" : null;
         }
 
-        private void Refresh() => Render(Game.CurrentRoom, Game.State.PlayerId, GetPrimaryButton(), !Game.State.Busy,
-                !Game.State.Busy && Game.State.Page == ClientPage.Room && Game.CurrentRoom?.Phase == RoomPhase.Waiting);
+        private void OnPageChanged(ClientPage page) => Refresh(page, Game.pageManager.Busy);
+
+        private void OnBusyChanged(bool busy) => Refresh(Game.pageManager.Page, busy);
+
+        private void Refresh() => Refresh(Game.pageManager.Page, Game.pageManager.Busy);
+
+        private void Refresh(ClientPage page, bool busy)
+        {
+            var room = Game.CurrentRoom;
+            long player = Game.pageManager.PlayerId;
+            bool inRoom = page == ClientPage.Room;
+            Render(room, player, GetPrimaryButton(room, player, busy || !inRoom), !busy,
+                !busy && inRoom && room?.Phase == RoomPhase.Waiting);
+        }
     }
 }

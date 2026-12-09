@@ -1,10 +1,14 @@
 @echo off
 setlocal
-if not exist "%~dp0Build\Server\start-server.cmd" (
-    echo Server is not published. Run publish-server.cmd first. >&2
-    pause
-    exit /b 1
+set "serverDir=%~dp0Build\Server"
+for %%F in (start-server.cmd BattleConfig\BattleConfig.json) do (
+    if not exist "%serverDir%\%%F" (
+        echo Published server file is missing: "%serverDir%\%%F". >&2
+        echo Run publish-server.cmd to refresh the package. >&2
+        if not defined SERVER_NO_PAUSE pause
+        exit /b 1
+    )
 )
 
-call "%~dp0Build\Server\start-server.cmd"
+call "%serverDir%\start-server.cmd"
 exit /b %errorlevel%

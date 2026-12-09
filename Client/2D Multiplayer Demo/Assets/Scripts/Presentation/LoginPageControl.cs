@@ -13,14 +13,14 @@ namespace Game.Client
         /// <summary>显示时监听登录按钮、回车和退出按钮。</summary>
         private GameManager Game { get; set; }
 
-        private void OnEnable()
+        private void Start()
         {
             login.onClick.AddListener(RaiseLogin);
             accountInput.onEndEdit.AddListener(SubmitOnReturn);
             quit.onClick.AddListener(Application.Quit);
-            Game = GameManager.GetOrCreate();
-            Game.State.BusyChanged += Refresh;
-            Refresh();
+            Game = GameManager.Instance;
+            Game.pageManager.BusyChanged += Render; 
+            Render(Game.pageManager.Busy);
         }
 
         /// <summary>离开登录页时解绑所有输入，重复切页只会执行一次登录。</summary>
@@ -31,7 +31,7 @@ namespace Game.Client
             quit.onClick.RemoveListener(Application.Quit);
             if (Game != null)
             {
-                Game.State.BusyChanged -= Refresh;
+                Game.pageManager.BusyChanged -= Render;
             }
         }
 
@@ -64,7 +64,5 @@ namespace Game.Client
             }
             _ = Game.LoginAsync(name);
         }
-
-        private void Refresh() => Render(Game.State.Busy);
     }
 }

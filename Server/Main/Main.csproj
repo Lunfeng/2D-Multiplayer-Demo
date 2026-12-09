@@ -9,7 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Entity/Entity.csproj" />
     <ProjectReference Include="../Hotfix/Hotfix.csproj" />
-    <None Update="Fantasy.config" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fantasy.config" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Deployment/start-server.cmd" TargetPath="start-server.cmd" CopyToPublishDirectory="PreserveNewest" />
     <None Update="Deployment/Start-LocalMongo.ps1" TargetPath="Start-LocalMongo.ps1" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="BattleConfig/BattleConfig.json" CopyToOutputDirectory="PreserveNewest"

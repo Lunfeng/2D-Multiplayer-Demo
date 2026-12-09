@@ -15,6 +15,8 @@ public sealed class Room
     public const int SeatCount = 6;
     public readonly List<RoomMember> Members = new();
 
+    /// <summary>按玩家 ID 查找当前房间成员。</summary>
     public RoomMember FindMember(long playerId) => Members.Find(member => member.PlayerId == playerId);
+    /// <summary>返回指定座位的玩家 ID，空座返回零。</summary>
     public long SeatOwner(int seat) => Members.Find(member => member.Seat == seat)?.PlayerId ?? 0;
 }

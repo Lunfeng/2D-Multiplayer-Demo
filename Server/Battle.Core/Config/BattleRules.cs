@@ -13,6 +13,7 @@ namespace Game.Battle.Core
             BulletRadiusRaw, PickupRadiusRaw;
         public readonly FixVec2 UpperFacing, LowerFacing;
 
+        /// <summary>校验并保存 30 帧战斗的时序、数值和距离规则，首个道具生成帧必须晚于准备阶段。</summary>
         public BattleRules(int tickRate, int prepareFrames, int battleFrames, int fireCooldownFrames,
             int respawnDelayFrames, int firstPickupFrame, int pickupIntervalFrames, int maxHealth, int attackDamage,
             int initialScore, int maxScore, int hitScoreLoss, int lethalScoreLoss, int scorePickupAmount,
@@ -43,14 +44,17 @@ namespace Game.Battle.Core
             (UpperFacing, LowerFacing) = (upperFacing, lowerFacing);
         }
 
+        /// <summary>取得指定队伍使用的初始朝向。</summary>
         internal FixVec2 Facing(Team team) => team == Team.Blue ? UpperFacing : LowerFacing;
 
+        /// <summary>按经过的帧数计算子弹累计飞行距离，并限制在最大射程内。</summary>
         internal long DistanceAfter(int frames)
             => (long)BigInteger.Min(BulletRangeRaw, (BigInteger)BulletSpeedRaw * frames / TickRate);
 
         internal int FlightFrames
             => (int)(((BigInteger)BulletRangeRaw * TickRate + BulletSpeedRaw - 1) / BulletSpeedRaw);
 
+        /// <summary>检查向量长度是否在定点归一化允许的舍入范围内。</summary>
         internal static bool IsDirection(FixVec2 vector)
         {
             var square = FixedMath.DistanceSquared(vector, default);

@@ -10,19 +10,19 @@ namespace Game.Client
         [SerializeField] private LobbyPageControl lobbyView;
         [SerializeField] private RoomPageControl roomView;
         [SerializeField] private SettlementPageControl settlementView;
-        [SerializeField] private string endpoint = "127.0.0.1:8081";
+        //[SerializeField] private string endpoint = "127.0.0.1:8081"; 
         [SerializeField] private Text feedback;
         private GameManager _game;
 
-        private void OnEnable()
+        private void Start()
         {
-            _game = GameManager.GetOrCreate();
-            _game.SetEndpoint(endpoint);
+            _game = GameManager.Instance;
+            //_game.SetEndpoint(endpoint);
 
-            _game.State.PageChanged += RenderPage;
-            _game.State.FeedbackChanged += RenderFeedback;
-            RenderPage();
-            RenderFeedback();
+            _game.pageManager.PageChanged += RenderPage;
+            _game.pageManager.FeedbackChanged += RenderFeedback;
+            RenderPage(_game.pageManager.Page);
+            RenderFeedback(_game.pageManager.Feedback);
         }
 
         private void OnDisable()
@@ -30,15 +30,14 @@ namespace Game.Client
             if (_game == null)
                 return;
 
-            _game.State.PageChanged -= RenderPage;
-            _game.State.FeedbackChanged -= RenderFeedback;
+            _game.pageManager.PageChanged -= RenderPage;
+            _game.pageManager.FeedbackChanged -= RenderFeedback;
         }
 
-        private void RenderFeedback() => feedback.text = _game.State.Feedback;
+        private void RenderFeedback(string message) => feedback.text = message;
 
-        private void RenderPage()
+        private void RenderPage(ClientPage page)
         {
-            var page = _game.State.Page;
             background.SetActive(page != ClientPage.Battle);
             loginView.gameObject.SetActive(page == ClientPage.Login);
             lobbyView.gameObject.SetActive(page == ClientPage.Lobby);

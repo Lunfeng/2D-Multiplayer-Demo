@@ -11,7 +11,7 @@ namespace Game.Network
         /// <summary>复制房间投影并入队。</summary>
         protected override async FTask Run(Session session, G2C_RoomStateChanged message)
         {
-            GameConnection.Deliver(session, NetEventKind.Room, ClientProtocol.CopyRoom(message.Room));
+            GameConnection.Deliver(session, NetEventKind.Room, NetMessageProcessor.CopyRoom(message.Room));
             await FTask.CompletedTask;
         }
     }
@@ -33,7 +33,7 @@ namespace Game.Network
         /// <summary>复制账号 ID 和余额并入队。</summary>
         protected override async FTask Run(Session session, G2C_AccountBalanceChanged message)
         {
-            GameConnection.Deliver(session, NetEventKind.Balance, ClientProtocol.CopyBalance(message));
+            GameConnection.Deliver(session, NetEventKind.Balance, NetMessageProcessor.CopyBalance(message));
             await FTask.CompletedTask;
         }
     }
@@ -44,7 +44,7 @@ namespace Game.Network
         /// <summary>复制结算字段供页面核对对局归属。</summary>
         protected override async FTask Run(Session session, G2C_MatchFinished message)
         {
-            GameConnection.Deliver(session, NetEventKind.Finished, ClientProtocol.CopySettlement(message.Settlement));
+            GameConnection.Deliver(session, NetEventKind.Finished, NetMessageProcessor.CopySettlement(message.Settlement));
             await FTask.CompletedTask;
         }
     }

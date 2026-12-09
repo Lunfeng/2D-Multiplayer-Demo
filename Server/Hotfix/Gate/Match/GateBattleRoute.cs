@@ -30,6 +30,7 @@ public static class GateBattleRoute
         player.InputAddress = 0;
     }
 
+    /// <summary>移除该会话登记的战斗输入路由。</summary>
     internal static void Clear(Session session)
     {
         if (!session.IsDisposed)

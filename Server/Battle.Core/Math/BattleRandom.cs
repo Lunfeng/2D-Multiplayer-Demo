@@ -4,6 +4,7 @@ namespace Game.Battle.Core
 {
     public static class BattleRandom
     {
+        /// <summary>推进非零的确定性随机状态，并返回新的状态值。</summary>
         public static uint Next(ref uint state)
         {
             if (state == 0)
@@ -16,6 +17,7 @@ namespace Game.Battle.Core
             return value;
         }
 
+        /// <summary>用拒绝采样生成小于指定上界的均匀随机整数，同时更新随机状态。</summary>
         public static uint NextBelow(ref uint state, uint exclusiveUpperBound)
         {
             if (exclusiveUpperBound == 0)

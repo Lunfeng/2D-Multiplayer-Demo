@@ -7,6 +7,7 @@ using Game.Server.Hotfix.Gate.Database;
 
 namespace Game.Server.Hotfix.Gate;
 
+/// <summary>返回房间操作的业务错误码及可用的房间快照。</summary>
 public readonly record struct RoomResult(GameError Error, RoomView View = null);
 
 public static class GateRoomComponentSystem
@@ -14,6 +15,7 @@ public static class GateRoomComponentSystem
     // 按双方交替的顺序分配空座，前两名玩家默认分在两队。
     private static readonly int[] AutoSeatOrder = [0, 3, 1, 4, 2, 5];
 
+    /// <summary>为当前登录玩家分配房间 ID，等待返回后重新核对会话与成员关系，再创建房间。</summary>
     public static async FTask<RoomResult> Create(this GateRoomComponent rooms, Session session)
     {
         var scene = session.Scene;
@@ -47,6 +49,7 @@ public static class GateRoomComponentSystem
         return new RoomResult(GameError.None, View(room));
     }
 
+    /// <summary>按展示房号加入等待中的房间，重复加入当前房间时返回现有视图。</summary>
     public static RoomResult Join(this GateRoomComponent rooms, Session session, int roomNo)
     {
         if (!rooms.Accounts().TryGetCurrent(session, out var player))
@@ -65,6 +68,7 @@ public static class GateRoomComponentSystem
         return new RoomResult(GameError.None, View(room));
     }
 
+    /// <summary>在等待阶段为成员更换到合法空座，并清除原准备状态。</summary>
     public static RoomResult SelectSeat(this GateRoomComponent rooms, Session session, long roomId, int seat)
     {
         var error = rooms.FindMember(session, roomId, out _, out var room, out var member);
@@ -85,6 +89,7 @@ public static class GateRoomComponentSystem
         return new RoomResult(GameError.None, View(room));
     }
 
+    /// <summary>更新已落座且无待结算记录的普通成员的准备状态。</summary>
     public static RoomResult SetReady(this GateRoomComponent rooms, Session session, long roomId, bool ready)
     {
         var error = rooms.FindMember(session, roomId, out _, out var room, out var member);
@@ -106,6 +111,7 @@ public static class GateRoomComponentSystem
         return new RoomResult(GameError.None, View(room));
     }
 
+    /// <summary>核对待关闭的对局编号，清除成员的待结算标记并提交房间更新。</summary>
     public static RoomResult CloseSettlement(this GateRoomComponent rooms, Session session, long roomId, long matchId)
     {
         var error = rooms.FindMember(session, roomId, out _, out var room, out var member);
@@ -119,6 +125,7 @@ public static class GateRoomComponentSystem
         return new RoomResult(GameError.None, View(room));
     }
 
+    /// <summary>移除房间成员，按需交接房主或回收空房，并通知对局编排处理退场。</summary>
     public static GameError Leave(this GateRoomComponent rooms, Session session, long roomId, out long matchId)
     {
         matchId = 0;
@@ -145,6 +152,7 @@ public static class GateRoomComponentSystem
         return GameError.None;
     }
 
+    /// <summary>校验会话和请求中的房间 ID，取得当前玩家及其成员记录。</summary>
     private static GameError FindMember(this GateRoomComponent rooms, Session session, long roomId,
         out GatePlayer player, out Room room, out RoomMember member)
     {
@@ -156,6 +164,7 @@ public static class GateRoomComponentSystem
             ? GameError.None : GameError.RoomContextChanged;
     }
 
+    /// <summary>按玩家反查当前房间，并取得该玩家在房内的成员记录。</summary>
     public static bool TryGetMember(this GateRoomComponent rooms, long playerId, out Room room, out RoomMember member)
     {
         member = null;
@@ -164,9 +173,11 @@ public static class GateRoomComponentSystem
                rooms.Rooms.TryGetValue(roomId, out room) && (member = room.FindMember(playerId)) != null;
     }
 
+    /// <summary>读取玩家当前成员关系，并核对它是否仍属于请求指定的房间。</summary>
     public static bool TryMember(this GateRoomComponent rooms, long playerId, long roomId, out Room room, out RoomMember member)
         => rooms.TryGetMember(playerId, out room, out member) && room.Id == roomId;
 
+    /// <summary>从房间组件所属的 Gate 场景取得账号组件。</summary>
     private static GateAccountComponent Accounts(this GateRoomComponent rooms)
         => rooms.Scene.GetComponent<GateAccountComponent>();
 
@@ -279,6 +290,7 @@ public static class GateRoomComponentSystem
         return result;
     }
 
+    /// <summary>按双方交替顺序选取空座，并登记玩家到房间的反向索引。</summary>
     private static void AddMember(this GateRoomComponent rooms, Room room, GatePlayer player)
     {
         int seat = AutoSeatOrder.First(seat => room.SeatOwner(seat) == 0);

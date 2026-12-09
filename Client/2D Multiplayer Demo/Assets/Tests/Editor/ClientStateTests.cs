@@ -30,6 +30,18 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AttachChecksRevisionWithinEachRoom()
+        {
+            var model = Create("Game.Client.RoomModel");
+            Assert.That(ApplyRoom(model, 1, 5, 17, true), Is.True);
+            Assert.That(ApplyRoom(model, 1, 4, 17, true), Is.False);
+            Assert.That(ApplyRoom(model, 1, 5, 17, true), Is.False);
+            Assert.That(ApplyRoom(model, 2, 1, 17, true), Is.True);
+            var current = Property(model, "Current");
+            Assert.That(current.GetType().GetField("Id").GetValue(current), Is.EqualTo(2L));
+        }
+
+        [Test]
         public void DetachRejectsLatePush()
         {
             var model = Create("Game.Client.RoomModel");
@@ -37,6 +49,28 @@ namespace Game.Tests
             Call(model, "Detach");
             Assert.That(ApplyRoom(model, 1, 6, 17, false), Is.False);
             Assert.That(model.GetType().GetProperty("Current", Instance).GetValue(model), Is.Null);
+        }
+
+        [Test]
+        public void ClosingSettlementKeepsNewerRoomSnapshotAndRejectsDuplicate()
+        {
+            var model = Create("Game.Client.RoomModel");
+            Assert.That(ApplyRoom(model, 1, 5, 17, true), Is.True);
+            var result = Create("Game.Network.SettlementData");
+            result.GetType().GetField("RoomId").SetValue(result, 1L);
+            result.GetType().GetField("MatchId").SetValue(result, 17L);
+
+            Assert.That(Call(model, "TryAcceptSettlement", result, 17L, 0L, false), Is.False);
+            Assert.That(Call(model, "TryAcceptSettlement", result, 17L, 17L, false), Is.True);
+            var closeSnapshot = Property(model, "Current");
+            Assert.That(ApplyRoom(model, 1, 6, 17, false), Is.True);
+            var latestSnapshot = Property(model, "Current");
+
+            Call(model, "CompleteSettlement", 17L, closeSnapshot, 17L);
+
+            Assert.That(Property(model, "Current"), Is.SameAs(latestSnapshot));
+            Assert.That(Property(model, "CurrentSettlement"), Is.Null);
+            Assert.That(Call(model, "TryAcceptSettlement", result, 17L, 17L, false), Is.False);
         }
 
         [TestCase(1, 9, "DemoArena", false)]
@@ -47,24 +81,25 @@ namespace Game.Tests
         public void BattleSnapshotAcceptsNewerFrameFromMatchingMatchAndScene(
             int match, int frame, string scene, bool accepted)
         {
-            var state = Create("Game.Client.BattleState", State(1, 10, "DemoArena", "Playing"));
-            Assert.That(Call(state, "Apply", Frame(State(match, frame, scene, "Playing"))), Is.EqualTo(accepted));
+            var state = State(1, 10, "DemoArena", "Playing");
+            Assert.That(Call(state, "CanAdvanceTo", State(match, frame, scene, "Playing")), Is.EqualTo(accepted));
         }
 
         [Test]
         public void FinalFrameFreezesSnapshot()
         {
-            var state = Create("Game.Client.BattleState", State(1, 10, "DemoArena", "Playing"));
-            Assert.That(Call(state, "Apply", Frame(State(1, 11, "DemoArena", "Finished"))), Is.True);
-            Assert.That(Call(state, "Apply", Frame(State(1, 12, "DemoArena", "Playing"))), Is.False);
+            var state = State(1, 10, "DemoArena", "Playing");
+            var finished = State(1, 11, "DemoArena", "Finished");
+            Assert.That(Call(state, "CanAdvanceTo", finished), Is.True);
+            Assert.That(Call(finished, "CanAdvanceTo", State(1, 12, "DemoArena", "Playing")), Is.False);
         }
 
         [TestCase(true)]
         [TestCase(false)]
         public void AdmissionRequiresFrameAndStartConfirmation(bool frameFirst)
         {
-            using var network = (IDisposable)Create("Game.Network.GameConnection", false);
-            var battle = Create("Game.Client.BattleSession", network);
+            using var session = (IDisposable)Create("Game.Network.ClientSession");
+            var battle = Create("Game.Client.BattleSession", session);
             Call(battle, "SetRoom", 11L, 0L, 0);
             int admissions = 0;
             Subscribe(battle, "AdmissionReady", _ => admissions++);
@@ -81,15 +116,20 @@ namespace Game.Tests
                 DispatchFrame(battle, 17, 0, 1);
 
             Assert.That(admissions, Is.EqualTo(1));
+            var first = Property(battle, "CurrentFrame");
             DispatchFrame(battle, 17, 1, 1.1);
+            var latest = Property(battle, "CurrentFrame");
+            Assert.That(latest, Is.Not.SameAs(first));
+            DispatchFrame(battle, 17, 0, 1.2);
+            Assert.That(Property(battle, "CurrentFrame"), Is.SameAs(latest));
             Assert.That(admissions, Is.EqualTo(1));
         }
 
         [Test]
         public void InputPausesDuringStallAndLeave()
         {
-            using var network = (IDisposable)Create("Game.Network.GameConnection", false);
-            var battle = Create("Game.Client.BattleSession", network);
+            using var session = (IDisposable)Create("Game.Network.ClientSession");
+            var battle = Create("Game.Client.BattleSession", session);
             Call(battle, "SetRoom", 11L, 17L, 0);
             DispatchFrame(battle, 17, 0, 1);
             Call(battle, "BindLoadedMap", 1d);
@@ -107,18 +147,16 @@ namespace Game.Tests
 
         private static bool ApplyRoom(object model, long id, ulong revision, long member, bool attach)
         {
-            var members = Array.CreateInstance(GameType("Game.Network.MemberData"), 1);
-            members.SetValue(Create("Game.Network.MemberData", member, 0L, "Player", 0, false), 0);
+            var members = Array.CreateInstance(GameType("Game.Client.MemberData"), 1);
+            members.SetValue(Create("Game.Client.MemberData", member, 0L, "Player", 0, false), 0);
             var waiting = Enum.Parse(GameType("Game.Network.RoomPhase"), "Waiting");
-            var room = Create("Game.Network.RoomData", id, member, 0L, 123, revision, waiting, new long[6], members);
-            return (bool)Call(model, "TryApply", room, 17L, attach);
+            var room = Create("Game.Client.RoomData", id, member, 0L, 123, revision, waiting, new long[6], members);
+            return (bool)Call(model, attach ? "TryAttach" : "TryUpdate", room, 17L);
         }
 
         private static void DispatchFrame(object battle, long match, int frame, double now)
         {
-            var kind = Enum.Parse(GameType("Game.Network.NetEventKind"), "Frame");
-            var item = Create("Game.Network.ClientNetEvent", 0UL, kind, Frame(State(match, frame, "DemoArena", "Playing")));
-            Call(battle, "OnBattleEvent", item, now);
+            Call(battle, "OnFrame", Frame(State(match, frame, "DemoArena", "Playing")), now);
         }
 
         private static object Frame(object state) =>
@@ -126,7 +164,7 @@ namespace Game.Tests
 
         private static object State(long match, int frame, string scene, string phase)
         {
-            var state = Create("Game.Network.BattleSyncState");
+            var state = Create("Game.Client.BattleState");
             var type = state.GetType();
             type.GetField("MatchId").SetValue(state, match);
             type.GetField("CompletedFrame").SetValue(state, frame);

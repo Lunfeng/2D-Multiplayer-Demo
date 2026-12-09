@@ -11,7 +11,7 @@ namespace Game.Network
         /// <summary>验证和复制确认帧，合法时排入来源会话的队列。</summary>
         protected override async FTask Run(Session session, B2C_BattleFrame message)
         {
-            if (BattleWire.TryFrame(message, out var frame))
+            if (NetMessageProcessor.TryFrame(message, out var frame))
                 GameConnection.Deliver(session, NetEventKind.Frame, frame);
             await FTask.CompletedTask;
         }

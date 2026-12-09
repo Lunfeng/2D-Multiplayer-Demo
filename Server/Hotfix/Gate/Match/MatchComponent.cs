@@ -175,6 +175,7 @@ public sealed class MatchComponent : Entity
             SendLeaveAsync(match, player.PlayerId).Coroutine();
     }
 
+    /// <summary>向所属 Battle 场景发出撤销请求，并携带旧会话地址以限定撤销范围。</summary>
     private async FTask SendRevokeAsync(GateMatch match, long playerId, long sessionAddress)
     {
         using var response = await Scene.Call(match.BattleAddress, new G2B_RevokeBattleBindingRequest
@@ -183,6 +184,7 @@ public sealed class MatchComponent : Entity
         });
     }
 
+    /// <summary>通知所属 Battle 场景将指定参赛者设为退场。</summary>
     private async FTask SendLeaveAsync(GateMatch match, long playerId)
     {
         using var response = await Scene.Call(match.BattleAddress, new G2B_LeaveBattleRequest
