@@ -6,7 +6,7 @@ namespace Game.Client
 {
     internal sealed class BattleSceneLoader
     {
-        internal const string BootScene = "Assets/Game/Scenes/Boot.unity";
+        internal const string BootScene = "Assets/Scenes/Boot.unity";
 
         private sealed class LoadRequest
         {

@@ -7,7 +7,7 @@
       "Value": "../Server/Entity/Generate/NetworkProtocol"
     },
     "NetworkProtocolClientDirectory": {
-      "Value": "../Client/2D Multiplayer Demo/Assets/Game/Network/Generate/NetworkProtocol"
+      "Value": "../Client/2D Multiplayer Demo/Assets/Scripts/Network/Generate/NetworkProtocol"
     },
     "SharedOpCodeCacheFile": {
       "Value": "OpCode.Cache"
