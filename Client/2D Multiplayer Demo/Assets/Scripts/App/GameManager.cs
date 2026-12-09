@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Game.Network;
+using Fantasy.Helper;
 using UnityEngine.SceneManagement;
 using UnityEngine;
 
@@ -45,7 +46,6 @@ namespace Game.Client
             _session.LoggedIn += AcceptLogin;
             _session.LoginRejected += ShowError;
             _battle = new BattleSession(_session.Connection);
-            _battle.LeaveRequested = OnLeaveBattleRequested;
             _battle.AdmissionReady += EnterBattle;
             _roomFlow = new RoomFlow(State, _session, _battle);
             _roomFlow.Changed += OnRoomChanged;
@@ -98,7 +98,7 @@ namespace Game.Client
                         var frame = (BattleFrameUpdate)item.Payload;
                         if (_settlementFlow.BlocksFrame(frame.MatchId))
                             break;
-                        _battle.OnBattleEvent(item);
+                        _battle.OnBattleEvent(item, Time.realtimeSinceStartupAsDouble);
                         break;
                     case NetEventKind.Balance:
                         var balance = ((long Player, long Coins))item.Payload;
@@ -117,7 +117,7 @@ namespace Game.Client
                 }
             }
 
-            _battle.Tick(Time.realtimeSinceStartupAsDouble);
+            _battle.Tick(Time.realtimeSinceStartupAsDouble, TimeHelper.ServerNow);
         }
 
         private void EnterBattle(BattleSyncState state)
@@ -142,7 +142,7 @@ namespace Game.Client
                 return;
             }
 
-            _battle.BindLoadedMap(control);
+            control.BindBattle(_battle, OnLeaveBattleRequested);
             State.SetPage(ClientPage.Battle);
         }
 
@@ -151,7 +151,8 @@ namespace Game.Client
             if (navigation != _navigation)
                 return;
 
-            _battle.FailAdmission(reason);
+            _battle.FailAdmission();
+            Debug.LogWarning($"Battle sync failed match={_battle.MatchId} {reason}");
             SetFeedback("对局同步失败。");
             ReturnToBoot(ClientPage.Room);
         }
@@ -324,7 +325,6 @@ namespace Game.Client
             _roomFlow.Rejected -= ShowRoomError;
             _roomFlow.Left -= OnRoomLeft;
             _battle.AdmissionReady -= EnterBattle;
-            _battle.LeaveRequested = null;
             _battle.Dispose();
             _session.LoggedIn -= AcceptLogin;
             _session.LoginRejected -= ShowError;

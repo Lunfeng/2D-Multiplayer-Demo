@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Fantasy.Helper;
 using Game.Network;
 using UnityEngine;
@@ -18,16 +17,14 @@ namespace Game.Client
         [SerializeField] private Image healthFill;
         [SerializeField] private Button leave;
         [SerializeField] private AudioSource fireAudio;
-        private readonly SpriteRenderer[] _players = new SpriteRenderer[6];
-        private readonly Dictionary<uint, SpriteRenderer> _bullets = new();
-        private readonly Dictionary<uint, SpriteRenderer> _pickups = new();
-        private readonly HashSet<uint> _present = new();
-        private readonly List<uint> _removed = new();
-        public Camera Camera => mapCamera;
+        private readonly BattleInputSampler _input = new();
+        private BattleWorldRenderer _world;
+        private BattleSession _battle;
 
         /// <summary>建立本地图实例使用的短开火音效。</summary>
         private void Awake()
         {
+            _world = new BattleWorldRenderer(actorRoot, characterPrefab, bulletPrefab, pickupPrefab);
             if (fireAudio == null)
                 fireAudio = gameObject.AddComponent<AudioSource>();
             const int sampleRate = 22050;
@@ -45,6 +42,8 @@ namespace Game.Client
         /// <summary>销毁本地图创建的运行时音频资源。</summary>
         private void OnDestroy()
         {
+            _battle?.UnbindLoadedMap();
+            _input.Dispose();
             if (fireAudio != null)
                 Destroy(fireAudio.clip);
         }
@@ -59,10 +58,54 @@ namespace Game.Client
         /// <summary>点击事件交给本局战斗流程。</summary>
         private void RaiseLeave() => _leaveAction?.Invoke();
 
+        internal void BindBattle(BattleSession battle, UnityAction leaveAction)
+        {
+            _battle = battle;
+            BindLeave(leaveAction);
+            battle.FrameReady += Render;
+            battle.SyncStalled += ShowSyncStalled;
+            battle.LeaveAvailabilityChanged += SetLeaveEnabled;
+            battle.MapUnbound += UnbindBattle;
+            battle.BindLoadedMap(Time.realtimeSinceStartupAsDouble);
+        }
+
+        private void UnbindBattle()
+        {
+            _battle.FrameReady -= Render;
+            _battle.SyncStalled -= ShowSyncStalled;
+            _battle.LeaveAvailabilityChanged -= SetLeaveEnabled;
+            _battle.MapUnbound -= UnbindBattle;
+            _battle = null;
+            BindLeave(null);
+            _input.Dispose();
+        }
+
+        private void ShowSyncStalled() => SetSyncStatus("正在等待对局数据…");
+
+        private void LateUpdate()
+        {
+            if (_battle == null)
+                return;
+
+            var state = _battle.Runner.Verified;
+            if (_battle.Phase == BattleClientPhase.Running ||
+                (_battle.Phase == BattleClientPhase.Recovering && syncStatus != null))
+                RenderClock(state);
+
+            _input.Read(_battle.InputEnabled);
+            if (_battle.InputDue && _battle.TrySendInput(_input.Sample(mapCamera, state.Players[_battle.Seat].Position)))
+                _input.Clear();
+        }
+
         /// <summary>绑定当前战斗生命周期的退房入口。</summary>
         public void BindLeave(UnityAction action) => _leaveAction = action;
         /// <summary>按退房等待状态设置战斗 HUD 的退出按钮。</summary>
-        public void SetLeaveEnabled(bool enabled) => leave.interactable = enabled;
+        public void SetLeaveEnabled(bool enabled)
+        {
+            leave.interactable = enabled;
+            if (!enabled)
+                _input.Read(false);
+        }
         /// <summary>在等待恢复或同步失败时显示状态消息。</summary>
         public void SetSyncStatus(string message)
         {
@@ -78,78 +121,14 @@ namespace Game.Client
         }
 
         /// <summary>直接显示服务端结算后的状态，并播放该帧的表现事件。</summary>
-        public void Render(BattleSyncState state, byte seat, IReadOnlyList<BattleEvent> events)
+        private void Render(BattleSyncState state, byte seat, BattleEvent[] events)
         {
-            RenderPlayers(state, seat);
-            RenderBullets(state);
-            RenderPickups(state);
+            _world.Render(state, seat);
             RenderHud(state, seat);
             RenderClock(state);
             foreach (var item in events)
                 if (item.Kind == BattleEventKind.BulletFired)
                     fireAudio.PlayOneShot(fireAudio.clip);
-        }
-
-        private void RenderPlayers(BattleSyncState state, byte seat)
-        {
-            for (int index = 0; index < state.Players.Length; index++)
-            {
-                var player = state.Players[index];
-                bool visible = (state.RosterMask & (1 << index)) != 0 &&
-                    (state.RetiredMask & (1 << index)) == 0 && player.Health > 0;
-                if (!visible && _players[index] == null)
-                    continue;
-                var instance = _players[index] ??= CreatePlayerSprite(index, index == seat);
-                instance.gameObject.SetActive(visible);
-                if (visible)
-                    instance.transform.position = At(player.Position);
-            }
-        }
-
-        /// <summary>创建对应队色的角色，并为本机角色添加随角色移动的白色轮廓。</summary>
-        private SpriteRenderer CreatePlayerSprite(int seat, bool local)
-        {
-            var instance = Instantiate(characterPrefab, actorRoot);
-            instance.color = CompetitionTheme.TeamColor(RoomSeat.TeamFor(seat));
-            if (local)
-            {
-                var outline = new GameObject("Local Player Outline").AddComponent<SpriteRenderer>();
-                outline.transform.SetParent(instance.transform, false);
-                outline.transform.localScale = new Vector3(1.16f, 1.1f, 1);
-                outline.sprite = instance.sprite;
-                outline.sharedMaterial = instance.sharedMaterial;
-                outline.sortingLayerID = instance.sortingLayerID;
-                outline.sortingOrder = instance.sortingOrder - 1;
-                outline.color = CompetitionTheme.Text;
-            }
-            return instance;
-        }
-
-        private void RenderBullets(BattleSyncState state)
-        {
-            _present.Clear();
-            foreach (var bullet in state.Bullets)
-            {
-                _present.Add(bullet.Id);
-                if (!_bullets.TryGetValue(bullet.Id, out var view))
-                    _bullets.Add(bullet.Id, view = Instantiate(bulletPrefab, actorRoot));
-                view.transform.position = At(bullet.Position);
-            }
-            RemoveMissing(_bullets);
-        }
-
-        private void RenderPickups(BattleSyncState state)
-        {
-            _present.Clear();
-            foreach (var pickup in state.Pickups)
-            {
-                _present.Add(pickup.Id);
-                if (!_pickups.TryGetValue(pickup.Id, out var view))
-                    _pickups.Add(pickup.Id, view = Instantiate(pickupPrefab, actorRoot));
-                view.color = pickup.Kind == PickupKind.Health ? Color.green : Color.yellow;
-                view.transform.position = At(pickup.Position);
-            }
-            RemoveMissing(_pickups);
         }
 
         internal void RenderClock(BattleSyncState state)
@@ -194,22 +173,5 @@ namespace Game.Client
                 held.text = pickup == null ? "道具槽  空" : $"道具槽  {pickup}  [E]";
         }
 
-        /// <summary>把同步状态中的定点坐标换算成 Unity 世界坐标。</summary>
-        private static Vector3 At(FixVec2 point)
-            => new Vector3((float)((double)point.XRaw / FixVec2.One), (float)((double)point.YRaw / FixVec2.One), 0);
-
-        /// <summary>销毁投影中已消失的表现对象，并清除对应字典条目。</summary>
-        private void RemoveMissing(Dictionary<uint, SpriteRenderer> views)
-        {
-            _removed.Clear();
-            foreach (var entry in views)
-                if (!_present.Contains(entry.Key))
-                {
-                    Destroy(entry.Value.gameObject);
-                    _removed.Add(entry.Key);
-                }
-            foreach (var id in _removed)
-                views.Remove(id);
-        }
     }
 }

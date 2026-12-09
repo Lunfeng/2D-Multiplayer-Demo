@@ -1,8 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using Fantasy.Helper;
 using Game.Network;
-using UnityEngine;
 
 namespace Game.Client
 {
@@ -29,7 +27,6 @@ namespace Game.Client
     public sealed class BattleSession
     {
         private readonly GameConnection _network;
-        private readonly BattleInputSampler _input = new();
         private BattleSyncState _candidate;
         private long _roomId, _roomMatch, _resumeMatch;
         private int _localSeat;
@@ -37,7 +34,10 @@ namespace Game.Client
         private double _nextInputAt;
         private bool _resumeAck, _leaving;
         private ulong _resumeRequest;
-        private double _verifiedAt, _now;
+        private double _verifiedAt;
+        private bool _mapBound;
+        internal bool InputEnabled { get; private set; }
+        internal bool InputDue { get; private set; }
         /// <summary>当前对局生命周期阶段。</summary>
         public BattleClientPhase Phase { get; private set; }
 
@@ -50,8 +50,8 @@ namespace Game.Client
         {
             _leaving = leaving;
             if (leaving)
-                _input.Read(false);
-            _view?.SetLeaveEnabled(!leaving);
+                PauseInput();
+            LeaveAvailabilityChanged?.Invoke(!leaving);
         }
         /// <summary>房主在当前房间收到开局响应后确认的对局 ID。</summary>
         public long ConfirmedStartMatchId { get; private set; }
@@ -76,19 +76,20 @@ namespace Game.Client
             _candidate = null;
         }
 
-        private BattleSceneControl _view;
         public BattleState Runner { get; private set; }
         public byte Seat { get; private set; }
-        public UnityEngine.Events.UnityAction LeaveRequested { get; set; }
         public bool Failed => Phase == BattleClientPhase.SyncFailed;
         internal event Action<BattleSyncState> AdmissionReady;
+        internal event Action<BattleSyncState, byte, BattleEvent[]> FrameReady;
+        internal event Action SyncStalled;
+        internal event Action<bool> LeaveAvailabilityChanged;
+        internal event Action MapUnbound;
         public long MatchId => Runner?.Verified.MatchId ?? 0;
 
         /// <summary>创建随当前应用会话运行的战斗协调器。</summary>
         public BattleSession(GameConnection network)
         {
             _network = network;
-            _now = Time.realtimeSinceStartupAsDouble;
         }
 
         /// <summary>更新当前房间与本地成员，房间或旧对局变更时清理原进场上下文。</summary>
@@ -150,13 +151,13 @@ namespace Game.Client
         }
 
         /// <summary>只消费当前连接代数的权威帧。</summary>
-        public void OnBattleEvent(ClientNetEvent item)
+        public void OnBattleEvent(ClientNetEvent item, double now)
         {
             if (item.Generation == _network.Generation && item.Kind == NetEventKind.Frame)
-                OnFrame((BattleFrameUpdate)item.Payload);
+                OnFrame((BattleFrameUpdate)item.Payload, now);
         }
 
-        private void OnFrame(BattleFrameUpdate frame)
+        private void OnFrame(BattleFrameUpdate frame, double now)
         {
             if (_roomId == 0 || Failed || Phase == BattleClientPhase.WaitingForSettlement)
                 return;
@@ -167,14 +168,12 @@ namespace Game.Client
                 if (!Runner.Apply(frame))
                     return;
 
-                _verifiedAt = Time.realtimeSinceStartupAsDouble;
-                if (_view != null)
+                _verifiedAt = now;
+                if (_mapBound)
                 {
                     var events = !Recovering && frame.Frame == previous + 1 ? frame.Events : Array.Empty<BattleEvent>();
                     Phase = BattleClientPhase.Running;
-                    _view.Render(Runner.Verified, Seat, events);
-                    if (frame.Frame == 1 || frame.Frame == 90 || frame.Frame % 300 == 0)
-                        Debug.Log($"Battle confirmed match={MatchId} seat={Seat} frame={frame.Frame}");
+                    FrameReady?.Invoke(Runner.Verified, Seat, events);
                 }
                 return;
             }
@@ -186,6 +185,7 @@ namespace Game.Client
                 return;
 
             _candidate = frame.State;
+            _verifiedAt = now;
             TryEnterBattle();
         }
 
@@ -209,7 +209,6 @@ namespace Game.Client
 
             Runner = new BattleState(_candidate);
             Seat = seat;
-            _verifiedAt = Time.realtimeSinceStartupAsDouble;
             _resumeMatch = 0;
             _resumeAck = false;
             _resumeRequest = 0;
@@ -218,34 +217,36 @@ namespace Game.Client
             AdmissionReady?.Invoke(Runner.Verified);
         }
 
-        internal void BindLoadedMap(BattleSceneControl view)
+        internal void BindLoadedMap(double now)
         {
-            _view = view;
+            _mapBound = true;
+            _verifiedAt = now;
             Phase = BattleClientPhase.Running;
-            _view.BindLeave(RaiseLeaveRequested);
-            _view.SetLeaveEnabled(!_leaving);
-            _view.Render(Runner.Verified, Seat, Array.Empty<BattleEvent>());
-            Debug.Log($"Battle map loaded match={MatchId} seat={Seat} frame={Runner.Verified.CompletedFrame}");
+            LeaveAvailabilityChanged?.Invoke(!_leaving);
+            FrameReady?.Invoke(Runner.Verified, Seat, Array.Empty<BattleEvent>());
         }
 
-        /// <summary>通知当前启用的页面流程提交退出请求。页面退出后已解绑的监听不再接到点击。</summary>
-        private void RaiseLeaveRequested() => LeaveRequested?.Invoke();
-
-        /// <summary>从 Unity 更新入口采样单调时间，供直接运行流程的调用者使用。</summary>
-        public void Tick() => Tick(Time.realtimeSinceStartupAsDouble);
-
-        /// <summary>有有效帧时采样输入，停流或终局时暂停输入。</summary>
-        public void Tick(double now)
+        internal void UnbindLoadedMap()
         {
-            _now = now;
-            if (_view == null || Failed || Phase == BattleClientPhase.WaitingForSettlement)
+            if (!_mapBound)
                 return;
 
-            _view.RenderClock(Runner.Verified);
+            _mapBound = false;
+            PauseInput();
+            MapUnbound?.Invoke();
+        }
+
+        /// <summary>根据权威状态和同步时间更新本帧输入许可，维持原有发送节奏。</summary>
+        public void Tick(double now, long serverNow)
+        {
+            InputDue = false;
+            if (!_mapBound || Failed || Phase == BattleClientPhase.WaitingForSettlement)
+                return;
+
             if (Runner.Verified.Phase == BattlePhase.Finished)
             {
                 Phase = BattleClientPhase.WaitingForSettlement;
-                _input.Read(false);
+                PauseInput();
                 return;
             }
 
@@ -254,47 +255,49 @@ namespace Game.Client
                 if (!Recovering)
                 {
                     Phase = BattleClientPhase.Recovering;
-                    _input.Read(false);
-                    _nextInputAt = 0;
-                    _view.SetSyncStatus("正在等待对局数据…");
+                    PauseInput();
+                    SyncStalled?.Invoke();
                 }
                 return;
             }
 
-            SendInputWhenDue();
-        }
-
-        /// <summary>设备状态持续采集，达到发送时间时上报最新状态和已锁存的点按。</summary>
-        private void SendInputWhenDue()
-        {
             var state = Runner.Verified;
-            var player = state.Players[Seat];
-            bool enabled = !_leaving && state.Phase == BattlePhase.Playing && TimeHelper.ServerNow < state.EndAtMs &&
-                player.Health != 0 &&
-                (state.RetiredMask & (1 << Seat)) == 0;
-            _input.Read(enabled);
-            if (!enabled)
+            InputEnabled = !_leaving && state.Phase == BattlePhase.Playing && serverNow < state.EndAtMs &&
+                state.Players[Seat].Health != 0 && (state.RetiredMask & (1 << Seat)) == 0;
+            if (!InputEnabled)
             {
-                _nextInputAt = 0;
+                PauseInput();
                 return;
             }
-            if (_nextInputAt == 0)
-                _nextInputAt = _now;
-            if (_now < _nextInputAt)
-                return;
-            _nextInputAt += (1 + Math.Floor((_now - _nextInputAt) / InputInterval)) * InputInterval;
 
-            var input = _input.Sample(_view.Camera, player.Position);
-            if (_network.Api.SendInput(MatchId, input))
-                _input.Clear();
+            if (_nextInputAt == 0)
+                _nextInputAt = now;
+            if (now < _nextInputAt)
+                return;
+
+            _nextInputAt += (1 + Math.Floor((now - _nextInputAt) / InputInterval)) * InputInterval;
+            InputDue = true;
         }
 
-        /// <summary>停止同步与设备输入。地图仍在加载时撤销绑定资格。</summary>
-        internal void FailAdmission(string detail)
+        internal bool TrySendInput(in FrameInput input)
+        {
+            if (!InputDue)
+                return false;
+            InputDue = false;
+            return _network.Api.SendInput(MatchId, input);
+        }
+
+        private void PauseInput()
+        {
+            InputEnabled = false;
+            InputDue = false;
+            _nextInputAt = 0;
+        }
+
+        internal void FailAdmission()
         {
             Phase = BattleClientPhase.SyncFailed;
-            _input.Read(false);
-            Debug.LogWarning($"Battle sync failed match={MatchId} {detail}");
+            PauseInput();
         }
 
         /// <summary>结束当前对局。先取消地图绑定，再清理输入、帧、请求和战斗身份。</summary>
@@ -302,20 +305,15 @@ namespace Game.Client
         {
             // 结算和退房先撤销地图绑定资格。旧 Unity 回调由加载器按 Scene 句柄收尾。
             Phase = BattleClientPhase.Idle;
-            _view?.BindLeave(null);
-            _view = null;
+            UnbindLoadedMap();
             _roomId = _roomMatch = _resumeMatch = 0;
             ConfirmedStartMatchId = 0;
             _candidate = null;
             Runner = null;
-            _input.Dispose();
             _nextInputAt = 0;
             _resumeRequest = 0;
             _resumeAck = _leaving = false;
         }
-        internal void Dispose()
-        {
-            _input.Dispose();
-        }
+        internal void Dispose() => Clear();
     }
 }
