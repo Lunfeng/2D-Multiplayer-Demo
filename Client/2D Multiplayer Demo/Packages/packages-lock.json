@@ -26,12 +26,6 @@
       },
       "url": "https://package.openupm.com"
     },
-    "com.game.battle-core": {
-      "version": "file:../../../Shared/com.game.battle-core",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {}
-    },
     "com.unity.2d.animation": {
       "version": "9.1.3",
       "depth": 1,

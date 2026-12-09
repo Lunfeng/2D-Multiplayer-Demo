@@ -136,7 +136,6 @@ namespace Fantasy
         {
             if (!IsPool()) return; 
             MatchId = default;
-            InputSequence = default;
             if (Input != null)
             {
                 Input.Dispose();
@@ -152,7 +151,6 @@ namespace Fantasy
                 other = Create(false);
             }
             other.MatchId = MatchId;
-            other.InputSequence = InputSequence;
             other.Input = Input?.DeepCopy();
 
         }
@@ -168,8 +166,6 @@ namespace Fantasy
         public int RouteType => Fantasy.RouteType.BattleInputRoute;
         [ProtoMember(1)]
         public long MatchId { get; set; }
-        [ProtoMember(3)]
-        public uint InputSequence { get; set; }
         [ProtoMember(4)]
         public BattleFrameInput Input { get; set; }
     }
@@ -272,6 +268,343 @@ namespace Fantasy
     }
     [Serializable]
     [ProtoContract]
+    public partial class BattleFramePlayerState : AMessage, IDisposable
+    {
+        public static BattleFramePlayerState Create(bool autoReturn = true)
+        {
+            var battleFramePlayerState = MessageObjectPool<BattleFramePlayerState>.Rent();
+            battleFramePlayerState.AutoReturn = autoReturn;
+            
+            if (!autoReturn)
+            {
+                battleFramePlayerState.SetIsPool(false);
+            }
+            
+            return battleFramePlayerState;
+        }
+        
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return; 
+            PositionX = default;
+            PositionY = default;
+            FacingX = default;
+            FacingY = default;
+            Health = default;
+            RespawnFrame = default;
+            HeldPickup = default;
+            MessageObjectPool<BattleFramePlayerState>.Return(this);
+        }
+
+        public void CopyTo(ref BattleFramePlayerState other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.PositionX = PositionX;
+            other.PositionY = PositionY;
+            other.FacingX = FacingX;
+            other.FacingY = FacingY;
+            other.Health = Health;
+            other.RespawnFrame = RespawnFrame;
+            other.HeldPickup = HeldPickup;
+
+        }
+
+        public BattleFramePlayerState DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public long PositionX { get; set; }
+        [ProtoMember(2)]
+        public long PositionY { get; set; }
+        [ProtoMember(3)]
+        public long FacingX { get; set; }
+        [ProtoMember(4)]
+        public long FacingY { get; set; }
+        [ProtoMember(5)]
+        public uint Health { get; set; }
+        [ProtoMember(6)]
+        public int RespawnFrame { get; set; }
+        [ProtoMember(7)]
+        public uint HeldPickup { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class BattleFrameBulletState : AMessage, IDisposable
+    {
+        public static BattleFrameBulletState Create(bool autoReturn = true)
+        {
+            var battleFrameBulletState = MessageObjectPool<BattleFrameBulletState>.Rent();
+            battleFrameBulletState.AutoReturn = autoReturn;
+            
+            if (!autoReturn)
+            {
+                battleFrameBulletState.SetIsPool(false);
+            }
+            
+            return battleFrameBulletState;
+        }
+        
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return; 
+            Id = default;
+            PositionX = default;
+            PositionY = default;
+            MessageObjectPool<BattleFrameBulletState>.Return(this);
+        }
+
+        public void CopyTo(ref BattleFrameBulletState other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.Id = Id;
+            other.PositionX = PositionX;
+            other.PositionY = PositionY;
+
+        }
+
+        public BattleFrameBulletState DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public uint Id { get; set; }
+        [ProtoMember(2)]
+        public long PositionX { get; set; }
+        [ProtoMember(3)]
+        public long PositionY { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class BattleFramePickupState : AMessage, IDisposable
+    {
+        public static BattleFramePickupState Create(bool autoReturn = true)
+        {
+            var battleFramePickupState = MessageObjectPool<BattleFramePickupState>.Rent();
+            battleFramePickupState.AutoReturn = autoReturn;
+            
+            if (!autoReturn)
+            {
+                battleFramePickupState.SetIsPool(false);
+            }
+            
+            return battleFramePickupState;
+        }
+        
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return; 
+            Id = default;
+            Kind = default;
+            PositionX = default;
+            PositionY = default;
+            MessageObjectPool<BattleFramePickupState>.Return(this);
+        }
+
+        public void CopyTo(ref BattleFramePickupState other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.Id = Id;
+            other.Kind = Kind;
+            other.PositionX = PositionX;
+            other.PositionY = PositionY;
+
+        }
+
+        public BattleFramePickupState DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public uint Id { get; set; }
+        [ProtoMember(2)]
+        public uint Kind { get; set; }
+        [ProtoMember(3)]
+        public long PositionX { get; set; }
+        [ProtoMember(4)]
+        public long PositionY { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class BattleFrameState : AMessage, IDisposable
+    {
+        public static BattleFrameState Create(bool autoReturn = true)
+        {
+            var battleFrameState = MessageObjectPool<BattleFrameState>.Rent();
+            battleFrameState.AutoReturn = autoReturn;
+            
+            if (!autoReturn)
+            {
+                battleFrameState.SetIsPool(false);
+            }
+            
+            return battleFrameState;
+        }
+        
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return; 
+            MatchId = default;
+            CompletedFrame = default;
+            StartAtMs = default;
+            EndAtMs = default;
+            Phase = default;
+            Outcome = default;
+            RosterMask = default;
+            RetiredMask = default;
+            UpperScore = default;
+            LowerScore = default;
+            MaxHealth = default;
+            foreach (var __t in Players) __t.Dispose();
+            Players.Clear();
+            foreach (var __t in Bullets) __t.Dispose();
+            Bullets.Clear();
+            foreach (var __t in Pickups) __t.Dispose();
+            Pickups.Clear();
+            SceneKey = default;
+            MessageObjectPool<BattleFrameState>.Return(this);
+        }
+
+        public void CopyTo(ref BattleFrameState other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.MatchId = MatchId;
+            other.CompletedFrame = CompletedFrame;
+            other.StartAtMs = StartAtMs;
+            other.EndAtMs = EndAtMs;
+            other.Phase = Phase;
+            other.Outcome = Outcome;
+            other.RosterMask = RosterMask;
+            other.RetiredMask = RetiredMask;
+            other.UpperScore = UpperScore;
+            other.LowerScore = LowerScore;
+            other.MaxHealth = MaxHealth;
+            other.Players = new List<BattleFramePlayerState>(Players.Count);
+            foreach (var __item in Players) other.Players.Add(__item.DeepCopy());
+            other.Bullets = new List<BattleFrameBulletState>(Bullets.Count);
+            foreach (var __item in Bullets) other.Bullets.Add(__item.DeepCopy());
+            other.Pickups = new List<BattleFramePickupState>(Pickups.Count);
+            foreach (var __item in Pickups) other.Pickups.Add(__item.DeepCopy());
+            other.SceneKey = SceneKey;
+
+        }
+
+        public BattleFrameState DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public long MatchId { get; set; }
+        [ProtoMember(2)]
+        public int CompletedFrame { get; set; }
+        [ProtoMember(5)]
+        public long StartAtMs { get; set; }
+        [ProtoMember(6)]
+        public long EndAtMs { get; set; }
+        [ProtoMember(7)]
+        public uint Phase { get; set; }
+        [ProtoMember(8)]
+        public uint Outcome { get; set; }
+        [ProtoMember(9)]
+        public uint RosterMask { get; set; }
+        [ProtoMember(10)]
+        public uint RetiredMask { get; set; }
+        [ProtoMember(11)]
+        public uint UpperScore { get; set; }
+        [ProtoMember(12)]
+        public uint LowerScore { get; set; }
+        [ProtoMember(13)]
+        public uint MaxHealth { get; set; }
+        /// <summary>
+        /// One entry per seat in seat order, including empty seats.
+        /// </summary>
+        [ProtoMember(14)]
+        public List<BattleFramePlayerState> Players { get; set; } = new List<BattleFramePlayerState>();
+        [ProtoMember(15)]
+        public List<BattleFrameBulletState> Bullets { get; set; } = new List<BattleFrameBulletState>();
+        [ProtoMember(16)]
+        public List<BattleFramePickupState> Pickups { get; set; } = new List<BattleFramePickupState>();
+        [ProtoMember(17)]
+        public string SceneKey { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
     public partial class B2C_BattleFrame : AMessage, ICustomRouteMessage
     {
         public static B2C_BattleFrame Create(bool autoReturn = true)
@@ -304,12 +637,13 @@ namespace Fantasy
         public void Dispose()
         {
             if (!IsPool()) return; 
-            MatchId = default;
-            Frame = default;
-            StateHash = default;
-            StateBytes = null;
             foreach (var __t in Events) __t.Dispose();
             Events.Clear();
+            if (State != null)
+            {
+                State.Dispose();
+                State = null;
+            }
             MessageObjectPool<B2C_BattleFrame>.Return(this);
         }
 
@@ -319,12 +653,9 @@ namespace Fantasy
             {
                 other = Create(false);
             }
-            other.MatchId = MatchId;
-            other.Frame = Frame;
-            other.StateHash = StateHash;
-            other.StateBytes = StateBytes?.Clone() as byte[];
             other.Events = new List<BattlePresentationEvent>(Events.Count);
             foreach (var __item in Events) other.Events.Add(__item.DeepCopy());
+            other.State = State?.DeepCopy();
 
         }
 
@@ -337,100 +668,10 @@ namespace Fantasy
         public uint OpCode() { return OuterOpcode.B2C_BattleFrame; } 
         [ProtoIgnore]
         public int RouteType => Fantasy.RouteType.BattleInputRoute;
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public int Frame { get; set; }
-        [ProtoMember(5)]
-        public ulong StateHash { get; set; }
-        [ProtoMember(6)]
-        public byte[] StateBytes { get; set; }
         [ProtoMember(7)]
         public List<BattlePresentationEvent> Events { get; set; } = new List<BattlePresentationEvent>();
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class B2C_BattleSnapshot : AMessage, ICustomRouteMessage
-    {
-        public static B2C_BattleSnapshot Create(bool autoReturn = true)
-        {
-            var b2C_BattleSnapshot = MessageObjectPool<B2C_BattleSnapshot>.Rent();
-            b2C_BattleSnapshot.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                b2C_BattleSnapshot.SetIsPool(false);
-            }
-            
-            return b2C_BattleSnapshot;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            MatchId = default;
-            CompletedFrame = default;
-            StateHash = default;
-            Purpose = default;
-            RequestId = default;
-            LocalSeat = default;
-            StateBytes = null;
-            MessageObjectPool<B2C_BattleSnapshot>.Return(this);
-        }
-
-        public void CopyTo(ref B2C_BattleSnapshot other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.MatchId = MatchId;
-            other.CompletedFrame = CompletedFrame;
-            other.StateHash = StateHash;
-            other.Purpose = Purpose;
-            other.RequestId = RequestId;
-            other.LocalSeat = LocalSeat;
-            other.StateBytes = StateBytes?.Clone() as byte[];
-
-        }
-
-        public B2C_BattleSnapshot DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return OuterOpcode.B2C_BattleSnapshot; } 
-        [ProtoIgnore]
-        public int RouteType => Fantasy.RouteType.BattleInputRoute;
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public int CompletedFrame { get; set; }
-        [ProtoMember(3)]
-        public ulong StateHash { get; set; }
-        [ProtoMember(4)]
-        public uint Purpose { get; set; }
-        [ProtoMember(5)]
-        public ulong RequestId { get; set; }
-        [ProtoMember(6)]
-        public uint LocalSeat { get; set; }
-        [ProtoMember(7)]
-        public byte[] StateBytes { get; set; }
+        [ProtoMember(8)]
+        public BattleFrameState State { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -555,140 +796,6 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return OuterOpcode.G2C_ResumeBattleResponse; } 
-        [ProtoMember(3)]
-        public uint ErrorCode { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public ulong RequestId { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class C2G_GetBattleSnapshotRequest : AMessage, IRequest
-    {
-        public static C2G_GetBattleSnapshotRequest Create(bool autoReturn = true)
-        {
-            var c2G_GetBattleSnapshotRequest = MessageObjectPool<C2G_GetBattleSnapshotRequest>.Rent();
-            c2G_GetBattleSnapshotRequest.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                c2G_GetBattleSnapshotRequest.SetIsPool(false);
-            }
-            
-            return c2G_GetBattleSnapshotRequest;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            MatchId = default;
-            RequestId = default;
-            LastVerifiedFrame = default;
-            MessageObjectPool<C2G_GetBattleSnapshotRequest>.Return(this);
-        }
-
-        public void CopyTo(ref C2G_GetBattleSnapshotRequest other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.MatchId = MatchId;
-            other.RequestId = RequestId;
-            other.LastVerifiedFrame = LastVerifiedFrame;
-
-        }
-
-        public C2G_GetBattleSnapshotRequest DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return OuterOpcode.C2G_GetBattleSnapshotRequest; } 
-        [ProtoIgnore]
-        public G2C_GetBattleSnapshotResponse ResponseType { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public ulong RequestId { get; set; }
-        [ProtoMember(3)]
-        public int LastVerifiedFrame { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class G2C_GetBattleSnapshotResponse : AMessage, IResponse
-    {
-        public static G2C_GetBattleSnapshotResponse Create(bool autoReturn = true)
-        {
-            var g2C_GetBattleSnapshotResponse = MessageObjectPool<G2C_GetBattleSnapshotResponse>.Rent();
-            g2C_GetBattleSnapshotResponse.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                g2C_GetBattleSnapshotResponse.SetIsPool(false);
-            }
-            
-            return g2C_GetBattleSnapshotResponse;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            ErrorCode = 0;
-            MatchId = default;
-            RequestId = default;
-            MessageObjectPool<G2C_GetBattleSnapshotResponse>.Return(this);
-        }
-
-        public void CopyTo(ref G2C_GetBattleSnapshotResponse other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.ErrorCode = ErrorCode;
-            other.MatchId = MatchId;
-            other.RequestId = RequestId;
-
-        }
-
-        public G2C_GetBattleSnapshotResponse DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return OuterOpcode.G2C_GetBattleSnapshotResponse; } 
         [ProtoMember(3)]
         public uint ErrorCode { get; set; }
         [ProtoMember(1)]
@@ -896,7 +1003,6 @@ namespace Fantasy
             if (!IsPool()) return; 
             RoomId = default;
             MatchId = default;
-            FinalFrame = default;
             UpperScore = default;
             LowerScore = default;
             PlayerOutcome = default;
@@ -913,7 +1019,6 @@ namespace Fantasy
             }
             other.RoomId = RoomId;
             other.MatchId = MatchId;
-            other.FinalFrame = FinalFrame;
             other.UpperScore = UpperScore;
             other.LowerScore = LowerScore;
             other.PlayerOutcome = PlayerOutcome;
@@ -932,8 +1037,6 @@ namespace Fantasy
         public long RoomId { get; set; }
         [ProtoMember(2)]
         public long MatchId { get; set; }
-        [ProtoMember(3)]
-        public int FinalFrame { get; set; }
         [ProtoMember(4)]
         public uint UpperScore { get; set; }
         [ProtoMember(5)]

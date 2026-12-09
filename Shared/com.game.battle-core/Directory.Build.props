@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)../.dotnet/Battle.Core/bin/</BaseOutputPath>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../.dotnet/Battle.Core/obj/</BaseIntermediateOutputPath>
-  </PropertyGroup>
-</Project>

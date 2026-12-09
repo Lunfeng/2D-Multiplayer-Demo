@@ -1,0 +1,86 @@
+{
+  "SceneKey": "DemoArena",
+  "Map": {
+    "BoundsMin": {
+      "XRaw": -68719476736,
+      "YRaw": -25769803776
+    },
+    "BoundsMax": {
+      "XRaw": 68719476736,
+      "YRaw": 25782687744
+    },
+    "SpawnBySeat": [
+      {
+        "XRaw": 0,
+        "YRaw": 17179869184
+      },
+      {
+        "XRaw": 8589934592,
+        "YRaw": 17179869184
+      },
+      {
+        "XRaw": 17179869184,
+        "YRaw": 17179869184
+      },
+      {
+        "XRaw": 0,
+        "YRaw": -17179869184
+      },
+      {
+        "XRaw": 8589934592,
+        "YRaw": -17179869184
+      },
+      {
+        "XRaw": 17179869184,
+        "YRaw": -17179869184
+      }
+    ],
+    "PickupPoints": [
+      {
+        "Id": 1,
+        "Position": {
+          "XRaw": -8632884224,
+          "YRaw": 0
+        }
+      },
+      {
+        "Id": 2,
+        "Position": {
+          "XRaw": 8632884224,
+          "YRaw": 0
+        }
+      }
+    ]
+  },
+  "Rules": {
+    "TickRate": 30,
+    "PrepareFrames": 90,
+    "BattleFrames": 9000,
+    "FireCooldownFrames": 30,
+    "RespawnDelayFrames": 300,
+    "FirstPickupFrame": 240,
+    "PickupIntervalFrames": 150,
+    "MaxHealth": 10,
+    "AttackDamage": 1,
+    "InitialScore": 300,
+    "MaxScore": 300,
+    "HitScoreLoss": 1,
+    "LethalScoreLoss": 20,
+    "ScorePickupAmount": 10,
+    "HealthPickupAmount": 3,
+    "MoveSpeedRaw": 21474836480,
+    "BulletSpeedRaw": 42949672960,
+    "BulletRangeRaw": 34359738368,
+    "FootRadiusRaw": 858993459,
+    "BulletRadiusRaw": 343597383,
+    "PickupRadiusRaw": 2147483648,
+    "UpperFacing": {
+      "XRaw": 0,
+      "YRaw": -4294967296
+    },
+    "LowerFacing": {
+      "XRaw": 0,
+      "YRaw": 4294967296
+    }
+  }
+}

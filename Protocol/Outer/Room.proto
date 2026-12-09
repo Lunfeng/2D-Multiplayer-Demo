@@ -25,7 +25,7 @@ message SettlementView
 {
     int64 RoomId = 1;
     int64 MatchId = 2;
-    int32 FinalFrame = 3;
+    // Retired field 3: FinalFrame.
     uint32 UpperScore = 4;
     uint32 LowerScore = 5;
     uint32 PlayerOutcome = 6;

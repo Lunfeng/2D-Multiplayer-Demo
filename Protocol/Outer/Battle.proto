@@ -13,7 +13,6 @@ message BattleFrameInput
 message C2B_BattleInput // ICustomRouteMessage,BattleInputRoute
 {
     int64 MatchId = 1;
-    uint32 InputSequence = 3;
     BattleFrameInput Input = 4;
 }
 message BattlePresentationEvent
@@ -30,23 +29,53 @@ message BattlePresentationEvent
     uint32 LowerScore = 10;
     uint32 Outcome = 11;
 }
-message B2C_BattleFrame // ICustomRouteMessage,BattleInputRoute
+message BattleFramePlayerState
 {
-    int64 MatchId = 1;
-    int32 Frame = 2;
-    uint64 StateHash = 5;
-    bytes StateBytes = 6;
-    repeated BattlePresentationEvent Events = 7;
+    int64 PositionX = 1;
+    int64 PositionY = 2;
+    int64 FacingX = 3;
+    int64 FacingY = 4;
+    uint32 Health = 5;
+    int32 RespawnFrame = 6;
+    uint32 HeldPickup = 7;
 }
-message B2C_BattleSnapshot // ICustomRouteMessage,BattleInputRoute
+message BattleFrameBulletState
+{
+    uint32 Id = 1;
+    int64 PositionX = 2;
+    int64 PositionY = 3;
+}
+message BattleFramePickupState
+{
+    uint32 Id = 1;
+    uint32 Kind = 2;
+    int64 PositionX = 3;
+    int64 PositionY = 4;
+}
+message BattleFrameState
 {
     int64 MatchId = 1;
     int32 CompletedFrame = 2;
-    uint64 StateHash = 3;
-    uint32 Purpose = 4;
-    uint64 RequestId = 5;
-    uint32 LocalSeat = 6;
-    bytes StateBytes = 7;
+    // Retired fields 3 and 4: MapId and MapVersion.
+    int64 StartAtMs = 5;
+    int64 EndAtMs = 6;
+    uint32 Phase = 7;
+    uint32 Outcome = 8;
+    uint32 RosterMask = 9;
+    uint32 RetiredMask = 10;
+    uint32 UpperScore = 11;
+    uint32 LowerScore = 12;
+    uint32 MaxHealth = 13;
+    /// One entry per seat in seat order, including empty seats.
+    repeated BattleFramePlayerState Players = 14;
+    repeated BattleFrameBulletState Bullets = 15;
+    repeated BattleFramePickupState Pickups = 16;
+    string SceneKey = 17;
+}
+message B2C_BattleFrame // ICustomRouteMessage,BattleInputRoute
+{
+    repeated BattlePresentationEvent Events = 7;
+    BattleFrameState State = 8;
 }
 message C2G_ResumeBattleRequest // IRequest,G2C_ResumeBattleResponse
 {
@@ -58,15 +87,3 @@ message G2C_ResumeBattleResponse // IResponse
     int64 MatchId = 1;
     uint64 RequestId = 2;
 }
-message C2G_GetBattleSnapshotRequest // IRequest,G2C_GetBattleSnapshotResponse
-{
-    int64 MatchId = 1;
-    uint64 RequestId = 2;
-    int32 LastVerifiedFrame = 3;
-}
-message G2C_GetBattleSnapshotResponse // IResponse
-{
-    int64 MatchId = 1;
-    uint64 RequestId = 2;
-}
-

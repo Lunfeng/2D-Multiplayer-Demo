@@ -10,8 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../Battle.Core/Battle.Core.csproj" />
     <PackageReference Include="Fantasy-Net" Version="2026.1.2005" />
-    <Compile Include="../../Client/2D Multiplayer Demo/Assets/Game/Network/GameError.cs" Link="Protocol/GameError.cs" />
-    <Compile Include="../../Client/2D Multiplayer Demo/Assets/Game/Network/BattleWire.cs" Link="Protocol/BattleWire.cs" />
     <AdditionalFiles Include="../Main/Fantasy.config" SourceItemGroup="FantasyConfig" />
   </ItemGroup>
   <Target Name="ExcludeEntityFantasyConfigFromOutput" BeforeTargets="AssignTargetPaths">

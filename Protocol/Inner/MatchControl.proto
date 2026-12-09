@@ -6,19 +6,16 @@ message CreateMatchSeat
     int64 PlayerId = 1;
     uint32 Seat = 2;
     uint32 Team = 3;
-    uint64 InitialSessionVersion = 4;
 }
 message CreatedInputBinding
 {
     int64 PlayerId = 1;
     uint32 Seat = 2;
-    uint64 SessionVersion = 3;
     int64 InputAddress = 4;
 }
 message StartReceiver
 {
     int64 PlayerId = 1;
-    uint64 SessionVersion = 2;
     int64 GateSessionAddress = 3;
 }
 message ResultSeat
@@ -32,10 +29,7 @@ message G2B_CreateMatchRequest // IAddressRequest,B2G_CreateMatchResponse
     int64 MatchId = 1;
     int64 RoomId = 2;
     int64 GateAddress = 3;
-    uint32 SimulationVersion = 4;
-    uint32 MapId = 5;
-    uint32 MapVersion = 6;
-    uint32 RulesVersion = 7;
+    // Retired fields 4-7: SimulationVersion, MapId, MapVersion, RulesVersion.
     uint32 RandomSeed = 8;
     repeated CreateMatchSeat Roster = 9;
 }
@@ -45,26 +39,6 @@ message B2G_CreateMatchResponse // IAddressResponse
     uint32 Status = 2;
     int64 BattleAddress = 3;
     repeated CreatedInputBinding Bindings = 4;
-}
-message G2B_QueryMatchStatusRequest // IAddressRequest,B2G_QueryMatchStatusResponse
-{
-    int64 MatchId = 1;
-}
-message B2G_QueryMatchStatusResponse // IAddressResponse
-{
-    int64 MatchId = 1;
-    uint32 Status = 2;
-    int64 BattleAddress = 3;
-}
-message G2B_AbortMatchStartRequest // IAddressRequest,B2G_AbortMatchStartResponse
-{
-    int64 MatchId = 1;
-}
-message B2G_AbortMatchStartResponse // IAddressResponse
-{
-    int64 MatchId = 1;
-    uint32 Status = 2;
-    int64 BattleAddress = 3;
 }
 message G2B_ActivateMatchRequest // IAddressRequest,B2G_ActivateMatchResponse
 {
@@ -80,43 +54,25 @@ message G2B_ResumeBattleRequest // IAddressRequest,B2G_ResumeBattleResponse
 {
     int64 MatchId = 1;
     int64 PlayerId = 2;
-    uint64 SessionVersion = 3;
     int64 GateSessionAddress = 4;
     uint64 RequestId = 5;
 }
 message B2G_ResumeBattleResponse // IAddressResponse
 {
     int64 MatchId = 1;
-    uint64 SessionVersion = 2;
     uint64 RequestId = 3;
     int64 InputAddress = 4;
-}
-message G2B_GetBattleSnapshotRequest // IAddressRequest,B2G_GetBattleSnapshotResponse
-{
-    int64 MatchId = 1;
-    int64 PlayerId = 2;
-    uint64 SessionVersion = 3;
-    int64 GateSessionAddress = 4;
-    uint64 RequestId = 5;
-    int32 LastVerifiedFrame = 6;
-}
-message B2G_GetBattleSnapshotResponse // IAddressResponse
-{
-    int64 MatchId = 1;
-    uint64 RequestId = 2;
-    int32 CompletedFrame = 3;
 }
 message G2B_RevokeBattleBindingRequest // IAddressRequest,B2G_RevokeBattleBindingResponse
 {
     int64 MatchId = 1;
     int64 PlayerId = 2;
-    uint64 SessionVersion = 3;
+    int64 GateSessionAddress = 4;
 }
 message B2G_RevokeBattleBindingResponse // IAddressResponse
 {
     int64 MatchId = 1;
     int64 PlayerId = 2;
-    uint64 SessionVersion = 3;
 }
 message G2B_LeaveBattleRequest // IAddressRequest,B2G_LeaveBattleResponse
 {
@@ -127,26 +83,21 @@ message B2G_LeaveBattleResponse // IAddressResponse
 {
     int64 MatchId = 1;
     int64 PlayerId = 2;
-    int32 RetireFrame = 3;
 }
 message B2G_SubmitMatchResultRequest // IAddressRequest,G2B_SubmitMatchResultResponse
 {
     int64 MatchId = 1;
     int64 RoomId = 2;
-    uint32 SimulationVersion = 3;
-    uint32 MapId = 4;
-    uint32 MapVersion = 5;
-    uint32 RulesVersion = 6;
-    int32 FinalFrame = 7;
+    // Retired fields 3–7: SimulationVersion, MapId, MapVersion, RulesVersion, FinalFrame.
     uint32 UpperScore = 8;
     uint32 LowerScore = 9;
     uint32 Outcome = 10;
-    uint64 FinalHash = 11;
+    // Retired field 11: FinalHash.
     repeated ResultSeat Roster = 12;
+    uint32 FinishReason = 13;
 }
 message G2B_SubmitMatchResultResponse // IAddressResponse
 {
     int64 MatchId = 1;
     bool Persisted = 2;
 }
-

@@ -11,7 +11,7 @@ internal static class AssemblyHelper
     internal static void Initialize()
     {
         typeof(C2G_LoginRequest).Assembly.EnsureLoaded();
-        typeof(RootLifecycle).Assembly.EnsureLoaded();
+        typeof(OnCreateSceneHandler).Assembly.EnsureLoaded();
         typeof(AssemblyHelper).Assembly.EnsureLoaded();
     }
 }

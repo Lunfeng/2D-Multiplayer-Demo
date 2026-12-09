@@ -1,130 +1,103 @@
 using Fantasy;
 using Fantasy.Async;
-using Fantasy.Entitas;
 using Game.Battle.Core;
 using Game.Server.Battle;
 
 namespace Game.Server.Hotfix.Battle;
 
-/// <summary>管理单局输入绑定、帧确认和状态快照。</summary>
+/// <summary>管理单局输入绑定、权威帧发送。</summary>
 public static class BattleSystem
 {
-    /// <summary>为指定座位安装会话版本，并清空旧版本输入和接收地址。</summary>
-    public static BattleInputBindingComponent Bind(BattleMatch match, byte seat, ulong version)
-    {
-        var runtime = match.Seats[seat];
-        var previous = runtime.Binding;
-        if (previous != null)
-        {
-            previous.Enabled = false;
-            previous.Dispose();
-        }
-        runtime.PendingInput = default;
-        runtime.LastInputSequence = 0;
-        runtime.Receiver = default;
-        var binding = Entity.Create<BattleInputBindingComponent>(match.Scene, false, true);
-        binding.Match = match;
-        binding.Seat = seat;
-        binding.Version = version;
-        runtime.Binding = binding;
-        runtime.HighestVersion = version;
-        return binding;
-    }
-
-    /// <summary>取走单局的场景引用并关闭场景，使重复清理复用同一关闭状态。</summary>
-    public static async FTask CloseScene(BattleMatch match)
-    {
-        var scene = match.Scene;
-        match.Scene = null;
-        if (scene != null)
-            await scene.Close();
-    }
-
-    /// <summary>发送当前帧末快照。开局或恢复必须先发送快照，接收方才能从下一帧连续验证。</summary>
-    public static void PushSnapshot(BattleMatch match, byte seat, long address, SnapshotPurpose purpose, ulong request)
-    {
-        match.Scene.Send(address, new B2C_BattleSnapshot
-        {
-            MatchId = match.MatchId, CompletedFrame = match.State.CompletedFrame, StateHash = match.SyncHash,
-            Purpose = (uint)purpose, LocalSeat = seat, RequestId = request, StateBytes = match.SyncBytes
-        });
-    }
-
     /// <summary>推进一个逻辑帧，依次消费输入、模拟、计算哈希、广播和冻结终局。</summary>
-    public static void Advance(BattleRegistryComponent registry, BattleMatch match)
+    public static void Advance(BattleRegistryComponent registry, BattleMatch match, BattleFrameTiming timing)
     {
-        var commands = ConsumeInputs(match);
+        var commands = timing == BattleFrameTiming.TimeExpired
+            ? new FrameCommands(match.State.CompletedFrame + 1, 0, timing)
+            : ConsumeInputs(match, timing);
         BattleSimulation.Step(match.State, match.Config, commands, match.Events);
+        match.PendingRetireMask = 0;
         CaptureSyncState(match);
         BroadcastFrame(match);
         if (match.State.Phase == BattlePhase.Finished)
-            FreezeResult(registry, match, commands.Frame);
+            FreezeResult(registry, match, timing == BattleFrameTiming.TimeExpired
+                ? BattleFinishReason.TimeExpired : BattleFinishReason.ScoreDepleted);
     }
 
     /// <summary>取出下一帧有效绑定的输入和退场位。缺失、撤销和退场座位按空操作推进。</summary>
-    private static FrameCommands ConsumeInputs(BattleMatch match)
+    private static FrameCommands ConsumeInputs(BattleMatch match, BattleFrameTiming timing)
     {
         int frame = match.State.CompletedFrame + 1;
-        byte retiring = match.PendingRetireMask;
-        match.PendingRetireMask = 0;
         Span<FrameInput> inputs = stackalloc FrameInput[6];
         // 缺失输入默认为无操作。以下只采用当前仍有效的绑定所提交的输入。
         inputs.Clear();
         for (int seat = 0; seat < 6; seat++)
         {
-            var runtime = match.Seats[seat];
-            if ((retiring & (1 << seat)) == 0 && runtime.Binding is { Enabled: true })
-                inputs[seat] = runtime.PendingInput;
-            runtime.PendingInput = default;
+            var player = match.Players[seat];
+            if (player == null)
+                continue;
+
+            if (player.ReceiverAddress == 0)
+                continue;
+
+            var input = player.PendingInput;
+            inputs[seat] = input;
+            player.PendingInput = new FrameInput(input.MoveX, input.MoveY, input.AimX, input.AimY,
+                input.Fire & FireButtons.Held, false);
         }
 
-        return new FrameCommands(frame, new FrameInputs(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5]), retiring);
+        return new FrameCommands(frame, match.PendingRetireMask, timing,
+            inputs[0], inputs[1], inputs[2], inputs[3], inputs[4], inputs[5]);
     }
 
-    /// <summary>编码本帧末同步状态，供所有接收者和快照请求共用。</summary>
+    /// <summary>生成帧末快照，所有接收者共用。</summary>
     internal static void CaptureSyncState(BattleMatch match)
     {
         var state = match.State;
-        var sync = new BattleSyncState
+        var sync = new BattleFrameState
         {
             MatchId = state.MatchId, CompletedFrame = state.CompletedFrame,
-            MapId = state.Config.MapId, MapVersion = state.Config.MapVersion,
+            SceneKey = match.Config.SceneKey,
             StartAtMs = match.StartAtMs, EndAtMs = match.EndAtMs,
-            Phase = state.Phase, Outcome = state.Outcome, RosterMask = state.RosterMask, RetiredMask = state.RetiredMask,
-            UpperScore = state.UpperScore, LowerScore = state.LowerScore, MaxHealth = (ushort)match.Config.Rules.MaxHealth,
-            Bullets = new BattleSyncBullet[state.BulletCount], Pickups = new BattleSyncPickup[state.PickupCount]
+            Phase = (uint)state.Phase, Outcome = (uint)state.Outcome,
+            RosterMask = state.RosterMask, RetiredMask = state.RetiredMask,
+            UpperScore = state.UpperScore, LowerScore = state.LowerScore, MaxHealth = (uint)match.Config.Rules.MaxHealth
         };
-        for (int i = 0; i < sync.Players.Length; i++)
+        for (int seat = 0; seat < match.Players.Length; seat++)
         {
-            var player = state.GetPlayer(i);
-            sync.Players[i] = new BattleSyncPlayer { Position = player.Position, Facing = player.Facing,
-                Health = player.Health, RespawnFrame = player.RespawnFrame, HeldPickup = player.HeldPickup };
+            var player = state.GetPlayer(seat);
+            sync.Players.Add(new BattleFramePlayerState
+            {
+                PositionX = player.Position.XRaw, PositionY = player.Position.YRaw,
+                FacingX = player.Facing.XRaw, FacingY = player.Facing.YRaw,
+                Health = player.Health, RespawnFrame = player.RespawnFrame, HeldPickup = (uint)player.HeldPickup
+            });
         }
-        for (int i = 0; i < sync.Bullets.Length; i++)
+        for (int i = 0; i < state.BulletCount; i++)
         {
             var bullet = state.GetBullet(i);
-            sync.Bullets[i] = new BattleSyncBullet { Id = bullet.Id, Position = bullet.Position };
+            sync.Bullets.Add(new BattleFrameBulletState
+            {
+                Id = bullet.Id, PositionX = bullet.Position.XRaw, PositionY = bullet.Position.YRaw
+            });
         }
-        for (int i = 0; i < sync.Pickups.Length; i++)
+        for (int i = 0; i < state.PickupCount; i++)
         {
             var pickup = state.GetPickup(i);
-            sync.Pickups[i] = new BattleSyncPickup { Id = pickup.Id, Kind = pickup.Kind, Position = pickup.Position };
+            sync.Pickups.Add(new BattleFramePickupState
+            {
+                Id = pickup.Id, Kind = (uint)pickup.Kind,
+                PositionX = pickup.Position.XRaw, PositionY = pickup.Position.YRaw
+            });
         }
-        match.SyncBytes = BattleSyncCodec.Encode(sync);
-        match.SyncHash = BattleSyncCodec.ComputeHash(match.SyncBytes);
+        match.SyncState = sync;
     }
 
-    /// <summary>向已收取快照且会话版本仍有效的接收者发送本帧权威结果。</summary>
-    private static void BroadcastFrame(BattleMatch match)
+    /// <summary>发送当前权威状态。开局和重连发帧时省略表现事件。</summary>
+    internal static void SendFrame(BattleMatch match, long address, bool includeEvents = false)
     {
-        int frame = match.State.CompletedFrame;
-        foreach (var seat in match.Seats)
+        var packet = new B2C_BattleFrame { State = match.SyncState };
+        if (includeEvents)
         {
-            var receiver = seat.Receiver;
-            if (receiver.Address == 0 || frame < receiver.SendFromFrame || seat.Binding?.Version != receiver.Version)
-                continue;
-            var packet = new B2C_BattleFrame { MatchId = match.MatchId, Frame = frame, StateHash = match.SyncHash,
-                StateBytes = match.SyncBytes };
             foreach (var item in match.Events)
                 packet.Events.Add(new BattlePresentationEvent
                 {
@@ -132,25 +105,60 @@ public static class BattleSystem
                     PointId = item.PointId, Pickup = (uint)item.Pickup, Amount = item.Amount, Health = item.Health,
                     UpperScore = item.UpperScore, LowerScore = item.LowerScore, Outcome = (uint)item.Outcome
                 });
-            match.Scene.Send(receiver.Address, packet);
         }
+        match.Scene.Send(address, packet);
+    }
+
+    /// <summary>向当前已启用的会话广播本帧。</summary>
+    private static void BroadcastFrame(BattleMatch match)
+    {
+        foreach (var player in match.Players)
+            if (player is { ReceiverAddress: not 0 })
+                SendFrame(match, player.ReceiverAddress, includeEvents: true);
     }
 
     /// <summary>最后一帧广播后冻结一次结果，停止推进并等待结算回执。</summary>
-    private static void FreezeResult(BattleRegistryComponent registry, BattleMatch match, int frame)
+    private static void FreezeResult(BattleRegistryComponent registry, BattleMatch match, BattleFinishReason finishReason)
     {
         // 最后一帧先广播，再冻结结果并停止逻辑推进。持久化回执到达后再回收 SubScene。
-        registry.Active.Remove(match.MatchId);
         match.Status = MatchStatus.Finished;
-        ulong finalHash = BattleStateCodec.ComputeHash(match.State);
-        match.Final = new MatchResult(match.MatchId, match.RoomId, match.Config.Key, frame,
-            match.State.UpperScore, match.State.LowerScore, match.State.Outcome, finalHash, match.Roster);
-        foreach (var seat in match.Seats)
+        var result = new MatchResult(match.MatchId, match.RoomId, match.State.UpperScore, match.State.LowerScore,
+            match.State.Outcome, finishReason, match.GetRoster().ToArray());
+        foreach (var player in match.Players)
+            player?.DropBinding();
+
+        Log.Info($"Battle finished match={match.MatchId} frame={match.State.CompletedFrame}");
+        Send(registry, match, result).Coroutine();
+    }
+
+    /// <summary>提交一次冻结结果，收到持久化确认后关闭场景。</summary>
+    public static async FTask Send(BattleRegistryComponent registry, BattleMatch match, MatchResult result)
+    {
+        var scene = match.Scene;
+        using var reply = await scene.Call(match.GateAddress, MakeRequest(result))
+            as G2B_SubmitMatchResultResponse;
+        if (reply?.ErrorCode != 0 || !reply.Persisted || reply.MatchId != match.MatchId)
+            return;
+
+        long address = scene.Address;
+        await registry.CloseMatchAsync(match);
+        Log.Info($"Battle closed match={match.MatchId} address={address} frame={match.State.CompletedFrame}.");
+    }
+
+    /// <summary>把冻结终局和开局参赛名单映射到 Gate 结算 RPC。</summary>
+    private static B2G_SubmitMatchResultRequest MakeRequest(MatchResult result)
+    {
+        var request = new B2G_SubmitMatchResultRequest
         {
-            seat.Receiver = default;
-            if (seat.Binding != null)
-                seat.Binding.Enabled = false;
-        }
-        Log.Info($"Battle finished match={match.MatchId} frame={frame} hash={finalHash:x16}");
+            MatchId = result.MatchId,
+            RoomId = result.RoomId,
+            UpperScore = result.Blue,
+            LowerScore = result.Red,
+            Outcome = (uint)result.Outcome,
+            FinishReason = (uint)result.FinishReason
+        };
+        foreach (var entry in result.Roster)
+            request.Roster.Add(new ResultSeat { PlayerId = entry.PlayerId, Seat = entry.Seat, Team = (uint)entry.Team });
+        return request;
     }
 }

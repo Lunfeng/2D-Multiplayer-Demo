@@ -1,8 +1,0 @@
-{
-  "name": "Game.Network",
-  "rootNamespace": "Game.Network",
-  "references": [
-    "Fantasy.Unity",
-    "Battle.Sync"
-  ]
-}

@@ -14,11 +14,10 @@ namespace Fantasy
 			session.Send(C2B_BattleInput_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void C2B_BattleInput(this Session session, long matchId, uint inputSequence, BattleFrameInput input)
+		public static void C2B_BattleInput(this Session session, long matchId, BattleFrameInput input)
 		{
 			using var C2B_BattleInput_message = Fantasy.C2B_BattleInput.Create();
 			C2B_BattleInput_message.MatchId = matchId;
-			C2B_BattleInput_message.InputSequence = inputSequence;
 			C2B_BattleInput_message.Input = input;
 			session.Send(C2B_BattleInput_message);
 		}
@@ -28,33 +27,12 @@ namespace Fantasy
 			session.Send(B2C_BattleFrame_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void B2C_BattleFrame(this Session session, long matchId, int frame, ulong stateHash, byte[] stateBytes, List<BattlePresentationEvent> events)
+		public static void B2C_BattleFrame(this Session session, List<BattlePresentationEvent> events, BattleFrameState state)
 		{
 			using var B2C_BattleFrame_message = Fantasy.B2C_BattleFrame.Create();
-			B2C_BattleFrame_message.MatchId = matchId;
-			B2C_BattleFrame_message.Frame = frame;
-			B2C_BattleFrame_message.StateHash = stateHash;
-			B2C_BattleFrame_message.StateBytes = stateBytes;
 			B2C_BattleFrame_message.Events = events;
+			B2C_BattleFrame_message.State = state;
 			session.Send(B2C_BattleFrame_message);
-		}
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void B2C_BattleSnapshot(this Session session, B2C_BattleSnapshot B2C_BattleSnapshot_message)
-		{
-			session.Send(B2C_BattleSnapshot_message);
-		}
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static void B2C_BattleSnapshot(this Session session, long matchId, int completedFrame, ulong stateHash, uint purpose, ulong requestId, uint localSeat, byte[] stateBytes)
-		{
-			using var B2C_BattleSnapshot_message = Fantasy.B2C_BattleSnapshot.Create();
-			B2C_BattleSnapshot_message.MatchId = matchId;
-			B2C_BattleSnapshot_message.CompletedFrame = completedFrame;
-			B2C_BattleSnapshot_message.StateHash = stateHash;
-			B2C_BattleSnapshot_message.Purpose = purpose;
-			B2C_BattleSnapshot_message.RequestId = requestId;
-			B2C_BattleSnapshot_message.LocalSeat = localSeat;
-			B2C_BattleSnapshot_message.StateBytes = stateBytes;
-			session.Send(B2C_BattleSnapshot_message);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static async FTask<G2C_ResumeBattleResponse> C2G_ResumeBattleRequest(this Session session, C2G_ResumeBattleRequest C2G_ResumeBattleRequest_request)
@@ -68,20 +46,6 @@ namespace Fantasy
 			C2G_ResumeBattleRequest_request.MatchId = matchId;
 			C2G_ResumeBattleRequest_request.RequestId = requestId;
 			return (G2C_ResumeBattleResponse)await session.Call(C2G_ResumeBattleRequest_request);
-		}
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static async FTask<G2C_GetBattleSnapshotResponse> C2G_GetBattleSnapshotRequest(this Session session, C2G_GetBattleSnapshotRequest C2G_GetBattleSnapshotRequest_request)
-		{
-			return (G2C_GetBattleSnapshotResponse)await session.Call(C2G_GetBattleSnapshotRequest_request);
-		}
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static async FTask<G2C_GetBattleSnapshotResponse> C2G_GetBattleSnapshotRequest(this Session session, long matchId, ulong requestId, int lastVerifiedFrame)
-		{
-			using var C2G_GetBattleSnapshotRequest_request = Fantasy.C2G_GetBattleSnapshotRequest.Create();
-			C2G_GetBattleSnapshotRequest_request.MatchId = matchId;
-			C2G_GetBattleSnapshotRequest_request.RequestId = requestId;
-			C2G_GetBattleSnapshotRequest_request.LastVerifiedFrame = lastVerifiedFrame;
-			return (G2C_GetBattleSnapshotResponse)await session.Call(C2G_GetBattleSnapshotRequest_request);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static async FTask<G2C_LoginResponse> C2G_LoginRequest(this Session session, C2G_LoginRequest C2G_LoginRequest_request)

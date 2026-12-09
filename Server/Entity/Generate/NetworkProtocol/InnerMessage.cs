@@ -62,7 +62,6 @@ namespace Fantasy
             PlayerId = default;
             Seat = default;
             Team = default;
-            InitialSessionVersion = default;
             MessageObjectPool<CreateMatchSeat>.Return(this);
         }
 
@@ -75,7 +74,6 @@ namespace Fantasy
             other.PlayerId = PlayerId;
             other.Seat = Seat;
             other.Team = Team;
-            other.InitialSessionVersion = InitialSessionVersion;
 
         }
 
@@ -91,8 +89,6 @@ namespace Fantasy
         public uint Seat { get; set; }
         [ProtoMember(3)]
         public uint Team { get; set; }
-        [ProtoMember(4)]
-        public ulong InitialSessionVersion { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -130,7 +126,6 @@ namespace Fantasy
             if (!IsPool()) return; 
             PlayerId = default;
             Seat = default;
-            SessionVersion = default;
             InputAddress = default;
             MessageObjectPool<CreatedInputBinding>.Return(this);
         }
@@ -143,7 +138,6 @@ namespace Fantasy
             }
             other.PlayerId = PlayerId;
             other.Seat = Seat;
-            other.SessionVersion = SessionVersion;
             other.InputAddress = InputAddress;
 
         }
@@ -158,8 +152,6 @@ namespace Fantasy
         public long PlayerId { get; set; }
         [ProtoMember(2)]
         public uint Seat { get; set; }
-        [ProtoMember(3)]
-        public ulong SessionVersion { get; set; }
         [ProtoMember(4)]
         public long InputAddress { get; set; }
     }
@@ -198,7 +190,6 @@ namespace Fantasy
         {
             if (!IsPool()) return; 
             PlayerId = default;
-            SessionVersion = default;
             GateSessionAddress = default;
             MessageObjectPool<StartReceiver>.Return(this);
         }
@@ -210,7 +201,6 @@ namespace Fantasy
                 other = Create(false);
             }
             other.PlayerId = PlayerId;
-            other.SessionVersion = SessionVersion;
             other.GateSessionAddress = GateSessionAddress;
 
         }
@@ -223,8 +213,6 @@ namespace Fantasy
         }
         [ProtoMember(1)]
         public long PlayerId { get; set; }
-        [ProtoMember(2)]
-        public ulong SessionVersion { get; set; }
         [ProtoMember(3)]
         public long GateSessionAddress { get; set; }
     }
@@ -330,10 +318,6 @@ namespace Fantasy
             MatchId = default;
             RoomId = default;
             GateAddress = default;
-            SimulationVersion = default;
-            MapId = default;
-            MapVersion = default;
-            RulesVersion = default;
             RandomSeed = default;
             foreach (var __t in Roster) __t.Dispose();
             Roster.Clear();
@@ -349,10 +333,6 @@ namespace Fantasy
             other.MatchId = MatchId;
             other.RoomId = RoomId;
             other.GateAddress = GateAddress;
-            other.SimulationVersion = SimulationVersion;
-            other.MapId = MapId;
-            other.MapVersion = MapVersion;
-            other.RulesVersion = RulesVersion;
             other.RandomSeed = RandomSeed;
             other.Roster = new List<CreateMatchSeat>(Roster.Count);
             foreach (var __item in Roster) other.Roster.Add(__item.DeepCopy());
@@ -374,14 +354,6 @@ namespace Fantasy
         public long RoomId { get; set; }
         [ProtoMember(3)]
         public long GateAddress { get; set; }
-        [ProtoMember(4)]
-        public uint SimulationVersion { get; set; }
-        [ProtoMember(5)]
-        public uint MapId { get; set; }
-        [ProtoMember(6)]
-        public uint MapVersion { get; set; }
-        [ProtoMember(7)]
-        public uint RulesVersion { get; set; }
         [ProtoMember(8)]
         public uint RandomSeed { get; set; }
         [ProtoMember(9)]
@@ -462,266 +434,6 @@ namespace Fantasy
         public long BattleAddress { get; set; }
         [ProtoMember(4)]
         public List<CreatedInputBinding> Bindings { get; set; } = new List<CreatedInputBinding>();
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class G2B_QueryMatchStatusRequest : AMessage, IAddressRequest
-    {
-        public static G2B_QueryMatchStatusRequest Create(bool autoReturn = true)
-        {
-            var g2B_QueryMatchStatusRequest = MessageObjectPool<G2B_QueryMatchStatusRequest>.Rent();
-            g2B_QueryMatchStatusRequest.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                g2B_QueryMatchStatusRequest.SetIsPool(false);
-            }
-            
-            return g2B_QueryMatchStatusRequest;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            MatchId = default;
-            MessageObjectPool<G2B_QueryMatchStatusRequest>.Return(this);
-        }
-
-        public void CopyTo(ref G2B_QueryMatchStatusRequest other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.MatchId = MatchId;
-
-        }
-
-        public G2B_QueryMatchStatusRequest DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.G2B_QueryMatchStatusRequest; } 
-        [ProtoIgnore]
-        public B2G_QueryMatchStatusResponse ResponseType { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class B2G_QueryMatchStatusResponse : AMessage, IAddressResponse
-    {
-        public static B2G_QueryMatchStatusResponse Create(bool autoReturn = true)
-        {
-            var b2G_QueryMatchStatusResponse = MessageObjectPool<B2G_QueryMatchStatusResponse>.Rent();
-            b2G_QueryMatchStatusResponse.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                b2G_QueryMatchStatusResponse.SetIsPool(false);
-            }
-            
-            return b2G_QueryMatchStatusResponse;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            ErrorCode = 0;
-            MatchId = default;
-            Status = default;
-            BattleAddress = default;
-            MessageObjectPool<B2G_QueryMatchStatusResponse>.Return(this);
-        }
-
-        public void CopyTo(ref B2G_QueryMatchStatusResponse other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.ErrorCode = ErrorCode;
-            other.MatchId = MatchId;
-            other.Status = Status;
-            other.BattleAddress = BattleAddress;
-
-        }
-
-        public B2G_QueryMatchStatusResponse DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.B2G_QueryMatchStatusResponse; } 
-        [ProtoMember(4)]
-        public uint ErrorCode { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public uint Status { get; set; }
-        [ProtoMember(3)]
-        public long BattleAddress { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class G2B_AbortMatchStartRequest : AMessage, IAddressRequest
-    {
-        public static G2B_AbortMatchStartRequest Create(bool autoReturn = true)
-        {
-            var g2B_AbortMatchStartRequest = MessageObjectPool<G2B_AbortMatchStartRequest>.Rent();
-            g2B_AbortMatchStartRequest.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                g2B_AbortMatchStartRequest.SetIsPool(false);
-            }
-            
-            return g2B_AbortMatchStartRequest;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            MatchId = default;
-            MessageObjectPool<G2B_AbortMatchStartRequest>.Return(this);
-        }
-
-        public void CopyTo(ref G2B_AbortMatchStartRequest other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.MatchId = MatchId;
-
-        }
-
-        public G2B_AbortMatchStartRequest DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.G2B_AbortMatchStartRequest; } 
-        [ProtoIgnore]
-        public B2G_AbortMatchStartResponse ResponseType { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class B2G_AbortMatchStartResponse : AMessage, IAddressResponse
-    {
-        public static B2G_AbortMatchStartResponse Create(bool autoReturn = true)
-        {
-            var b2G_AbortMatchStartResponse = MessageObjectPool<B2G_AbortMatchStartResponse>.Rent();
-            b2G_AbortMatchStartResponse.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                b2G_AbortMatchStartResponse.SetIsPool(false);
-            }
-            
-            return b2G_AbortMatchStartResponse;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            ErrorCode = 0;
-            MatchId = default;
-            Status = default;
-            BattleAddress = default;
-            MessageObjectPool<B2G_AbortMatchStartResponse>.Return(this);
-        }
-
-        public void CopyTo(ref B2G_AbortMatchStartResponse other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.ErrorCode = ErrorCode;
-            other.MatchId = MatchId;
-            other.Status = Status;
-            other.BattleAddress = BattleAddress;
-
-        }
-
-        public B2G_AbortMatchStartResponse DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.B2G_AbortMatchStartResponse; } 
-        [ProtoMember(4)]
-        public uint ErrorCode { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public uint Status { get; set; }
-        [ProtoMember(3)]
-        public long BattleAddress { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -891,7 +603,6 @@ namespace Fantasy
             if (!IsPool()) return; 
             MatchId = default;
             PlayerId = default;
-            SessionVersion = default;
             GateSessionAddress = default;
             RequestId = default;
             MessageObjectPool<G2B_ResumeBattleRequest>.Return(this);
@@ -905,7 +616,6 @@ namespace Fantasy
             }
             other.MatchId = MatchId;
             other.PlayerId = PlayerId;
-            other.SessionVersion = SessionVersion;
             other.GateSessionAddress = GateSessionAddress;
             other.RequestId = RequestId;
 
@@ -924,8 +634,6 @@ namespace Fantasy
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public long PlayerId { get; set; }
-        [ProtoMember(3)]
-        public ulong SessionVersion { get; set; }
         [ProtoMember(4)]
         public long GateSessionAddress { get; set; }
         [ProtoMember(5)]
@@ -967,7 +675,6 @@ namespace Fantasy
             if (!IsPool()) return; 
             ErrorCode = 0;
             MatchId = default;
-            SessionVersion = default;
             RequestId = default;
             InputAddress = default;
             MessageObjectPool<B2G_ResumeBattleResponse>.Return(this);
@@ -981,7 +688,6 @@ namespace Fantasy
             }
             other.ErrorCode = ErrorCode;
             other.MatchId = MatchId;
-            other.SessionVersion = SessionVersion;
             other.RequestId = RequestId;
             other.InputAddress = InputAddress;
 
@@ -994,166 +700,14 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return InnerOpcode.B2G_ResumeBattleResponse; } 
-        [ProtoMember(5)]
+        [ProtoMember(2)]
         public uint ErrorCode { get; set; }
         [ProtoMember(1)]
         public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public ulong SessionVersion { get; set; }
         [ProtoMember(3)]
         public ulong RequestId { get; set; }
         [ProtoMember(4)]
         public long InputAddress { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class G2B_GetBattleSnapshotRequest : AMessage, IAddressRequest
-    {
-        public static G2B_GetBattleSnapshotRequest Create(bool autoReturn = true)
-        {
-            var g2B_GetBattleSnapshotRequest = MessageObjectPool<G2B_GetBattleSnapshotRequest>.Rent();
-            g2B_GetBattleSnapshotRequest.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                g2B_GetBattleSnapshotRequest.SetIsPool(false);
-            }
-            
-            return g2B_GetBattleSnapshotRequest;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            MatchId = default;
-            PlayerId = default;
-            SessionVersion = default;
-            GateSessionAddress = default;
-            RequestId = default;
-            LastVerifiedFrame = default;
-            MessageObjectPool<G2B_GetBattleSnapshotRequest>.Return(this);
-        }
-
-        public void CopyTo(ref G2B_GetBattleSnapshotRequest other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.MatchId = MatchId;
-            other.PlayerId = PlayerId;
-            other.SessionVersion = SessionVersion;
-            other.GateSessionAddress = GateSessionAddress;
-            other.RequestId = RequestId;
-            other.LastVerifiedFrame = LastVerifiedFrame;
-
-        }
-
-        public G2B_GetBattleSnapshotRequest DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.G2B_GetBattleSnapshotRequest; } 
-        [ProtoIgnore]
-        public B2G_GetBattleSnapshotResponse ResponseType { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public long PlayerId { get; set; }
-        [ProtoMember(3)]
-        public ulong SessionVersion { get; set; }
-        [ProtoMember(4)]
-        public long GateSessionAddress { get; set; }
-        [ProtoMember(5)]
-        public ulong RequestId { get; set; }
-        [ProtoMember(6)]
-        public int LastVerifiedFrame { get; set; }
-    }
-    [Serializable]
-    [ProtoContract]
-    public partial class B2G_GetBattleSnapshotResponse : AMessage, IAddressResponse
-    {
-        public static B2G_GetBattleSnapshotResponse Create(bool autoReturn = true)
-        {
-            var b2G_GetBattleSnapshotResponse = MessageObjectPool<B2G_GetBattleSnapshotResponse>.Rent();
-            b2G_GetBattleSnapshotResponse.AutoReturn = autoReturn;
-            
-            if (!autoReturn)
-            {
-                b2G_GetBattleSnapshotResponse.SetIsPool(false);
-            }
-            
-            return b2G_GetBattleSnapshotResponse;
-        }
-        
-        public void Return()
-        {
-            if (!AutoReturn)
-            {
-                SetIsPool(true);
-                AutoReturn = true;
-            }
-            else if (!IsPool())
-            {
-                return;
-            }
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (!IsPool()) return; 
-            ErrorCode = 0;
-            MatchId = default;
-            RequestId = default;
-            CompletedFrame = default;
-            MessageObjectPool<B2G_GetBattleSnapshotResponse>.Return(this);
-        }
-
-        public void CopyTo(ref B2G_GetBattleSnapshotResponse other)
-        {
-            if (other == null)
-            {
-                other = Create(false);
-            }
-            other.ErrorCode = ErrorCode;
-            other.MatchId = MatchId;
-            other.RequestId = RequestId;
-            other.CompletedFrame = CompletedFrame;
-
-        }
-
-        public B2G_GetBattleSnapshotResponse DeepCopy()
-        {
-            var other = Create(false);
-            CopyTo(ref other);
-            return other;
-        }
-        public uint OpCode() { return InnerOpcode.B2G_GetBattleSnapshotResponse; } 
-        [ProtoMember(4)]
-        public uint ErrorCode { get; set; }
-        [ProtoMember(1)]
-        public long MatchId { get; set; }
-        [ProtoMember(2)]
-        public ulong RequestId { get; set; }
-        [ProtoMember(3)]
-        public int CompletedFrame { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -1191,7 +745,7 @@ namespace Fantasy
             if (!IsPool()) return; 
             MatchId = default;
             PlayerId = default;
-            SessionVersion = default;
+            GateSessionAddress = default;
             MessageObjectPool<G2B_RevokeBattleBindingRequest>.Return(this);
         }
 
@@ -1203,7 +757,7 @@ namespace Fantasy
             }
             other.MatchId = MatchId;
             other.PlayerId = PlayerId;
-            other.SessionVersion = SessionVersion;
+            other.GateSessionAddress = GateSessionAddress;
 
         }
 
@@ -1220,8 +774,8 @@ namespace Fantasy
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public long PlayerId { get; set; }
-        [ProtoMember(3)]
-        public ulong SessionVersion { get; set; }
+        [ProtoMember(4)]
+        public long GateSessionAddress { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -1260,7 +814,6 @@ namespace Fantasy
             ErrorCode = 0;
             MatchId = default;
             PlayerId = default;
-            SessionVersion = default;
             MessageObjectPool<B2G_RevokeBattleBindingResponse>.Return(this);
         }
 
@@ -1273,7 +826,6 @@ namespace Fantasy
             other.ErrorCode = ErrorCode;
             other.MatchId = MatchId;
             other.PlayerId = PlayerId;
-            other.SessionVersion = SessionVersion;
 
         }
 
@@ -1284,14 +836,12 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return InnerOpcode.B2G_RevokeBattleBindingResponse; } 
-        [ProtoMember(4)]
+        [ProtoMember(3)]
         public uint ErrorCode { get; set; }
         [ProtoMember(1)]
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public long PlayerId { get; set; }
-        [ProtoMember(3)]
-        public ulong SessionVersion { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -1394,7 +944,6 @@ namespace Fantasy
             ErrorCode = 0;
             MatchId = default;
             PlayerId = default;
-            RetireFrame = default;
             MessageObjectPool<B2G_LeaveBattleResponse>.Return(this);
         }
 
@@ -1407,7 +956,6 @@ namespace Fantasy
             other.ErrorCode = ErrorCode;
             other.MatchId = MatchId;
             other.PlayerId = PlayerId;
-            other.RetireFrame = RetireFrame;
 
         }
 
@@ -1418,14 +966,12 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return InnerOpcode.B2G_LeaveBattleResponse; } 
-        [ProtoMember(4)]
+        [ProtoMember(3)]
         public uint ErrorCode { get; set; }
         [ProtoMember(1)]
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public long PlayerId { get; set; }
-        [ProtoMember(3)]
-        public int RetireFrame { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -1463,17 +1009,12 @@ namespace Fantasy
             if (!IsPool()) return; 
             MatchId = default;
             RoomId = default;
-            SimulationVersion = default;
-            MapId = default;
-            MapVersion = default;
-            RulesVersion = default;
-            FinalFrame = default;
             UpperScore = default;
             LowerScore = default;
             Outcome = default;
-            FinalHash = default;
             foreach (var __t in Roster) __t.Dispose();
             Roster.Clear();
+            FinishReason = default;
             MessageObjectPool<B2G_SubmitMatchResultRequest>.Return(this);
         }
 
@@ -1485,17 +1026,12 @@ namespace Fantasy
             }
             other.MatchId = MatchId;
             other.RoomId = RoomId;
-            other.SimulationVersion = SimulationVersion;
-            other.MapId = MapId;
-            other.MapVersion = MapVersion;
-            other.RulesVersion = RulesVersion;
-            other.FinalFrame = FinalFrame;
             other.UpperScore = UpperScore;
             other.LowerScore = LowerScore;
             other.Outcome = Outcome;
-            other.FinalHash = FinalHash;
             other.Roster = new List<ResultSeat>(Roster.Count);
             foreach (var __item in Roster) other.Roster.Add(__item.DeepCopy());
+            other.FinishReason = FinishReason;
 
         }
 
@@ -1512,26 +1048,16 @@ namespace Fantasy
         public long MatchId { get; set; }
         [ProtoMember(2)]
         public long RoomId { get; set; }
-        [ProtoMember(3)]
-        public uint SimulationVersion { get; set; }
-        [ProtoMember(4)]
-        public uint MapId { get; set; }
-        [ProtoMember(5)]
-        public uint MapVersion { get; set; }
-        [ProtoMember(6)]
-        public uint RulesVersion { get; set; }
-        [ProtoMember(7)]
-        public int FinalFrame { get; set; }
         [ProtoMember(8)]
         public uint UpperScore { get; set; }
         [ProtoMember(9)]
         public uint LowerScore { get; set; }
         [ProtoMember(10)]
         public uint Outcome { get; set; }
-        [ProtoMember(11)]
-        public ulong FinalHash { get; set; }
         [ProtoMember(12)]
         public List<ResultSeat> Roster { get; set; } = new List<ResultSeat>();
+        [ProtoMember(13)]
+        public uint FinishReason { get; set; }
     }
     [Serializable]
     [ProtoContract]
