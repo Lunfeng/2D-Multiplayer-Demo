@@ -1,0 +1,6 @@
+{
+  "name": "Client.EditMode.Tests",
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}
