@@ -22,7 +22,7 @@
 ### 在 Unity 内运行
 
 1. 在 Unity Hub 用 **Unity 2022.3.58f1** 打开 `Client/2D Multiplayer Demo`。
-2. 打开 `Assets/Game/Scenes/Boot.unity`。在层级面板选中 `Boot` 对象，确认 `AppFlowController` 的 **Endpoint**。服务端和客户端在同一台电脑时使用 `127.0.0.1:8081`。
+2. 打开 `Assets/Scenes/Boot.unity`。在层级面板选中 `Boot` 对象，确认 `BootSceneControl` 的 **Endpoint**。服务端和客户端在同一台电脑时使用 `127.0.0.1:8081`。
 3. 启动服务端后，点击 Unity 的 **Play**，输入账号名登录。首次登录会自动创建账号，无需密码。
 
 ### 构建 Windows 客户端
@@ -55,7 +55,7 @@
 ## 局域网联机
 
 1. 修改服务端的 [Fantasy.config](Server/Main/Fantasy.config)，将 `outerIP` 和 `outerBindIP` 设为服务器的局域网 IP。重新发布并在服务器防火墙允许 **UDP 8081**。
-2. 在 Unity 的 `Boot` 场景，把 `AppFlowController` 的 **Endpoint** 改为服务器的局域网地址，例如 `192.168.1.20:8081`。保存场景、重新构建客户端，再把客户端目录发给玩家。
+2. 在 Unity 的 `Boot` 场景，把 `BootSceneControl` 的 **Endpoint** 改为服务器的局域网地址，例如 `192.168.1.20:8081`。保存场景、重新构建客户端，再把客户端目录发给玩家。
 
 ## 手动启动服务端
 

@@ -6,9 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Game/Scenes/Boot.unity
+    path: Assets/Scenes/Boot.unity
     guid: 1f043ec5458c0c247b4cdfa36543667f
   - enabled: 1
-    path: Assets/Game/Scenes/DemoArena.unity
+    path: Assets/Scenes/DemoArena.unity
     guid: 078d8630e18e2964dba9218c7e94da2d
   m_configObjects: {}
